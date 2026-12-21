@@ -13,6 +13,10 @@ import { emptyState, load, save, createProfile, deleteProfile, profileData, acti
 import {
   recordReading, sittingQueue, passageState, readingCounts, voiceLang, wordCount,
 } from '../js/reading.js';
+import {
+  buildProgress, shortDate, compareCode, MIN_ATTEMPTS, WINDOW_DAYS, REPEAT_LIMIT,
+} from '../js/progress.js';
+import { firstStrokeLeg, sampleMaskPoints, scorePoints, MASK, TOL } from '../js/trace.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -503,4 +507,207 @@ test('every Tahun 1 standard with a learning standard carries at least 3 items',
   }
   assert.equal(standards, 163, `expected 163 taught standards, got ${standards}`);
   assert.deepEqual(thin, [], `standards with fewer than 3 items: ${thin.join(', ')}`);
+});
+
+// ---------------------------------------------------------------- parent progress
+
+test('progress: subjects, standards and the 7-day window come from day answers + item records', () => {
+  const items = [
+    { id: 't1-bm-0001', subject: 'bm', code: '4.1.2' },
+    { id: 't1-bm-0002', subject: 'bm', code: '4.1.2' },
+    { id: 't1-bm-0003', subject: 'bm', code: '4.1.2' },
+    { id: 't1-bm-0004', subject: 'bm', code: '3.1.1' },
+    { id: 't1-bm-0005', subject: 'bm', code: '2.1.1' },
+    { id: 't1-math-0001', subject: 'math', code: '1.1.1' },
+  ];
+  const rec = () => ({ box: 1, seen: 1, wrong: 0, due: '2027-01-05', lastSeen: '2027-01-01' });
+  const data = {
+    items: {
+      't1-bm-0001': rec(), 't1-bm-0002': rec(), 't1-bm-0004': rec(), 't1-bm-0005': rec(), 't1-math-0001': rec(),
+    },
+    days: {
+      '2026-12-20': { ids: ['t1-bm-0001'], answers: { 't1-bm-0001': true }, done: true, sticker: '🐣' },   // outside the window
+      '2027-01-01': { ids: ['t1-bm-0001', 't1-bm-0005'], answers: { 't1-bm-0001': false, 't1-bm-0005': false }, done: true, sticker: '🌟' },
+      '2027-01-02': { ids: ['t1-bm-0002', 't1-bm-0004'], answers: { 't1-bm-0002': false, 't1-bm-0004': true }, done: true, sticker: '🍎' },
+      '2027-01-04': { ids: ['t1-bm-0003', 't1-math-0001'], answers: { 't1-bm-0003': false, 't1-math-0001': true }, done: false, sticker: null },
+    },
+  };
+  const p = buildProgress({ items, data, today: '2027-01-04' });
+
+  assert.deepEqual(p.window, {
+    from: '2026-12-29', to: '2027-01-04', days: WINDOW_DAYS,
+    daysCompleted: 2, playedDays: 3, questions: 6, stickers: 2,
+  }, 'the 2026-12-20 day is outside the 7-day window');
+
+  const bm = p.subjects.find((s) => s.id === 'bm');
+  const math = p.subjects.find((s) => s.id === 'math');
+  // accuracy is lifetime (the 2026-12-20 first attempt still counts); the window is 7 days
+  assert.deepEqual(bm, { id: 'bm', pool: 5, seen: 4, attempts: 6, correct: 2, accuracy: 2 / 6 });
+  assert.deepEqual(math, { id: 'math', pool: 1, seen: 1, attempts: 1, correct: 1, accuracy: 1 });
+  assert.equal(p.subjects.find((s) => s.id === 'bi').accuracy, null, 'no attempts → null, not 0%');
+
+  assert.deepEqual(p.standards.map((s) => [s.subject, s.code]), [
+    ['bm', '2.1.1'], ['bm', '3.1.1'], ['bm', '4.1.2'], ['math', '1.1.1'],
+  ]);
+  const s412 = p.standards.find((s) => s.code === '4.1.2');
+  assert.deepEqual({ seen: s412.seen, attempts: s412.attempts, correct: s412.correct, lastSeen: s412.lastSeen },
+    { seen: 2, attempts: 4, correct: 1, lastSeen: '2027-01-04' });
+
+  // only 4.1.2 has MIN_ATTEMPTS first attempts with a miss — a single miss (2.1.1) must not top the list
+  assert.deepEqual(p.weakest.map((s) => s.code), ['4.1.2']);
+  assert.ok(MIN_ATTEMPTS >= 2, 'a single miss is never enough to be listed');
+});
+
+test('progress: weakest first, a retry never counts twice, junk records are ignored', () => {
+  const items = [
+    { id: 'a1', subject: 'bm', code: '4.1.2' }, { id: 'a2', subject: 'bm', code: '4.1.2' }, { id: 'a3', subject: 'bm', code: '4.1.2' },
+    { id: 'b1', subject: 'bm', code: '3.1.1' }, { id: 'b2', subject: 'bm', code: '3.1.1' }, { id: 'b3', subject: 'bm', code: '3.1.1' },
+    { id: 'c1', subject: 'math', code: '1.1.1' },
+  ];
+  const data = {
+    items: {},
+    days: {
+      '2027-01-04': { ids: ['a1', 'a2', 'a3', 'b1', 'b2', 'c1'], answers: { a1: false, a2: true, a3: false, b1: true, b2: true, c1: false } },
+      '2027-01-03': { ids: ['a1', 'b3'], answers: { a1: true, b3: true } },
+    },
+  };
+  const p = buildProgress({ items, data, today: '2027-01-04' });
+  const s412 = p.standards.find((s) => s.code === '4.1.2');
+  assert.deepEqual([s412.attempts, s412.correct], [4, 2], 'a1 answered on two days = two first attempts, one per day');
+  assert.deepEqual(p.weakest.map((s) => [s.code, s.attempts, s.correct]), [['4.1.2', 4, 2]]);
+
+  // a day record is the only source of attempts: unknown ids and non-boolean answers count for nothing
+  const junk = buildProgress({
+    items,
+    data: { items: {}, days: { '2027-01-04': { ids: [], answers: { 't1-bm-9999': false, a1: 'yes', a2: false } } } },
+    today: '2027-01-04',
+  });
+  assert.equal(junk.subjects.find((s) => s.id === 'bm').attempts, 1);
+  assert.equal(junk.standards.find((s) => s.code === '4.1.2').attempts, 1, 'a1 \"yes\" is not an attempt');
+
+  // the list is capped
+  const many = [];
+  const days = {};
+  for (let k = 0; k < 10; k++) {
+    many.push({ id: `m${k}`, subject: 'bm', code: `9.${k}.1` });
+    days[`2027-01-0${k % 9 + 1}`] = { ids: [], answers: {} };
+  }
+  for (let k = 0; k < 10; k++) {
+    for (let d = 1; d <= 3; d++) days[`2027-01-0${d}`].answers[`m${k}`] = k < 4;   // 4 perfect, 6 weak
+  }
+  const capped = buildProgress({ items: many, data: { items: {}, days }, today: '2027-01-04' });
+  assert.equal(capped.weakest.length, REPEAT_LIMIT);
+  assert.ok(capped.weakest.every((s) => s.attempts >= MIN_ATTEMPTS));
+});
+
+test('progress: compareCode sorts dotted codes numerically and shortDate reads BM months', () => {
+  assert.equal(compareCode('4.1.2', '4.1.10') < 0, true);
+  assert.equal(compareCode('4.2.1', '4.1.9') > 0, true);
+  assert.equal(compareCode('1.1.1', '1.1.1'), 0);
+  assert.equal(shortDate('2026-12-22'), '22 Dis');
+  assert.equal(shortDate('2027-01-05'), '5 Jan');
+  assert.equal(shortDate('nope'), '');
+  assert.equal(shortDate(null), '');
+});
+
+// ---------------------------------------------------------------- trace guidance + thresholds
+
+// A synthetic glyph raster: `inside(x,y)` is the ink. Same fields buildGlyphMask returns.
+function syntheticMask(size, inside) {
+  const mask = new Uint8Array(size * size);
+  let ink = 0;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if (inside(x, y)) { mask[y * size + x] = 1; ink++; }
+  }
+  const dilated = new Uint8Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let hit = 0;
+      for (let dy = -TOL; dy <= TOL && !hit; dy++) {
+        for (let dx = -TOL; dx <= TOL; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx >= 0 && xx < size && yy >= 0 && yy < size && mask[yy * size + xx]) { hit = 1; break; }
+        }
+      }
+      dilated[y * size + x] = hit;
+    }
+  }
+  let start = [size / 2, size / 2];
+  scan: for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    if (mask[y * size + x]) { start = [x, y]; break scan; }
+  }
+  return { glyph: 'test', size, mask, dilated, ink, start };
+}
+
+test('trace: the ghost first stroke starts at the start point, walks ink, and its trace still passes', () => {
+  const bar = syntheticMask(MASK, (x, y) => x >= 80 && x <= 90 && y >= 20 && y <= 180);
+  assert.deepEqual(bar.start, [80, 20], 'start is the first ink pixel in reading order');
+  const leg = firstStrokeLeg(bar, 8);
+  assert.deepEqual(leg[0], bar.start, 'the leg starts where the numbered badge is drawn');
+  assert.ok(leg.length >= 5 && leg.length <= 8, `leg length ${leg.length}`);
+  for (const [x, y] of leg) {
+    assert.ok(x >= 78 && x <= 92 && y >= 20 && y <= 182, `leg point ${x},${y} left the bar`);
+  }
+  for (let i = 1; i < leg.length; i++) {
+    assert.ok(leg[i][1] > leg[i - 1][1], `the walk runs down the stroke (point ${i} went back up)`);
+    assert.ok(Math.abs(leg[i][0] - leg[i - 1][0]) <= 8, 'it follows the stem instead of jumping sideways');
+  }
+  // every step sits in the middle of the stroke, not on its edge (the ghost line
+  // is drawn centred on the leg, so an edge-hugging leg would hang outside the glyph)
+  for (const [x, y] of leg.slice(1)) {
+    assert.ok(x > 80 && x < 90, `leg point ${x},${y} hugs the edge of the bar instead of its centre`);
+  }
+
+  // a trace along the ghost leg is a real trace: passes the unchanged thresholds
+  const good = scorePoints(bar, leg);
+  assert.ok(good.pass && good.coverage >= 0.6 && good.spill <= 0.35,
+    `a trace along the leg must pass: ${JSON.stringify(good)}`);
+  // and so does the dense walk the e2e sweep replays
+  const dense = scorePoints(bar, sampleMaskPoints(bar, 90));
+  assert.ok(dense.pass, `dense walk must pass: ${JSON.stringify(dense)}`);
+});
+
+test('trace: the ghost leg follows a curve instead of cutting across it', () => {
+  const size = MASK;
+  const ring = syntheticMask(size, (x, y) => {
+    const r = Math.hypot(x - 100, y - 100);
+    return r >= 70 && r <= 84;
+  });
+  const leg = firstStrokeLeg(ring, 8);
+  assert.ok(leg.length >= 5, `leg length ${leg.length}`);
+  // every leg point sits on the ring band, and the walk moves around the curve
+  for (const [x, y] of leg) {
+    const r = Math.hypot(x - 100, y - 100);
+    assert.ok(r >= 70 && r <= 84, `point ${x},${y} left the ring band (r=${r.toFixed(1)})`);
+  }
+  // it keeps stepping (never stalls): every step is roughly the walk step, 18 px
+  for (let i = 1; i < leg.length; i++) {
+    const d = Math.hypot(leg[i][0] - leg[i - 1][0], leg[i][1] - leg[i - 1][1]);
+    assert.ok(d >= 9 && d <= 35, `step ${i} length ${d.toFixed(1)}`);
+  }
+  assert.equal(leg.length, 8, 'the ring is long enough for a full leg');
+  const travel = Math.hypot(leg[leg.length - 1][0] - leg[0][0], leg[leg.length - 1][1] - leg[0][1]);
+  assert.ok(travel > 40, `the walk travels round the ring instead of circling in place (${travel.toFixed(0)} px)`);
+});
+
+test('trace: thresholds unchanged — scribble, line and a wrong-glyph circle fail; a circle on a ring passes', () => {
+  const bar = syntheticMask(MASK, (x, y) => x >= 80 && x <= 90 && y >= 20 && y <= 180);
+  const corner = Array.from({ length: 30 }, (_, i) => [8, 8 + i * 0.5]);
+  const line = Array.from({ length: 40 }, (_, i) => [10 + i * 5, 100]);
+  const ring = Array.from({ length: 48 }, (_, i) => [100 + 45 * Math.cos((i / 47) * Math.PI * 2), 100 + 45 * Math.sin((i / 47) * Math.PI * 2)]);
+
+  const s1 = scorePoints(bar, corner);
+  const s2 = scorePoints(bar, line);
+  const s3 = scorePoints(bar, ring);
+  assert.equal(s1.pass, false, `corner scribble passes: ${JSON.stringify(s1)}`);
+  assert.equal(s2.pass, false, `straight line through the glyph passes: ${JSON.stringify(s2)}`);
+  assert.equal(s3.pass, false, `circle on a bar glyph passes: ${JSON.stringify(s3)}`);
+
+  const circle = syntheticMask(MASK, (x, y) => {
+    const r = Math.hypot(x - 100, y - 100);
+    return r >= 41 && r <= 49;
+  });
+  const s4 = scorePoints(circle, ring.map(([x, y]) => [100 + (x - 100) * 0.93, 100 + (y - 100) * 0.93]));
+  assert.equal(s4.pass, true, `a circle traced on a ring glyph must pass: ${JSON.stringify(s4)}`);
+  assert.equal(scorePoints(circle, line).pass, false, 'a straight line across a ring glyph fails');
 });

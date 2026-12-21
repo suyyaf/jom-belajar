@@ -347,19 +347,59 @@ async function run() {
   ok((await page.locator('#bacaBtn').innerText()).includes('2 / 18'), `home counts the 2 passages read (${(await page.locator('#bacaBtn').innerText()).replace(/\n+/g, ' · ')})`);
 
   console.log('\n■ parent gate');
+  // the child cannot see or reach the parent progress view: nothing is rendered until the gate opens
+  ok(await page.locator('[data-testid=parent-progress]').count() === 0, 'no parent progress view on the child screen');
+  ok(await page.locator('#parentBtn').isVisible(), 'the parent entry point is the ⚙️ button');
   await page.click('#parentBtn');
   await page.waitForSelector('.modal');
+  ok((await page.evaluate(() => window.__jb.view)) === 'home', 'the gate opens over the child screen, not a parent view');
+  ok(await page.locator('[data-testid=parent-progress]').count() === 0, 'no progress view behind the gate');
   const q = await page.locator('.gate-q').textContent();
   const [a, b] = q.match(/\d+/g).map(Number);
   await page.fill('#gateInput', String(a + b + 1));
   await page.click('#gateOk');
   ok(await page.locator('.modal').count() === 1, 'wrong gate answer keeps the modal shut');
+  ok(await page.locator('[data-testid=parent-progress]').count() === 0, 'a wrong gate answer still shows no progress view');
   await page.fill('#gateInput', String(a * b));
   await page.click('#gateOk');
   await page.waitForSelector('.stat-row');
   ok((await page.locator('h1').first().textContent()).includes('Untuk ibu bapa'), 'parent screen opens');
   await shot(page, '06-parent-mobile');
   await noOverflow(page, 'parent');
+
+  console.log('\n■ parent progress view (played day)');
+  const progTxt = (sel) => page.locator(sel).innerText();
+  ok(await page.locator('[data-testid=parent-progress]').isVisible(), 'the progress section renders behind the gate');
+  ok((await progTxt('[data-testid=val-days]')).trim() === '1', `7 days: 1 day completed (got ${(await progTxt('[data-testid=val-days]')).trim()})`);
+  ok((await progTxt('[data-testid=val-questions]')).trim() === '10', `7 days: 10 questions answered (got ${(await progTxt('[data-testid=val-questions]')).trim()})`);
+  ok((await progTxt('[data-testid=val-stickers]')).trim() === '1', `7 days: 1 sticker (got ${(await progTxt('[data-testid=val-stickers]')).trim()})`);
+  ok(/7 hari lepas/.test(await progTxt('[data-testid=window-range]')), 'the window is labelled as the last 7 days');
+  for (const sub of ['bm', 'math', 'bi', 'adm']) {
+    ok(await page.locator(`[data-testid=prog-${sub}]`).count() === 1, `subject block ${sub} renders`);
+  }
+  // every standard row matches the standards of the items actually answered in the day record
+  const dayCodes = new Map();   // subject -> Set of codes
+  for (const id of Object.keys(stored.data[prof.id].days[todayKey].answers)) {
+    const it = itemsById.get(id);
+    if (!dayCodes.has(it.subject)) dayCodes.set(it.subject, new Set());
+    dayCodes.get(it.subject).add(it.code);
+  }
+  const bmRows = await page.$$eval('[data-testid=prog-bm] .std-row', (els) => els.map((e) => e.getAttribute('data-testid')));
+  const bmShown = bmRows.map((t) => t.replace('std-bm-', '')).sort();
+  ok(bmShown.length === dayCodes.get('bm').size && bmShown.every((c) => dayCodes.get('bm').has(c)),
+    `BM standards listed are the ones in the day record (${bmShown.join(', ')} vs ${[...dayCodes.get('bm')].sort().join(', ')})`);
+  ok(bmShown.length >= 1 && bmRows.length >= 1, 'at least one standard row exists');
+  const firstStd = await page.locator('[data-testid=prog-bm] .std-row').first().innerText();
+  ok(/^\d+\.\d+\.\d+/.test(firstStd.replace(/\n/g, ' ').trim()), `a standard row starts with its printed code (got "${firstStd.replace(/\n/g, ' · ')}")`);
+  ok(/1\/1 · 100%/.test(firstStd), `a standard row shows first-attempt count and % (got "${firstStd.replace(/\n/g, ' · ')}")`);
+  ok((await page.locator('[data-testid=prog-bm] .std-row .std-text').first().innerText()).trim().length > 8,
+    'a standard row shows the standard wording from the curriculum map');
+  ok(/dilihat \d+ soalan · terakhir /.test(firstStd), 'a standard row shows seen count and last-seen date');
+  ok((await progTxt('[data-testid=acc-bm]')).trim() === 'Ketepatan 100%', `BM accuracy is labelled and 100% on an all-correct day (got ${(await progTxt('[data-testid=acc-bm]')).trim()})`);
+  ok(await page.locator('[data-testid=parent-repeat] .repeat-row').count() === 0, 'Perlu ulang is empty after a clean day');
+  ok(/Belum ada standard yang perlu diulang/.test(await progTxt('[data-testid=parent-repeat]')), 'Perlu ulang says so in words when empty');
+  ok(/sekurang-kurangnya 3 cubaan pertama/.test(await progTxt('[data-testid=parent-repeat]')), 'Perlu ulang states its minimum-attempts rule');
+  ok(await page.locator('[data-testid=parent-subjects]').isVisible(), 'per-standard list renders');
 
   await page.locator('[data-size="6"]').click();
   ok(await page.locator('[data-size="6"]').getAttribute('class') === 'chip is-on', 'daily size switched to 6');
@@ -441,6 +481,110 @@ async function run() {
   ok(Object.keys(dayB.answers).length === 10, `all 10 answers recorded (got ${Object.keys(dayB.answers).length})`);
   await page.click('#homeBtn');
 
+  console.log('\n■ trace stroke guidance (real question) + parent progress with history');
+  // A fresh profile whose day is one trace item — the new confusable lowercase 'd' —
+  // so the numbered start point and the ghost first stroke are on screen through the real UI.
+  await page.evaluate(() => localStorage.removeItem('jom-belajar:v1'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.fill('#nameInput', 'Dewi');
+  await page.click('#profileForm button[type=submit]');
+  await page.waitForSelector('.daily');
+  const seedDay = await page.evaluate(async () => {
+    const sched = await import('/js/scheduler.js');
+    const today = sched.todayStr();
+    const db = JSON.parse(localStorage.getItem('jom-belajar:v1'));
+    const pid = db.profiles[0].id;
+    db.data[pid].days[today] = { ids: ['t1-bm-0100'], answers: {}, done: false, sticker: null };
+    localStorage.setItem('jom-belajar:v1', JSON.stringify(db));
+    return { pid, today };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.daily');
+  await page.click('#dailyBtn');
+  await page.waitForSelector('#prompt');
+  ok((await page.getAttribute('#traceCanvas', 'data-glyph')) === 'd', 'the seeded trace question is the new lowercase d item');
+  ok(/'d'/.test(await page.locator('#prompt').innerText()), 'the prompt names the letter to trace');
+  ok(await page.locator('[data-testid=trace-hint]').isVisible(), 'the trace screen tells the child where to start');
+  ok((await page.locator('[data-testid=trace-hint]').innerText()).includes('nombor 1'), 'the hint names the numbered start point');
+  await shot(page, '30-trace-guidance-mobile');
+  {
+    await page.locator('#traceCanvas').scrollIntoViewIfNeeded();
+    const box = await page.locator('#traceCanvas').boundingBox();
+    const pts = await page.evaluate(async () => {
+      const t = await import('/js/trace.js');
+      return t.sampleMaskPoints(t.buildGlyphMask('d', 200), 90);
+    });
+    const at = ([x, y]) => [box.x + (x / 200) * box.width, box.y + (y / 200) * box.height];
+    const [sx, sy] = at(pts[0]);
+    await page.mouse.move(sx, sy);
+    await page.mouse.down();
+    for (const p of pts.slice(1)) { const [x, y] = at(p); await page.mouse.move(x, y, { steps: 2 }); }
+    await page.mouse.up();
+    await page.click('#traceDone');
+    await page.waitForSelector('.sheet.ok');
+    ok(true, 'a real stroke on the new d glyph passes');
+  }
+  await page.click('#nextBtn');
+  await page.waitForSelector('.summary');
+  const sumD = await page.locator('.summary').innerText();
+  ok(/1 daripada 1 betul/.test(sumD), `the one-question trace day is scored (got "${sumD.replace(/\n+/g, ' · ')}")`);
+  await page.click('#homeBtn');
+  await page.waitForSelector('#bacaBtn');
+
+  // Two earlier days each missed the same standard (4.1.2); one day ten days back
+  // (a different standard, answered right) must fall outside the 7-day window.
+  const stdItems = [...itemsById.values()].filter((it) => it.subject === 'bm' && it.code === '4.1.2' && it.id !== 't1-bm-0100');
+  const outsideItem = [...itemsById.values()].find((it) => it.subject === 'bm' && it.code === '3.1.1');
+  await page.evaluate(({ today, missIds, outsideId }) => {
+    const addDays = (iso, n) => {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dd = new Date(y, m - 1, d + n);
+      return `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
+    };
+    const db = JSON.parse(localStorage.getItem('jom-belajar:v1'));
+    const pid = db.profiles[0].id;
+    const days = db.data[pid].days;
+    days[addDays(today, -1)] = { ids: [missIds[0]], answers: { [missIds[0]]: false }, done: true, sticker: '🌟' };
+    days[addDays(today, -2)] = { ids: [missIds[1]], answers: { [missIds[1]]: false }, done: true, sticker: '🍎' };
+    days[addDays(today, -10)] = { ids: [outsideId], answers: { [outsideId]: true }, done: true, sticker: '🐣' };
+    // the item records the app would have written alongside those days
+    const data = db.data[pid];
+    const rec = (id, ok, date) => { data.items[id] = { box: ok ? 1 : 0, seen: 1, wrong: ok ? 0 : 1, due: date, lastSeen: date }; };
+    rec(missIds[0], false, addDays(today, -1));
+    rec(missIds[1], false, addDays(today, -2));
+    rec(outsideId, true, addDays(today, -10));
+    localStorage.setItem('jom-belajar:v1', JSON.stringify(db));
+  }, { today: seedDay.today, missIds: stdItems.slice(0, 2).map((i) => i.id), outsideId: outsideItem.id });
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('#bacaBtn');
+  ok(await page.locator('[data-testid=parent-progress]').count() === 0, 'no progress view before the gate on the reloaded profile');
+  await page.click('#parentBtn');
+  await page.waitForSelector('.gate-q');
+  const qg = await page.locator('.gate-q').textContent();
+  const [ga, gb] = qg.match(/\d+/g).map(Number);
+  await page.fill('#gateInput', String(ga * gb));
+  await page.click('#gateOk');
+  await page.waitForSelector('#parentProgress');
+  ok((await progTxt('[data-testid=val-days]')).trim() === '3', `7 days: 3 days completed, the -10 day excluded (got ${(await progTxt('[data-testid=val-days]')).trim()})`);
+  ok((await progTxt('[data-testid=val-questions]')).trim() === '3', `7 days: 3 questions answered (got ${(await progTxt('[data-testid=val-questions]')).trim()})`);
+  ok((await progTxt('[data-testid=val-stickers]')).trim() === '3', `7 days: 3 stickers (got ${(await progTxt('[data-testid=val-stickers]')).trim()})`);
+  ok((await progTxt('[data-testid=acc-bm]')).trim() === 'Ketepatan 50%', `BM first-attempt accuracy is 2/4 = 50% (got ${(await progTxt('[data-testid=acc-bm]')).trim()})`);
+  const std412 = await page.locator('[data-testid="std-bm-4.1.2"]').innerText();
+  ok(/1\/3 · 33%/.test(std412), `the weak standard shows 1/3 first attempts and 33% (got "${std412.replace(/\n+/g, ' · ')}")`);
+  ok(/Membentuk dan menekap abjad/.test(std412), 'the standard row carries the printed standard wording');
+  ok(/dilihat 3 soalan/.test(std412), `the standard row counts the 3 items seen for it (got "${std412.replace(/\n+/g, ' · ')}")`);
+  ok(/terakhir 2\d /.test(std412), `the standard row shows its last-seen date (got "${std412.replace(/\n+/g, ' · ')}")`);
+  ok(await page.locator('[data-testid="repeat-bm-4.1.2"]').count() === 1, 'Perlu ulang lists the weakest standard (4.1.2)');
+  ok(await page.locator('.repeat-row').count() === 1, `Perlu ulang lists only standards at or above the minimum attempts (got ${await page.locator('.repeat-row').count()})`);
+  const rep = await page.locator('[data-testid="repeat-bm-4.1.2"]').innerText();
+  ok(/1\/3 betul · 33%/.test(rep), `Perlu ulang shows the first-attempt rate (got "${rep.replace(/\n+/g, ' · ')}")`);
+  ok((await progTxt('[data-testid=acc-math]')).trim() === 'Tiada cubaan', 'a subject with no attempts says so instead of 0%');
+  await shot(page, '31-parent-progress-history-mobile');
+  await noOverflow(page, 'parent progress with history');
+  await page.click('#backBtn');
+  await page.waitForSelector('#bacaBtn');
+
   console.log('\n■ daily closed on the final feedback still gets its sticker and streak');
   await page.evaluate(() => localStorage.removeItem('jom-belajar:v1'));
   await page.reload({ waitUntil: 'networkidle' });
@@ -503,6 +647,67 @@ async function run() {
     });
   }, glyphs);
   ok(untraceable.length === 0, `all ${glyphs.length} distinct trace glyphs in the banks are traceable${untraceable.length ? ' — failed: ' + untraceable.map((g) => JSON.stringify(g)).join(', ') : ''}`);
+
+  // the sweep still rejects wrong strokes for every glyph: unfixed thresholds
+  const neg = await page.evaluate(async (list) => {
+    const t = await import('/js/trace.js');
+    const corner = Array.from({ length: 30 }, (_, i) => [8, 8 + i * 0.5]);
+    const vline = [[100, 10], [100, 100], [100, 190]];
+    const hline = [[10, 100], [100, 100], [190, 100]];
+    const circle = Array.from({ length: 48 }, (_, i) => [100 + 70 * Math.cos((i / 47) * Math.PI * 2), 100 + 70 * Math.sin((i / 47) * Math.PI * 2)]);
+    const bad = { scribble: [], vline: [], hline: [], circle: [] };
+    for (const g of list) {
+      const m = t.buildGlyphMask(g, 200);
+      if (t.scorePoints(m, corner).pass) bad.scribble.push(g);
+      if (t.scorePoints(m, vline).pass) bad.vline.push(g);
+      if (t.scorePoints(m, hline).pass) bad.hline.push(g);
+      if (t.scorePoints(m, circle).pass) bad.circle.push(g);
+    }
+    return bad;
+  }, glyphs);
+  ok(neg.scribble.length === 0, `a corner scribble fails all ${glyphs.length} glyphs${neg.scribble.length ? ' — passed: ' + neg.scribble.join(' ') : ''}`);
+  ok(neg.vline.length === 0, `a straight vertical line fails all ${glyphs.length} glyphs${neg.vline.length ? ' — passed: ' + neg.vline.join(' ') : ''}`);
+  ok(neg.hline.length === 0, `a straight horizontal line fails all ${glyphs.length} glyphs${neg.hline.length ? ' — passed: ' + neg.hline.join(' ') : ''}`);
+  ok(neg.circle.length === 0, `a circle fails all ${glyphs.length} glyphs${neg.circle.length ? ' — passed: ' + neg.circle.join(' ') : ''}`);
+
+  // stroke guidance: numbered start point + ghost first stroke, on an empty canvas
+  const guide = await page.evaluate(async () => {
+    const t = await import('/js/trace.js');
+    const c = document.createElement('canvas');
+    c.id = 'probeGuideCanvas';
+    c.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:320px;opacity:0.01;pointer-events:none';
+    document.body.appendChild(c);
+    const h = t.mountTrace(c, 'b', { size: 320 });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const px = () => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    const d0 = px();
+    let green = 0;
+    for (let i = 0; i < d0.length; i += 4) {
+      if (d0[i + 3] && d0[i + 1] > d0[i] + 30 && d0[i + 1] > 90) green++;
+    }
+    const frameA = c.toDataURL();
+    await new Promise((r) => setTimeout(r, 600));
+    const frameB = c.toDataURL();
+    const m = t.buildGlyphMask('b', 200);
+    const out = {
+      green,
+      moved: frameA !== frameB,
+      start: h.start,
+      maskStart: m.start,
+      leg: h.leg,
+      legOnInk: h.leg.every(([x, y]) => m.mask[y * 200 + x] === 1),
+    };
+    h.destroy();
+    c.remove();
+    return out;
+  });
+  ok(guide.green > 200, `the numbered start badge and ghost stroke are painted (${guide.green} green px)`);
+  ok(guide.start[0] === guide.maskStart[0] && guide.start[1] === guide.maskStart[1],
+    `the start point is the scoring mask's start (${guide.start} vs ${guide.maskStart})`);
+  ok(guide.leg.length >= 5 && guide.leg[0][0] === guide.maskStart[0] && guide.leg[0][1] === guide.maskStart[1],
+    `the ghost stroke starts at the start point (${guide.leg.length} points)`);
+  ok(guide.legOnInk, 'every ghost-stroke point sits on the glyph ink of the same mask');
+  ok(guide.moved, 'the ghost stroke animates while the canvas is empty');
 
   console.log('\n■ no runtime errors');
   ok(errors.length === 0, errors.length ? 'errors: ' + errors.slice(0, 3).join(' | ') : 'no console/page errors');

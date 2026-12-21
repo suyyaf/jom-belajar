@@ -23,14 +23,14 @@ npm start          # http://localhost:4173
 |---|---|
 | **Subjects** | Bahasa Melayu, Matematik, English, Alam dan Manusia |
 | **Year** | Tahun 1 only (see *Curriculum* below) |
-| **Question types** | `mcq` (pick an answer) · `listen` (hear it, then pick) · `type` (type the answer) · `trace` (finger-trace a letter or digit on canvas) |
-| **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian; English passages use an English voice). A `speak` phrase (257 of 558 items) and an `audio` field for a recorded clip later (512 of 558, all `null`; the rest omit the field) are both optional per the schema — TTS text is never baked into the data. |
+| **Question types** | `mcq` (pick an answer) · `listen` (hear it, then pick) · `type` (type the answer) · `trace` (finger-trace a letter or digit on canvas, with a numbered start point and a ghost first stroke) |
+| **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian; English passages use an English voice). A `speak` phrase (257 of 572 items) and an `audio` field for a recorded clip later (526 of 572, all `null`; the rest omit the field) are both optional per the schema — TTS text is never baked into the data. |
 | **Profiles** | One per child: name, avatar, Tahun 1. Stored locally. |
 | **Daily task** | 10 mixed-subject questions, deterministic per child per day, about 10 minutes. The day's set is fixed once generated and resumes where it stopped. |
 | **Free practice** | Per subject, 8 questions, no sticker (stickers are only for finishing the day). |
 | **Baca (reading)** | 18 short passages — 10 Bahasa Melayu, 8 English — each read aloud with a `Baca` button, 2–4 new words with child-sized meanings, and 3 comprehension questions with `explain` feedback. Its own screen, separate from the daily set. |
 | **Rewards** | A sticker per finished day (30 in the album), a day streak. No timers, no failure states — a missed item just comes back. |
-| **Parent gate** | ⚙️ asks a multiplication question, then opens progress, daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). A soft gate, not a security boundary — see *Privacy & security*. |
+| **Parent gate** | ⚙️ asks a multiplication question, then opens the **progress view** (per subject, per standard, weakest standards, last 7 days), daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). A soft gate, not a security boundary — see *Privacy & security*. |
 
 ### The daily set
 
@@ -83,10 +83,50 @@ questions** (`mcq` or `type`, with `explain`).
 
 `js/trace.js` rasterises the glyph to a 200×200 mask, dilates it by a tolerance corridor and
 scores the child's strokes: **coverage** of the glyph ink and **spill** outside the corridor.
-Pass is `coverage ≥ 0.6` and `spill ≤ 0.35`. Measured over all 45 distinct glyphs in the
-banks (digits, capitals, lowercase letters and BM suku kata): a real trace passes 45/45; a corner
-scribble, a straight line or a circle fails — except that a vertical line passes `I` and `l`,
-which *are* vertical lines. The e2e suite sweeps every trace glyph in the banks on every run.
+Pass is `coverage ≥ 0.6` and `spill ≤ 0.35`. Measured over all **47** distinct glyphs in the
+banks (digits, capitals, lowercase letters and BM suku kata): a real trace passes 47/47; a corner
+scribble, a straight vertical line, a straight horizontal line and a circle each fail all 47.
+The e2e suite re-runs that sweep (positive and all four negative patterns) on every run.
+
+**Stroke guidance.** The trace screen shows "Mulakan di nombor 1." and the guide canvas draws a
+numbered green start badge at the glyph's first ink pixel plus a ghost first stroke: a dashed
+route down the *middle* of the stroke with a fixed arrowhead on its first step and a comet dot
+that runs the route on a loop (`prefers-reduced-motion` drops the animation and shows a static
+cue). The route comes from `firstStrokeLeg(mask)`: a walk that starts at the mask's own `start`
+point, steps 18 mask px at a time, and at each step picks the ink pixel ahead that is deepest
+inside a stroke (BFS distance field), so it follows the stroke's centre line instead of hugging
+an edge or cutting across the counter. Guide and scoring mask are the same `fitGlyphFont`
+rasterisation — nothing is rendered twice. The animation stops as soon as the child touches the
+canvas and returns on `Padam`.
+
+**Confusable pairs.** Where the Tahun 1 standards care about letter shape — Bahasa Melayu 4.1.2
+(membentuk dan menekap abjad dengan betulnya) and 3.1.1 (mengenal, mengecam simbol dan abjad),
+English 4.1.2 (form letters) and 3.1.1 (recognise letter shapes) — the banks contrast b/d, m/n
+and p/q: new trace items for lowercase `b`, `d`, `p`, `q`, `m`, `n` (BM) and `q`, `n` (English),
+each prompt naming the feature that tells the pair apart ("garis tingginya di sebelah kanan",
+"The tail goes down on the right"), plus discrimination `mcq` items for the same pairs.
+
+### Parent progress view
+
+Behind the parent gate (⚙️ → multiplication question), computed on the device from data that is
+already stored — no network, no accounts. `js/progress.js` is pure and unit-tested:
+
+- **Last 7 days** (`today − 6 … today`): days completed, questions answered (first attempts in
+  `days[date].answers`), stickers earned. Days outside the window are ignored.
+- **Per subject**: items seen (item records present in `data.items`), first-attempt accuracy and
+  attempts, and a per-standard list — printed code, the standard's wording from
+  `data/curriculum/`, seen count, first-attempt `correct/attempts · %`, and last seen date.
+  Accuracy is lifetime; `data.items` alone never counts as an attempt (practice and extra rounds
+  write item records but not day answers, so they show as "seen" only).
+- **Perlu ulang**: the weakest standards by first-attempt accuracy, requiring at least
+  **3 first attempts** so one miss on one attempt never tops the list; sorted lowest first, max 6.
+- A subject with no first attempts shows "Tiada cubaan" / "Belum ada cubaan pertama" rather
+  than a misleading 0 %.
+
+First attempts only: `days[date].answers` gets exactly one entry per item per day (a retry adds
+nothing), so a retry is never counted twice. The view is rendered only in the `parent` view —
+the child's screens never contain it; `tests/e2e.mjs` asserts it is absent before the gate opens
+and after a wrong gate answer.
 
 ## Curriculum
 
@@ -128,14 +168,14 @@ nothing in the document to test, and inventing one would be invented curriculum.
 
 | Subject | Standards | Taught | Items | Fewest items on any standard |
 |---|---|---|---|---|
-| Bahasa Melayu | 26 | 26 | 98 | 3 |
+| Bahasa Melayu | 26 | 26 | 107 | 3 |
 | Matematik | 30 | 30 | 116 | 3 |
-| Bahasa Inggeris | 27 | 24 | 90 | 3 |
+| Bahasa Inggeris | 27 | 24 | 95 | 3 |
 | Alam dan Manusia | 83 | 83 | 254 | 3 |
-| **Total** | **166** | **163** | **558** | |
+| **Total** | **166** | **163** | **572** | |
 
 `tests/unit.mjs` fails if a taught standard drops below 3 items, so the rule survives future
-edits. Item types: 247 `mcq`, 129 `type`, 108 `listen`, 74 `trace`.
+edits. Item types: 253 `mcq`, 129 `type`, 108 `listen`, 82 `trace` (47 distinct glyphs).
 
 When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2/`, add
 `data/curriculum/t2-<subject>.json`, `data/items/t2-<subject>.json` (same schemas), and teach
@@ -145,8 +185,8 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 
 ```bash
 npm run check       # topic maps, item banks, reading passages, content audit
-npm run test:unit   # node --test tests/unit.mjs   (31 tests: scheduler, store, reading, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (99 checks in a real browser)
+npm run test:unit   # node --test tests/unit.mjs   (37 tests: scheduler, store, reading, progress, trace, data integrity)
+npm run test:e2e    # tests/e2e.mjs                (153 checks in a real browser)
 node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
@@ -158,15 +198,21 @@ coverage, reading word counts and reading-standard coverage).
 
 `tests/e2e.mjs` starts the static server itself if it is not already running, then plays a
 whole daily session in Chromium at 390×844 — answering mcq, typing, and **drawing a real
-stroke on the trace canvas with the mouse** — through to the sticker, then the parent gate,
-an extra round with a wrong answer that must come back, free practice, a mid-day quit and
-resume, and a desktop layout pass. It also walks the **Baca** path: home → Baca list (18
+stroke on the trace canvas with the mouse** — through to the sticker, then the parent gate and
+the **parent progress view** (the 7-day tiles against the day record, every subject block, the
+standard rows matching the day's item codes, the empty Perlu ulang, and — on a profile with
+two seeded earlier missed days — the weakest-standard list and the 7-day window excluding a day
+ten days back), an extra round with a wrong answer that must come back, free practice, a mid-day
+quit and resume, a deterministic lowercase-`d` trace day that checks the stroke guidance hint,
+and a desktop layout pass. It also walks the **Baca** path: home → Baca list (18
 passages) → a BM passage → read aloud → `Jawab soalan` → a wrong answer that comes back → the
 summary → the stored first attempt, an English passage with a typed answer, a half-answered
 passage resumed at the right bar position, and back to home. It also asserts the progress bar
 never steps backwards, that a missed-then-corrected question is scored on its first attempt,
-and that the feedback sheet does not overlap the question or its options. Add `--shots <dir>`
-to save screenshots.
+that the feedback sheet does not overlap the question or its options, that the parent progress
+view is absent before the gate opens (and after a wrong gate answer), and that the trace guide
+paints its numbered start point, draws its ghost first stroke on the mask's ink and animates.
+Add `--shots <dir>` to save screenshots.
 
 `tests/security.mjs` is the privacy and injection probe (38 checks): it drives `<img onerror>` and
 `"><svg onload>` profile names through the form, the profile switcher, the parent gate, the
@@ -181,7 +227,10 @@ Run it against the live site after a deploy: `node tests/security.mjs https://jo
 - **What is stored on the device** (`localStorage`, key `jom-belajar:v1`, schema 1): the child's
   first name and chosen avatar, each item's box and due date, each day's set and answers, the
   streak, the earned stickers, each passage's first-attempt answers, and the parent settings
-  (daily size, auto-read). Nothing else. Clearing site data deletes all of it.
+  (daily size, auto-read). Nothing else. Clearing site data deletes all of it. The parent
+  progress view stores nothing of its own: it is computed in the page from those same records,
+  and the only extra fetch is the four topic maps it already ships (`data/curriculum/*.json`,
+  same origin) for the wording of a standard.
 - **Headers** — `vercel.json` (mirrored by `scripts/serve.mjs`, which reads the same file, so the
   e2e suite runs under the real policy): a strict `Content-Security-Policy` (`default-src 'self'`,
   `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`;
@@ -214,8 +263,9 @@ js/quiz.js              answer checking + deterministic choice shuffle
 js/trace.js             glyph mask + stroke scoring + canvas wiring
 js/speech.js            speech synthesis wrapper (BM voice, English voice for BI passages)
 js/reading.js           reading passage logic: first attempt, resume, passage state (pure, unit-tested)
+js/progress.js          parent progress aggregation over days + item records (pure, unit-tested)
 data/curriculum/        KP2027 Tahun 1 topic maps
-data/items/             question banks (558 items)
+data/items/             question banks (572 items)
 data/reading/           reading passages (10 BM + 8 English, 3 comprehension questions each)
 sources/kp2027/         extracted curriculum documents + manifest
 scripts/                validators, content audit, static server
@@ -224,18 +274,25 @@ vercel.json             response security headers (CSP, nosniff, referrer, permi
 docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
 ```
 
-## Known limits (v0.2)
+## Known limits (v0.3)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
 - The Bahasa Melayu voice is whatever the device has; recorded audio is the upgrade path
   (`audio` field already in the schema). Reading passages use browser speech only.
-- No stroke-order arrows on the trace guide: the guide shows the letter shape and a start dot.
+- The trace guide shows a **first-stroke hint**, not a full stroke-order model: the route is
+  derived from the rasterised glyph's ink depth, so it shows where to start and which way the
+  first stroke goes; it does not know the conventional order of a multi-stroke letter (the bowl
+  of a `b` is not animated after the stem).
 - Reading passages and their questions are authored, not teacher-reviewed. `npm run check`
   enforces the structure (reading-standard coverage, word counts, new words printed in the text,
   duplicate prompts, answer-position spread); it cannot judge whether a distractor is
   pedagogically good.
 - Reading progress shows a passage as siap once its 3 questions have been answered once; there
   is no per-passage mastery model and reading does not feed the daily spaced-repetition boxes.
+- The parent progress view reads first attempts from the daily day records only: free practice,
+  extra rounds and reading sittings count as "seen" but not as first attempts, so a child who
+  only practises shows no accuracy for those items. Reading comprehension has its own counter
+  (n/total passages read).
 - The parent gate is a soft gate, not a security boundary (see *Privacy & security*).
 - GitHub's Dependabot alerts and branch protection are repo settings, not code — see
   `docs/PROJECT-FACTS.md` for their state.

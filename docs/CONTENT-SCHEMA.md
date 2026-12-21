@@ -190,5 +190,12 @@ inventing codes for them.
 - A new item appends a fresh id in the `t1-<subject>-NNNN` pattern; existing ids and item text are
   never renumbered, rewritten or deleted.
 - A `trace` glyph must render ink and be traceable — `tests/e2e.mjs` sweeps every distinct glyph in
-  the banks through `buildGlyphMask` + `scorePoints`.
+  the banks through `buildGlyphMask` + `scorePoints` (real trace passes; scribble, straight line and
+  circle fail). The guide's numbered start point and ghost first stroke come from that same mask
+  (`firstStrokeLeg`), so a glyph that scores also has a guide.
+- Confusable letter pairs belong under the standard that asks for letter formation or letter
+  recognition: a `trace` item that contrasts `b/d`, `m/n` or `p/q` is coded to `4.1.2`
+  (membentuk dan menekap abjad / form letters) and a letter-discrimination `mcq` to `3.1.1`
+  (mengenal, mengecam simbol dan abjad / recognise letter shapes). Say in the prompt what tells the
+  pair apart ("garis tingginya di sebelah kanan") — a bare "trace b" with no contrast teaches nothing.
 - Do not put `Adam` or `Aina` in new items (the child's name may be Adam); use other names.

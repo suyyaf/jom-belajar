@@ -15,8 +15,8 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 
 ```bash
 npm run check       # validate-topics + validate-items + validate-reading + audit (must be 0 flags)
-npm run test:unit   # node --test tests/unit.mjs (31 tests)
-npm run test:e2e    # tests/e2e.mjs (99 checks)
+npm run test:unit   # node --test tests/unit.mjs (37 tests)
+npm run test:e2e    # tests/e2e.mjs (153 checks)
 node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
@@ -46,8 +46,22 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   `reviewWant` takes at least **1** due item per subject whenever one is due (never gate it on
   `want >= 3`), capped at 40 % of the quota for larger quotas.
 - `js/trace.js` — `buildGlyphMask` (200×200), `scorePoints` (coverage ≥ 0.6, spill ≤ 0.35),
-  `sampleMaskPoints` (farthest-point + nearest-neighbour walk), `mountTrace`. Guide glyph and
-  scoring mask come from the same `fitGlyphFont` — do not fork them.
+  `sampleMaskPoints` (farthest-point + nearest-neighbour walk), `firstStrokeLeg` (ghost first
+  stroke: walk down the ink's depth ridge from the mask's `start`, 18 mask px steps, never
+  doubles back), `mountTrace`. Guide glyph and scoring mask come from the same `fitGlyphFont` —
+  do not fork them. Stroke guidance: numbered green badge at `mask.start`, dashed ghost route
+  (arrowhead on the first step) and a comet dot animated by rAF while the canvas is empty
+  (`prefers-reduced-motion` → static cue). `mountTrace` returns `{ start, leg, empty, clear,
+  score, destroy }` — `start`/`leg` are in mask coordinates for the e2e probe.
+- `js/progress.js` — pure parent-view aggregation. `buildProgress({ items, data, today })` reads
+  `data.days[date].answers` (one entry per item per day = first attempts only) for attempts,
+  accuracy and standard `lastSeen`; `data.items[itemId]` presence for "seen"; a 7-day window
+  `today − 6 … today` for days completed / questions / stickers. `MIN_ATTEMPTS = 3` before a
+  standard may appear in Perlu ulang, `REPEAT_LIMIT = 6`, `shortDate` formats BM months,
+  `compareCode` sorts dotted codes numerically. The standard **wording** comes from
+  `state.standardText`, a `subject:code` → text map built at boot from
+  `data/curriculum/t1-<subject>.json` (codes repeat across subjects — `1.1.1` is different in BM
+  and Matematik). The topic-map fetch is `Promise.allSettled` and never blocks boot.
 - `js/quiz.js` — `isCorrect`, `orderedChoices` (deterministic shuffle per item id).
 - `js/app.js` — views welcome/home/session/summary/album/parent/baca + gate modal. Session keeps
   `currentId`; the queue only shifts in `nextQuestion()`, and a miss sets `requeueNext`.
@@ -80,18 +94,23 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 
 ## Content
 
-- 558 items across the four banks, **at least 3 items on every standard that carries a
-  learning-standard text** (163 of 166 standards). Bahasa Inggeris 2.3.1, 4.3.1 and 4.3.2 are
-  printed "No Learning Standard." in the BPK document and carry no items — do not invent content
-  for them.
+- 572 items across the four banks (bm 107, math 116, bi 95, adm 254), **at least 3 items on every
+  standard that carries a learning-standard text** (163 of 166 standards). Bahasa Inggeris 2.3.1,
+  4.3.1 and 4.3.2 are printed "No Learning Standard." in the BPK document and carry no items — do
+  not invent content for them. `window.__jb.items` (the daily pool) is therefore 572.
 - Reading: 10 BM passages + 8 English passages in `data/reading/` (original text authored for
   this app). BM themes are the six printed BPK themes (all six used); `bi` theme is a free topic
   tag. Language Arts in the BPK English document is uncoded (p.42) so BI questions carry only
   Reading Skill `3.x` codes — do not invent a Language Arts code.
 - `tests/unit.mjs` enforces the floor: a taught standard below 3 items fails the unit suite.
-- Types: 247 `mcq` · 129 `type` · 108 `listen` · 74 `trace`. Trace glyphs: 45 distinct (a digit,
+- Types: 253 `mcq` · 129 `type` · 108 `listen` · 82 `trace`. Trace glyphs: 47 distinct (a digit,
   an uppercase letter, a lowercase letter or a BM suku kata); `tests/e2e.mjs` sweeps every one of
-  them in Chromium.
+  them in Chromium — every real trace passes and a corner scribble, a vertical line, a horizontal
+  line and a circle each fail all 47.
+- Confusable-pair items (added 2026-12-22): BM trace `b d p q m n` (4.1.2) and BI trace `q n`
+  (4.1.2) with prompts naming the distinguishing feature, plus `mcq` letter-discrimination items
+  under 3.1.1 in both subjects. Standards used: BM 4.1.2 / 3.1.1, BI 4.1.2 / 3.1.1 — both are
+  printed standards in the topic maps; nothing was invented.
 - Item ids are never renumbered or deleted; new items append in the `t1-<subject>-NNNN` pattern.
   Existing banks are mixed formatting (t1-bm is CRLF; math writes arrays one per line; bi and adm
   inline short arrays) — keep each file's own style when appending.
@@ -116,6 +135,13 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - A leftover dev server from an earlier commit on `:4173` serves stale headers (no CSP), so
   `tests/security.mjs` fails its 5 header checks there. Start a fresh server on another port
   (`node scripts/serve.mjs 4180`) and pass that URL.
+- A Playwright CSS attribute selector whose value contains dots (`[data-testid=std-bm-4.1.2]`)
+  is a syntax error — quote the value (`[data-testid="std-bm-4.1.2"]`).
+- Standard codes repeat across subjects (BM `1.1.1` ≠ Matematik `1.1.1`), so anything keyed by
+  code alone — the parent view's wording map — must be keyed `subject:code`.
+- The parent progress view's "first attempts" come only from `days[date].answers`; `data.items`
+  presence is "seen". Practice / extra / reading never write a day answer, and lifetime accuracy
+  includes days outside the 7-day window (the window only bounds the three tiles).
 
 ## Deploy
 
@@ -124,9 +150,9 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.2.0'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.3.0'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (99 checks) and
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (153 checks) and
   `node tests/security.mjs https://jom-belajar.vercel.app` (38 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.

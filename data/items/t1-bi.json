@@ -958,6 +958,59 @@
       "answer": "I live at 5, Jalan Melur.",
       "explain": "Your address tells where you live.",
       "level": 3
+    },
+    {
+      "id": "t1-bi-0091",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Trace the letter q. The tail goes down on the right.",
+      "audio": null,
+      "answer": "q",
+      "explain": "The letter q has a round part and a tail going down on the right.",
+      "level": 2
+    },
+    {
+      "id": "t1-bi-0092",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Trace the letter n. It has one curve.",
+      "audio": null,
+      "answer": "n",
+      "explain": "The letter n has one curve; the letter m has two.",
+      "level": 2
+    },
+    {
+      "id": "t1-bi-0093",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Which letter has a tall line on the right?",
+      "audio": null,
+      "choices": ["b","d","p"],
+      "answer": "d",
+      "explain": "d has the tall line on the right; b has it on the left.",
+      "level": 2
+    },
+    {
+      "id": "t1-bi-0094",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Which letter has a tail going down on the right?",
+      "audio": null,
+      "choices": ["p","q","b"],
+      "answer": "q",
+      "explain": "q has the tail on the right; p has it on the left.",
+      "level": 2
+    },
+    {
+      "id": "t1-bi-0095",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Which letter has two curves?",
+      "audio": null,
+      "choices": ["m","n","l"],
+      "answer": "m",
+      "explain": "m has two curves; n has one.",
+      "level": 2
     }
   ]
 }

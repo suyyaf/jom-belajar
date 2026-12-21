@@ -10,6 +10,7 @@ import { initSpeech, sayItem, stopSpeaking, speak, speaking, voiceLabel, availab
 import {
   READING_SUBJECTS, voiceLang, recordReading, sittingQueue, passageState, readingCounts,
 } from './reading.js';
+import { buildProgress, shortDate, MIN_ATTEMPTS } from './progress.js';
 
 const SUBJECTS = [
   { id: 'bm', name: 'Bahasa Melayu', emoji: '📖' },
@@ -26,6 +27,7 @@ const state = {
   items: [],
   byId: new Map(),
   reading: null,
+  standardText: new Map(),   // 'subject:code' -> standard pembelajaran text (parent view)
   view: 'home',
   session: null,
   gate: null,
@@ -71,7 +73,7 @@ async function boot() {
   initSpeech();
   state.db = store.load(window.localStorage);
   try {
-    const [banks, readingBanks] = await Promise.all([
+    const [banks, readingBanks, topics] = await Promise.all([
       Promise.all(
         SUBJECTS.map(async (s) => {
           const r = await fetch(`./data/items/t1-${s.id}.json`, { cache: 'no-cache' });
@@ -86,7 +88,29 @@ async function boot() {
           return r.json();
         }),
       ),
+      // Topic maps are only needed for the wording of a standard in the parent view:
+      // a failure there must never stop the app from booting.
+      Promise.allSettled(
+        SUBJECTS.map(async (s) => {
+          const r = await fetch(`./data/curriculum/t1-${s.id}.json`, { cache: 'no-cache' });
+          if (!r.ok) throw new Error(`kurikulum t1-${s.id}.json: ${r.status}`);
+          return r.json();
+        }),
+      ),
     ]);
+    // 'subject:code' — a code repeats across subjects (1.1.1 is a different
+    // standard in Bahasa Melayu and in Matematik).
+    for (const res of topics) {
+      if (res.status !== 'fulfilled' || !res.value) continue;
+      const subject = res.value.subject;
+      for (const th of res.value.themes || []) {
+        for (const sub of th.subthemes || []) {
+          for (const std of sub.standards || []) {
+            if (std && std.code && std.text) state.standardText.set(`${subject}:${std.code}`, std.text);
+          }
+        }
+      }
+    }
     for (const bank of banks) {
       for (const it of bank.items) {
         it.subject = bank.subject;
@@ -666,7 +690,8 @@ function renderSession(root) {
     </form>`;
   } else {
     body = `<div class="trace-wrap">
-      <canvas class="trace-canvas" id="traceCanvas" data-glyph="${esc(item.answer)}" aria-label="Surih ${esc(item.answer)}"></canvas>
+      <p class="trace-hint" id="traceHint" data-testid="trace-hint">Mulakan di nombor 1.</p>
+      <canvas class="trace-canvas" id="traceCanvas" data-glyph="${esc(item.answer)}" aria-label="Surih ${esc(item.answer)}. Mulakan di nombor 1."></canvas>
       <div class="trace-actions">
         <button class="btn" id="traceClear" type="button">Padam</button>
         <button class="btn btn-primary" id="traceDone" type="button">Siap!</button>
@@ -874,6 +899,55 @@ function renderParent(root, profile) {
   const size = profile.settings?.dailySize || 10;
   const autoSpeak = profile.settings?.autoSpeak !== false;
   const extra = (data.extraRounds || {})[today] || 0;
+  const prog = buildProgress({ items: state.items, data, today });
+  const stdTitle = (st) => state.standardText.get(`${st.subject}:${st.code}`) || '';
+  const pctOf = (st) => Math.round((st.correct / Math.max(1, st.attempts)) * 100);
+
+  const subjectBlocks = prog.subjects.map((s) => {
+    const meta = SUBJECT_BY_ID[s.id];
+    const seenPct = s.pool ? Math.round((s.seen / s.pool) * 100) : 0;
+    const stds = prog.standards.filter((st) => st.subject === s.id);
+    const acc = s.accuracy === null ? 'Tiada cubaan' : `Ketepatan ${Math.round(s.accuracy * 100)}%`;
+    return `
+      <div class="prog-subject" data-testid="prog-${s.id}">
+        <div class="prog-head">
+          <span class="prog-name">${meta.emoji} ${esc(meta.name)}</span>
+          <span class="pill${s.accuracy !== null && s.accuracy >= 0.8 ? ' is-done' : ''}" data-testid="acc-${s.id}">${acc}</span>
+        </div>
+        <div class="stat-row">
+          <span>Dilihat</span>
+          <span class="bar"><i style="width:${seenPct}%"></i></span>
+          <span class="n">${s.seen}/${s.pool}</span>
+        </div>
+        <p class="tiny muted">${s.attempts
+          ? `${s.correct} betul daripada ${s.attempts} cubaan pertama`
+          : 'Belum ada cubaan pertama dalam tugasan harian'}</p>
+        ${stds.length ? `<ul class="std-list">${stds.map((st) => `
+          <li class="std-row" data-testid="std-${s.id}-${esc(st.code)}">
+            <span class="std-line">
+              <span class="std-code">${esc(st.code)}</span>
+              <span class="std-num">${st.correct}/${st.attempts} · ${pctOf(st)}%</span>
+            </span>
+            ${stdTitle(st) ? `<span class="std-text">${esc(stdTitle(st))}</span>` : ''}
+            <span class="std-last">dilihat ${st.seen} soalan · terakhir ${esc(shortDate(st.lastSeen))}</span>
+          </li>`).join('')}</ul>` : ''}
+      </div>`;
+  }).join('');
+
+  const weakestHtml = prog.weakest.length
+    ? `<ol class="repeat-list">${prog.weakest.map((st, i) => {
+        const meta = SUBJECT_BY_ID[st.subject];
+        return `
+        <li class="repeat-row" data-testid="repeat-${st.subject}-${esc(st.code)}">
+          <span class="rep-rank" aria-hidden="true">${i + 1}</span>
+          <span class="rep-body">
+            <span class="rep-top"><strong>${esc(st.code)}</strong> <span class="tiny muted">${meta.emoji} ${esc(meta.name)}</span></span>
+            ${stdTitle(st) ? `<span class="std-text">${esc(stdTitle(st))}</span>` : ''}
+            <span class="tiny muted">${st.correct}/${st.attempts} betul · ${pctOf(st)}% cubaan pertama · terakhir ${esc(shortDate(st.lastSeen))}</span>
+          </span>
+        </li>`;
+      }).join('')}</ol>`
+    : '<p class="note">Belum ada standard yang perlu diulang.</p>';
 
   root.innerHTML = `
   <div class="screen">
@@ -882,18 +956,27 @@ function renderParent(root, profile) {
       <div class="hello"><h1>Untuk ibu bapa</h1><p>${esc(profile.name)} · Tahun ${esc(profile.year)}</p></div>
     </header>
 
-    <section class="card parent-list">
-      <h2 class="section-title">Kemajuan ${esc(profile.name)}</h2>
-      ${SUBJECTS.map((sub) => {
-        const pool = state.items.filter((i) => i.subject === sub.id);
-        const seen = pool.filter((i) => data.items[i.id]).length;
-        const pct = pool.length ? Math.round((seen / pool.length) * 100) : 0;
-        return `<div class="stat-row">
-          <span>${sub.emoji} ${esc(sub.name)}</span>
-          <span class="bar"><i style="width:${pct}%"></i></span>
-          <span class="n">${seen}/${pool.length}</span>
-        </div>`;
-      }).join('')}
+    <section class="card parent-progress" id="parentProgress" data-testid="parent-progress" aria-labelledby="progTitle">
+      <h2 class="section-title" id="progTitle">Kemajuan ${esc(profile.name)}</h2>
+      <p class="note">Dikira pada peranti ini sahaja — tiada akaun, tiada muat naik.</p>
+      <div class="stat-tiles">
+        <div class="stat-tile" data-testid="stat-days"><strong data-testid="val-days">${prog.window.daysCompleted}</strong><span>hari siap</span></div>
+        <div class="stat-tile" data-testid="stat-questions"><strong data-testid="val-questions">${prog.window.questions}</strong><span>soalan dijawab</span></div>
+        <div class="stat-tile" data-testid="stat-stickers"><strong data-testid="val-stickers">${prog.window.stickers}</strong><span>pelekat</span></div>
+      </div>
+      <p class="tiny muted" data-testid="window-range">7 hari lepas · ${esc(shortDate(prog.window.from))} – ${esc(shortDate(prog.window.to))}</p>
+    </section>
+
+    <section class="card parent-progress" id="parentRepeat" data-testid="parent-repeat" aria-labelledby="repeatTitle">
+      <h2 class="section-title" id="repeatTitle">Perlu ulang</h2>
+      <p class="note">Standard dengan ketepatan cubaan pertama paling rendah. Hanya standard dengan sekurang-kurangnya ${MIN_ATTEMPTS} cubaan pertama disenaraikan.</p>
+      ${weakestHtml}
+    </section>
+
+    <section class="card parent-progress" data-testid="parent-subjects" aria-labelledby="subjTitle">
+      <h2 class="section-title" id="subjTitle">Ikut mata pelajaran</h2>
+      <p class="note">Ketepatan = cubaan pertama dalam tugasan harian; ulangan tidak dikira dua kali. Dilihat = soalan yang sudah dicuba.</p>
+      <div class="prog-subjects">${subjectBlocks}</div>
     </section>
 
     <section class="card parent-list">

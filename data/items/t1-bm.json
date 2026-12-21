@@ -1381,6 +1381,111 @@
       "answer": "A",
       "explain": "Corak berulang: A, B, A, B. Seterusnya A.",
       "level": 2
+    },
+    {
+      "id": "t1-bm-0099",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Surih huruf 'b'. Garis tingginya di sebelah kiri.",
+      "audio": null,
+      "answer": "b",
+      "explain": "Huruf 'b' — garis tinggi di kiri, bulatan di kanan.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0100",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Surih huruf 'd'. Garis tingginya di sebelah kanan.",
+      "audio": null,
+      "answer": "d",
+      "explain": "Huruf 'd' — bulatan di kiri, garis tinggi di kanan. Huruf 'b' sebaliknya.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0101",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Surih huruf 'p'. Bulatannya di kanan, garisnya turun ke bawah.",
+      "audio": null,
+      "answer": "p",
+      "explain": "Huruf 'p' — garis turun di kiri, bulatan di kanan.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0102",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Surih huruf 'q'. Bulatannya di kiri, garisnya turun ke kanan.",
+      "audio": null,
+      "answer": "q",
+      "explain": "Huruf 'q' — bulatan di kiri, garis turun di kanan. Huruf 'p' sebaliknya.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0103",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Surih huruf 'm'. Huruf ini ada dua lengkung.",
+      "audio": null,
+      "answer": "m",
+      "explain": "Huruf 'm' ada dua lengkung.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0104",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Surih huruf 'n'. Huruf ini ada satu lengkung.",
+      "audio": null,
+      "answer": "n",
+      "explain": "Huruf 'n' ada satu lengkung; huruf 'm' ada dua.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0105",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Huruf mana ada garis tinggi di sebelah kanan?",
+      "audio": null,
+      "choices": [
+        "b",
+        "d",
+        "p"
+      ],
+      "answer": "d",
+      "explain": "Huruf 'd' ada garis tinggi di kanan; huruf 'b' di kiri.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0106",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Huruf mana ada dua lengkung?",
+      "audio": null,
+      "choices": [
+        "m",
+        "n",
+        "r"
+      ],
+      "answer": "m",
+      "explain": "Huruf 'm' ada dua lengkung; huruf 'n' ada satu.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0107",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Huruf mana ada garis turun ke bawah di sebelah kanan?",
+      "audio": null,
+      "choices": [
+        "p",
+        "q",
+        "b"
+      ],
+      "answer": "q",
+      "explain": "Huruf 'q' ada garis turun di kanan; huruf 'p' di kiri.",
+      "level": 2
     }
   ]
 }
