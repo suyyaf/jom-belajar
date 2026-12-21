@@ -1,6 +1,6 @@
 # jom-belajar — Tahun 1 learning app
 
-Tahun 1 learning app for the user's son (starts Tahun 1 on 2027-01-04, KP2027 cohort). Static
+Tahun 1 learning app for a Malaysian 7-year-old (KP2027 cohort, sekolah kebangsaan). Static
 site, no build step, no runtime dependencies. Bahasa Melayu primary. Owner: Cibu.
 
 ## Stack
@@ -73,8 +73,14 @@ under `%LOCALAPPDATA%\hermes\tools`; `^1.64.0` pulls 1.66 which wants build 1260
 
 ## Deploy
 
-Not committed, not pushed, no Vercel project yet (waiting on the user's go-ahead).
-`npx vercel deploy --prod --yes` from the repo root when approved.
+- **Live:** <https://jom-belajar.vercel.app> — Vercel project `jom-belajar`, team
+  `syafiq-naims-projects`.
+- **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
+- Git-connected: push to `main` is the production deploy. First deploy was
+  `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.1.2'`);
+  Vercel 404s `/package.json`.
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (62 checks).
 
 ## Shared rules
 
