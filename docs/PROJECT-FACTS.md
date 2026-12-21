@@ -14,9 +14,9 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 ## Gate
 
 ```bash
-npm run check       # validate-topics + validate-items + audit (must be 0 flags)
-npm run test:unit   # node --test tests/unit.mjs (26 tests)
-npm run test:e2e    # tests/e2e.mjs (63 checks)
+npm run check       # validate-topics + validate-items + validate-reading + audit (must be 0 flags)
+npm run test:unit   # node --test tests/unit.mjs (31 tests)
+npm run test:e2e    # tests/e2e.mjs (99 checks)
 node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
@@ -49,7 +49,7 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   `sampleMaskPoints` (farthest-point + nearest-neighbour walk), `mountTrace`. Guide glyph and
   scoring mask come from the same `fitGlyphFont` — do not fork them.
 - `js/quiz.js` — `isCorrect`, `orderedChoices` (deterministic shuffle per item id).
-- `js/app.js` — views welcome/home/session/summary/album/parent + gate modal. Session keeps
+- `js/app.js` — views welcome/home/session/summary/album/parent/baca + gate modal. Session keeps
   `currentId`; the queue only shifts in `nextQuestion()`, and a miss sets `requeueNext`.
   `firstAnswers` freezes the first attempt per item (a retry never overwrites it); `startDaily`
   passes only the unanswered ids so `Sambung` resumes where the child stopped. Progress is
@@ -58,7 +58,25 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   day pays out in one place — `completeDaily` (done flag, sticker minted once + pushed to album,
   streak) — called by `finishSession` and by `startDaily`'s empty-queue branch (all items
   answered, tab closed on the final feedback → summary instead of a flagged-but-unrewarded day).
-- `window.__jb` = test probe (`view`, `session`, `items`).
+- `js/reading.js` — pure reading logic: `recordReading` (first attempt per question kept, `done`
+  at 3/3), `sittingQueue` (resume at the first unanswered question; a finished passage restarts),
+  `passageState`, `readingCounts`, `voiceLang` (`bi` → English voice, `bm` → BM voice).
+- **Reading mode (Baca)**: `data/reading/t1-bm.json` (10 passages) + `data/reading/t1-bi.json`
+  (8 passages), 3 comprehension questions each (54 total: 39 `mcq`, 15 `type`), 33–74 words per
+  passage, every question coded to a reading standard (`3.x`) and all 6 BM / 9 BI reading codes
+  used. Passages sit in `state.reading` and their questions in `state.reading.qById` — they are
+  **never** in `state.items`, so `pickSet` cannot pick them for the daily set. The reading session
+  reuses the session engine with `mode: 'baca'` and phases `read → ask/feedback → summary`:
+  `renderPassage` (big text, `#readAloud`, word rows, `#startQuestions`), then `renderSession`
+  shows `passageRef` above the question only while `!fb` (on the feedback sheet the page would be
+  taller than a 390×844 phone and the sticky `.sheet` would cover the options — an e2e geometry
+  check guards this). Progress: `data.reading[passageId] = { answers, done, lastRead }` in
+  `profileData` — additive, **no schema/key bump** (still `jom-belajar:v1`, schema 1); an older
+  profile gets the bucket on read. Reading awards no sticker and does not touch `data.items`.
+- `js/speech.js` — `pickVoice(lang)`: `ms` → ms then id voice, `en` → an English voice;
+  `speak(text, { lang })`; `sayItem` uses `item.lang` (`'en'` for BI reading questions/passages).
+- `window.__jb` = test probe (`view`, `session`, `items`, `passages`). `items` stays the daily pool
+  (558); reading questions are not counted in it.
 
 ## Content
 
@@ -66,6 +84,10 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   learning-standard text** (163 of 166 standards). Bahasa Inggeris 2.3.1, 4.3.1 and 4.3.2 are
   printed "No Learning Standard." in the BPK document and carry no items — do not invent content
   for them.
+- Reading: 10 BM passages + 8 English passages in `data/reading/` (original text authored for
+  this app). BM themes are the six printed BPK themes (all six used); `bi` theme is a free topic
+  tag. Language Arts in the BPK English document is uncoded (p.42) so BI questions carry only
+  Reading Skill `3.x` codes — do not invent a Language Arts code.
 - `tests/unit.mjs` enforces the floor: a taught standard below 3 items fails the unit suite.
 - Types: 247 `mcq` · 129 `type` · 108 `listen` · 74 `trace`. Trace glyphs: 45 distinct (a digit,
   an uppercase letter, a lowercase letter or a BM suku kata); `tests/e2e.mjs` sweeps every one of
@@ -87,6 +109,13 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - Screenshots taken < 220 ms after a view change catch the `rise` animation mid-flight and look
   washed out. Wait 320 ms.
 - `node -e` / `python -c` are blocked in this unattended shell — write a script file and run it.
+- The feedback `.sheet` is `position: sticky; bottom` — any view whose content is taller than
+  the phone viewport (the reading question with `passageRef` above it) makes the sheet ride up
+  over the options. The passage ref is hidden on feedback for that reason; `tests/e2e.mjs`
+  asserts the sheet's rect does not intersect the question card or the options.
+- A leftover dev server from an earlier commit on `:4173` serves stale headers (no CSP), so
+  `tests/security.mjs` fails its 5 header checks there. Start a fresh server on another port
+  (`node scripts/serve.mjs 4180`) and pass that URL.
 
 ## Deploy
 
@@ -95,9 +124,9 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.1.4'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.2.0'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (63 checks) and
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (99 checks) and
   `node tests/security.mjs https://jom-belajar.vercel.app` (38 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.
@@ -133,4 +162,5 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 
 `AGENTS.md` is approval-protected in the unattended kanban runs, so it lags this file: it still
 says `24 tests`, `62 checks`, `^1.64.0`, `280 items` and `jom-belajar-v0.1.2`. Fold these in the
-next time it is edited by hand.
+next time it is edited by hand (current numbers are in the Gate and Deploy sections above; the
+reading mode is in `docs/CONTENT-SCHEMA.md` §3 and README).

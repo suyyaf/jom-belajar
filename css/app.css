@@ -91,7 +91,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 37, 64, 0.12); }
 .btn:focus-visible, .opt:focus-visible, .icon-btn:focus-visible, .avatar-btn:focus-visible,
-.chip:focus-visible, .avatar-chip:focus-visible, .input:focus-visible {
+.chip:focus-visible, .avatar-chip:focus-visible, .input:focus-visible,
+.baca-link:focus-visible, .passage-card:focus-visible, .word-row:focus-visible {
   outline: 3px solid var(--indigo);
   outline-offset: 2px;
 }
@@ -334,6 +335,77 @@ h1, h2, h3, p { margin: 0; }
 }
 .album-cell.owned { background: #FFF6DF; border-color: #FFE1A3; }
 .album-cell.empty { color: #E3DCCB; font-size: 22px; }
+
+/* ---------- baca (reading) ---------- */
+
+.pill { border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700; background: #F1ECFA; color: var(--ink-2); white-space: nowrap; flex: none; }
+.pill.is-done { background: var(--ok-bg); color: #1D6B33; }
+
+.baca-link {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px; width: 100%;
+  border-radius: var(--r-md); border: 1px solid var(--line);
+  background: #fff; box-shadow: var(--shadow-1); text-align: left;
+}
+.baca-link:active { transform: translateY(2px); }
+.baca-link .emoji { font-size: 32px; line-height: 1; flex: none; }
+.baca-link .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.baca-link strong { font-size: 19px; }
+.baca-link small { font-size: 14px; color: var(--ink-2); }
+.baca-link .pill { background: var(--warm); color: var(--warm-ink); }
+
+.passage-list { display: flex; flex-direction: column; gap: 10px; }
+.passage-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 14px 16px; min-height: 76px;
+  border-radius: var(--r-md); border: 1px solid var(--line);
+  background: #fff; box-shadow: var(--shadow-1);
+  transition: transform 0.08s ease;
+}
+.passage-card:active { transform: translateY(2px); }
+.passage-card.is-done { background: linear-gradient(180deg, #F6FCF8, #FFFFFF); border-color: #D6EFDD; }
+.passage-card .p-emoji { font-size: 30px; line-height: 1; flex: none; }
+.passage-card .p-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.passage-card .p-title { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.passage-card .p-meta { font-size: 13px; color: var(--ink-2); }
+
+/* The reading screen's sheet (the list row above is .passage-card). */
+.baca-read { gap: 14px; }
+.passage-sheet { display: flex; flex-direction: column; gap: 16px; padding: 22px; }
+.passage-sheet .p-emoji.big { font-size: 40px; line-height: 1; }
+
+.passage-head { display: flex; align-items: center; gap: 12px; }
+.passage-title { font-size: 26px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+
+/* The reading text is the point of this screen: big, airy, generous line height. */
+.passage-text {
+  font-size: 22px; line-height: 1.75; letter-spacing: 0.1px;
+  color: var(--ink); max-width: 60ch; overflow-wrap: break-word;
+}
+@media (min-width: 720px) { .passage-text { font-size: 24px; } }
+.passage-text.small { font-size: 19px; line-height: 1.65; }
+@media (min-width: 720px) { .passage-text.small { font-size: 20px; } }
+
+.words { display: flex; flex-direction: column; gap: 8px; }
+.word-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.word-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+  padding: 12px 14px; min-height: 58px;
+  border-radius: 18px; border: 1px solid var(--line); background: #FFFDF8;
+}
+.word-row:active { transform: translateY(2px); }
+.word-row .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.word-row strong { font-size: 19px; }
+.word-row .w span { font-size: 16px; color: var(--ink-2); line-height: 1.4; }
+.word-row .w-say { font-size: 18px; opacity: 0.7; flex: none; }
+
+/* Passage reminder above each comprehension question. */
+.passage-ref { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; }
+.ref-head { display: flex; align-items: center; gap: 10px; }
+.ref-head h2 { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.ref-head .icon-btn { width: 44px; height: 44px; font-size: 18px; }
+
+.subject-chip.is-quiet { background: #F1ECFA; color: var(--ink-2); }
 
 /* ---------- modal ---------- */
 

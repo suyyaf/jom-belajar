@@ -24,10 +24,11 @@ npm start          # http://localhost:4173
 | **Subjects** | Bahasa Melayu, Matematik, English, Alam dan Manusia |
 | **Year** | Tahun 1 only (see *Curriculum* below) |
 | **Question types** | `mcq` (pick an answer) · `listen` (hear it, then pick) · `type` (type the answer) · `trace` (finger-trace a letter or digit on canvas) |
-| **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian). A `speak` phrase (257 of 558 items) and an `audio` field for a recorded clip later (512 of 558, all `null`; the rest omit the field) are both optional per the schema — TTS text is never baked into the data. |
+| **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian; English passages use an English voice). A `speak` phrase (257 of 558 items) and an `audio` field for a recorded clip later (512 of 558, all `null`; the rest omit the field) are both optional per the schema — TTS text is never baked into the data. |
 | **Profiles** | One per child: name, avatar, Tahun 1. Stored locally. |
 | **Daily task** | 10 mixed-subject questions, deterministic per child per day, about 10 minutes. The day's set is fixed once generated and resumes where it stopped. |
 | **Free practice** | Per subject, 8 questions, no sticker (stickers are only for finishing the day). |
+| **Baca (reading)** | 18 short passages — 10 Bahasa Melayu, 8 English — each read aloud with a `Baca` button, 2–4 new words with child-sized meanings, and 3 comprehension questions with `explain` feedback. Its own screen, separate from the daily set. |
 | **Rewards** | A sticker per finished day (30 in the album), a day streak. No timers, no failure states — a missed item just comes back. |
 | **Parent gate** | ⚙️ asks a multiplication question, then opens progress, daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). A soft gate, not a security boundary — see *Privacy & security*. |
 
@@ -51,6 +52,32 @@ npm start          # http://localhost:4173
 - Finishing the daily set bumps the streak and mints a sticker that the child does not own yet.
   Closing the tab on the final feedback and pressing `Sambung` does the same as finishing: it
   mints the same sticker, bumps the streak and shows the summary.
+
+### Reading mode (Baca)
+
+`data/reading/t1-bm.json` (10 passages) and `data/reading/t1-bi.json` (8 passages) hold original
+short texts written for Tahun 1 — 33–74 words, sentence by sentence for a 7-year-old, every one
+tied to a **reading** standard (`3.x`) of its subject. Each passage carries 2–4 "Perkataan baharu"
+entries (the word printed verbatim in the text plus a child-sized meaning) and **3 comprehension
+questions** (`mcq` or `type`, with `explain`).
+
+- The passage screen shows the text at 22px (24px on a desktop), a `🔊 Baca` button that reads the
+  whole passage with the same speech-synthesis voice handling as the questions (English passages
+  get an English voice), the new-word list (each word row also reads itself aloud) and
+  `Jawab soalan →`.
+- While a question is open, the story stays above it so the child can look back; on the feedback
+  sheet the story steps aside so the sticky sheet cannot cover the options.
+- A miss says "Belum tepat" and the question comes back at the end of the sitting — no timers, no
+  failure states, and the summary counts the **first** attempt (a retry never rewrites it).
+- Progress lives in the existing `localStorage` schema under `data.reading[passageId]`
+  (`{ answers: { questionId: bool }, done, lastRead }`). The key stays `jom-belajar:v1`, schema 1:
+  the bucket is created on read, so a profile written before reading existed keeps its day,
+  streak and stickers. Reopening a half-answered passage queues only the unanswered questions;
+  a finished passage can be read and answered again without touching the stored first attempts.
+- Reading questions never enter the daily pool — the daily set is still the same 10 mixed items —
+  and reading awards no sticker (stickers stay the reward for finishing the day).
+- English has no Language Arts standard codes in the BPK document (that component is uncoded,
+  p.42), so English questions are coded to Reading Skill `3.x`; see `docs/CONTENT-SCHEMA.md`.
 
 ### Tracing
 
@@ -117,24 +144,29 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 ## Tests
 
 ```bash
-npm run check       # topic maps, item banks, content audit
-npm run test:unit   # node --test tests/unit.mjs   (26 tests: scheduler, store, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (63 checks in a real browser)
+npm run check       # topic maps, item banks, reading passages, content audit
+npm run test:unit   # node --test tests/unit.mjs   (31 tests: scheduler, store, reading, data integrity)
+npm run test:e2e    # tests/e2e.mjs                (99 checks in a real browser)
 node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
 
-`npm run check` runs `scripts/validate-topics.mjs`, `scripts/validate-items.mjs` and
-`scripts/audit.mjs` (duplicate prompts, listen-item answer leaks, answer-position spread after
-shuffling, arithmetic answer keys recomputed, per-code coverage).
+`npm run check` runs `scripts/validate-topics.mjs`, `scripts/validate-items.mjs`,
+`scripts/validate-reading.mjs` and `scripts/audit.mjs` (duplicate prompts, listen-item answer
+leaks, answer-position spread after shuffling, arithmetic answer keys recomputed, per-code
+coverage, reading word counts and reading-standard coverage).
 
 `tests/e2e.mjs` starts the static server itself if it is not already running, then plays a
 whole daily session in Chromium at 390×844 — answering mcq, typing, and **drawing a real
 stroke on the trace canvas with the mouse** — through to the sticker, then the parent gate,
 an extra round with a wrong answer that must come back, free practice, a mid-day quit and
-resume, and a desktop layout pass. It also asserts the progress bar never steps backwards and
-that a missed-then-corrected question is scored on its first attempt. Add `--shots <dir>` to
-save screenshots.
+resume, and a desktop layout pass. It also walks the **Baca** path: home → Baca list (18
+passages) → a BM passage → read aloud → `Jawab soalan` → a wrong answer that comes back → the
+summary → the stored first attempt, an English passage with a typed answer, a half-answered
+passage resumed at the right bar position, and back to home. It also asserts the progress bar
+never steps backwards, that a missed-then-corrected question is scored on its first attempt,
+and that the feedback sheet does not overlap the question or its options. Add `--shots <dir>`
+to save screenshots.
 
 `tests/security.mjs` is the privacy and injection probe (38 checks): it drives `<img onerror>` and
 `"><svg onload>` profile names through the form, the profile switcher, the parent gate, the
@@ -148,8 +180,8 @@ Run it against the live site after a deploy: `node tests/security.mjs https://jo
   scripts. A full daily session makes zero requests outside the site's own origin.
 - **What is stored on the device** (`localStorage`, key `jom-belajar:v1`, schema 1): the child's
   first name and chosen avatar, each item's box and due date, each day's set and answers, the
-  streak, the earned stickers, and the parent settings (daily size, auto-read). Nothing else.
-  Clearing site data deletes all of it.
+  streak, the earned stickers, each passage's first-attempt answers, and the parent settings
+  (daily size, auto-read). Nothing else. Clearing site data deletes all of it.
 - **Headers** — `vercel.json` (mirrored by `scripts/serve.mjs`, which reads the same file, so the
   e2e suite runs under the real policy): a strict `Content-Security-Policy` (`default-src 'self'`,
   `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`;
@@ -180,24 +212,30 @@ js/store.js             localStorage profiles/progress (pure, unit-tested)
 js/scheduler.js         daily set, spaced repetition, streak, stickers (pure, unit-tested)
 js/quiz.js              answer checking + deterministic choice shuffle
 js/trace.js             glyph mask + stroke scoring + canvas wiring
-js/speech.js            speech synthesis wrapper
+js/speech.js            speech synthesis wrapper (BM voice, English voice for BI passages)
+js/reading.js           reading passage logic: first attempt, resume, passage state (pure, unit-tested)
 data/curriculum/        KP2027 Tahun 1 topic maps
 data/items/             question banks (558 items)
+data/reading/           reading passages (10 BM + 8 English, 3 comprehension questions each)
 sources/kp2027/         extracted curriculum documents + manifest
 scripts/                validators, content audit, static server
 tests/                  unit + e2e + security probe
 vercel.json             response security headers (CSP, nosniff, referrer, permissions)
-docs/CONTENT-SCHEMA.md  the two JSON schemas
+docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
 ```
 
-## Known limits (v0.1)
+## Known limits (v0.2)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
 - The Bahasa Melayu voice is whatever the device has; recorded audio is the upgrade path
-  (`audio` field already in the schema).
+  (`audio` field already in the schema). Reading passages use browser speech only.
 - No stroke-order arrows on the trace guide: the guide shows the letter shape and a start dot.
-- Content is authored, not teacher-reviewed. `npm run check` catches structural faults; it
-  cannot judge whether a distractor is pedagogically good.
+- Reading passages and their questions are authored, not teacher-reviewed. `npm run check`
+  enforces the structure (reading-standard coverage, word counts, new words printed in the text,
+  duplicate prompts, answer-position spread); it cannot judge whether a distractor is
+  pedagogically good.
+- Reading progress shows a passage as siap once its 3 questions have been answered once; there
+  is no per-passage mastery model and reading does not feed the daily spaced-repetition boxes.
 - The parent gate is a soft gate, not a security boundary (see *Privacy & security*).
 - GitHub's Dependabot alerts and branch protection are repo settings, not code — see
   `docs/PROJECT-FACTS.md` for their state.

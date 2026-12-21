@@ -1,4 +1,4 @@
-const CACHE = 'jom-belajar-v0.1.4';
+const CACHE = 'jom-belajar-v0.2.0';
 const ASSETS = [
   './',
   './index.html',
@@ -11,10 +11,13 @@ const ASSETS = [
   './js/quiz.js',
   './js/trace.js',
   './js/speech.js',
+  './js/reading.js',
   './data/items/t1-bm.json',
   './data/items/t1-math.json',
   './data/items/t1-bi.json',
   './data/items/t1-adm.json',
+  './data/reading/t1-bm.json',
+  './data/reading/t1-bi.json',
 ];
 
 self.addEventListener('install', (e) => {

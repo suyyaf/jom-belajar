@@ -81,6 +81,37 @@ for (const s of SUBJECTS) {
   console.log(`  emoji items: ${items.filter((i) => i.emoji).length} · with explain: ${items.filter((i) => i.explain).length} · with speak: ${items.filter((i) => i.speak).length}`);
 }
 
+// Reading passages: the comprehension questions shuffle like question-bank mcq,
+// so the same answer-position check applies. Plus a whole-file duplicate prompt guard.
+for (const s of ['bm', 'bi']) {
+  const reading = JSON.parse(readFileSync(join(root, 'data', 'reading', `t1-${s}.json`), 'utf8'));
+  const qs = reading.passages.flatMap((p) => p.questions);
+  console.log(`\n=== reading ${s}: ${reading.passages.length} passages, ${qs.length} questions`);
+
+  const seenPrompts = new Map();
+  for (const q of qs) {
+    const k = String(q.prompt).trim().toLowerCase();
+    if (seenPrompts.has(k)) flag(`${q.id}: same prompt as ${seenPrompts.get(k)}`);
+    seenPrompts.set(k, q.id);
+  }
+
+  const pos = [0, 0, 0, 0];
+  let mcq = 0;
+  for (const q of qs) {
+    if (q.type !== 'mcq') continue;
+    mcq++;
+    const shown = orderedChoices(q).map(String);
+    const i = shown.indexOf(String(q.answer));
+    pos[i] = (pos[i] || 0) + 1;
+  }
+  console.log(`  answer position as shown (1st/2nd/3rd/4th): ${pos.join(' / ')}`);
+  if (mcq >= 8) {
+    const total = pos.reduce((a, b) => a + b, 0);
+    if (Math.max(...pos) / total > 0.55) flag(`reading ${s} answer position is skewed: ${pos.join('/')}`);
+  }
+  console.log(`  types: mcq ${mcq} · type ${qs.length - mcq} · codes used: ${new Set(qs.map((q) => q.code)).size}`);
+}
+
 console.log(`\n${problems} flag(s).`);
 
 if (process.argv.includes('--sample')) {

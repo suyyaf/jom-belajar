@@ -18,6 +18,13 @@ for (const s of ['bm', 'math', 'bi', 'adm']) {
   for (const it of bank.items) itemsById.set(it.id, { ...it, subject: s });
 }
 const bmItems = [...itemsById.values()].filter((it) => it.subject === 'bm').length;
+const bankTotal = itemsById.size;
+// Reading comprehension questions answer through the same machinery, so the
+// helpers can find them here too — but they are NOT part of the daily pool.
+for (const s of ['bm', 'bi']) {
+  const reading = JSON.parse(readFileSync(join(root, 'data', 'reading', `t1-${s}.json`), 'utf8'));
+  for (const p of reading.passages) for (const q of p.questions) itemsById.set(q.id, { ...q, subject: s, reading: true });
+}
 
 // If the dev server is not already up, start one for this run.
 let serverProc = null;
@@ -230,6 +237,115 @@ async function run() {
   await noOverflow(page, 'album');
   await page.click('#backBtn');
 
+  console.log('\n■ reading mode (Baca)');
+  await page.waitForSelector('#bacaBtn');
+  await page.click('#bacaBtn');
+  await page.waitForSelector('.baca .passage-card');
+  ok((await page.locator('.baca h1').first().textContent()).trim() === 'Baca', 'Baca view opens from home');
+  ok(await page.locator('.passage-card').count() === 18, `Baca lists all 18 passages (got ${await page.locator('.passage-card').count()})`);
+  ok(await page.locator('[data-testid=passage-baca-bm-01]').count() === 1 && await page.locator('[data-testid=passage-baca-bi-08]').count() === 1, 'both BM and English passages are listed');
+  await shot(page, '20-baca-list-mobile');
+  await noOverflow(page, 'baca list');
+
+  // read a BM passage
+  await page.click('[data-testid=passage-baca-bm-01]');
+  await page.waitForSelector('#passageText');
+  const pText = (await page.locator('#passageText').innerText()).trim();
+  ok(pText.split(/\s+/).length >= 25, `passage text is rendered (${pText.split(/\s+/).length} words)`);
+  const pFont = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#passageText')).fontSize));
+  ok(pFont >= 22, `passage text is big on a phone (${pFont}px)`);
+  ok(await page.locator('#readAloud').isVisible(), 'the Baca (read aloud) button is there');
+  await page.click('#readAloud');                 // exercise the TTS path — headless may have no voice
+  await page.waitForTimeout(120);
+  const wordRows = page.locator('.word-row');
+  const wordCount = await wordRows.count();
+  ok(wordCount >= 2 && wordCount <= 4, `Perkataan baharu lists ${wordCount} words`);
+  ok((await wordRows.first().innerText()).replace(/\s+/g, ' ').trim().length > 8, 'a new-word row shows the word and its meaning');
+  await shot(page, '21-passage-mobile');
+  await noOverflow(page, 'passage screen');
+
+  // answer the three questions: miss the first, get the rest right
+  await page.click('#startQuestions');
+  await page.waitForSelector('#prompt');
+  ok(await page.locator('.passage-ref').count() === 1, 'the passage stays visible above the comprehension question');
+  ok((await readBar(page)) === 33, `reading progress starts at 33% (got ${await readBar(page)})`);
+  await answerCurrent(page, { wrong: true });
+  ok((await page.locator('.sheet').getAttribute('class')).includes('try'), 'a reading miss shows the warm "Belum tepat" sheet');
+  ok((await page.locator('.sheet').innerText()).includes('Belum tepat'), 'the miss wording is "Belum tepat"');
+  ok(await page.locator('.passage-ref').count() === 0, 'the story steps aside on the feedback sheet');
+  const sheetOverlap = await page.evaluate(() => {
+    const sheet = document.querySelector('.sheet').getBoundingClientRect();
+    const card = document.querySelector('.card.q').getBoundingClientRect();
+    const hit = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    const opts = [...document.querySelectorAll('#answers .opt, #typeInput, #typeForm button')].map((el) => el.getBoundingClientRect());
+    return hit(sheet, card) || opts.some((o) => hit(sheet, o));
+  });
+  ok(sheetOverlap === false, 'the feedback sheet does not cover the question or its options');
+  await shot(page, '22-reading-question-mobile');
+  await noOverflow(page, 'reading question');
+  await page.click('#nextBtn');
+  const stR = await state(page);
+  ok(stR.mode === 'baca' && stR.queue[stR.queue.length - 1] === 'baca-bm-01-q1', 'the missed reading question is requeued to the end');
+  await playThrough(page);
+  ok(await page.locator('.summary').count() === 1, 'the reading sitting reaches a summary');
+  const sumR = (await page.locator('.summary').innerText()).replace(/\n+/g, ' · ');
+  ok(/2 daripada 3 betul/.test(sumR), `reading summary scores the first attempt (got "${sumR}")`);
+  ok(/1 soalan diulang/.test(sumR), 'reading summary mentions the repeated question');
+  ok(await page.locator('.summary .sticker-card').count() === 0, 'reading awards no daily sticker');
+  await shot(page, '23-reading-summary-mobile');
+
+  await page.click('#moreBtn');
+  await page.waitForSelector('.baca .passage-card');
+  const doneCard = (await page.locator('[data-testid=passage-baca-bm-01]').innerText()).replace(/\n+/g, ' ');
+  ok(/Siap/.test(doneCard), `the finished passage is marked Siap on the Baca list (got "${doneCard}")`);
+
+  const storedR = await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem('jom-belajar:v1'));
+    return db.data[db.profiles[0].id].reading;
+  });
+  ok(storedR['baca-bm-01'] && storedR['baca-bm-01'].done === true, 'reading progress is stored in the profile');
+  ok(storedR['baca-bm-01'].answers['baca-bm-01-q1'] === false, 'the stored reading record keeps the first attempt, not the retry');
+  ok(Object.keys(storedR['baca-bm-01'].answers).length === 3 && Object.keys(storedR['baca-bm-01'].answers).every((k) => k.startsWith('baca-bm-01-q')), 'three question answers stored for the passage');
+  const dayBefore = await page.evaluate((n) => window.__jb.items === n, bankTotal);
+  ok(dayBefore, `reading questions never enter the daily pool (${bankTotal} items)`);
+
+  // an English passage: one of its questions is typed, not picked
+  await page.click('[data-testid=passage-baca-bi-01]');
+  await page.waitForSelector('#passageText');
+  ok(/house/i.test(await page.locator('#passageText').innerText()), 'an English passage reads in English');
+  await page.click('#startQuestions');
+  await page.waitForSelector('#prompt');
+  const biTypes = ['baca-bi-01-q1', 'baca-bi-01-q2', 'baca-bi-01-q3'].map((id) => itemsById.get(id).type);
+  await playThrough(page);
+  const sumBi = (await page.locator('.summary').innerText()).replace(/\n+/g, ' · ');
+  ok(/3 daripada 3 betul/.test(sumBi), `English passage scored 3/3 with a typed answer (${biTypes.join('/')} → "${sumBi}")`);
+
+  // resume: a passage left half-answered picks up where the child stopped
+  await page.click('#moreBtn');
+  await page.waitForSelector('.baca .passage-card');
+  await page.click('[data-testid=passage-baca-bm-02]');
+  await page.waitForSelector('#startQuestions');
+  await page.click('#startQuestions');
+  await page.waitForSelector('#prompt');
+  await answerCurrent(page);
+  await page.click('#nextBtn');
+  await page.waitForTimeout(60);
+  await page.click('#quitBtn');
+  await page.waitForSelector('.baca .passage-card');
+  ok(await page.evaluate(() => window.__jb.view === 'baca'), 'quitting a reading sitting returns to the Baca list');
+  await page.click('[data-testid=passage-baca-bm-02]');
+  await page.waitForSelector('#startQuestions');
+  await page.click('#startQuestions');
+  await page.waitForSelector('#prompt');
+  const stResumeBaca = await state(page);
+  ok(stResumeBaca.queue.length === 2, `reopening queues only the 2 unanswered questions (got ${stResumeBaca.queue.length})`);
+  ok((await readBar(page)) === 67, `the resumed reading bar starts at 67% (got ${await readBar(page)})`);
+  await page.click('#quitBtn');
+  await page.waitForSelector('.baca .passage-card');
+  await page.click('#backBtn');
+  await page.waitForSelector('#bacaBtn');
+  ok((await page.locator('#bacaBtn').innerText()).includes('2 / 18'), `home counts the 2 passages read (${(await page.locator('#bacaBtn').innerText()).replace(/\n+/g, ' · ')})`);
+
   console.log('\n■ parent gate');
   await page.click('#parentBtn');
   await page.waitForSelector('.modal');
@@ -402,6 +518,18 @@ async function run() {
   await p2.waitForSelector('#prompt');
   await shot(p2, '11-question-desktop');
   await noOverflow(p2, 'desktop session');
+  await p2.click('#quitBtn');
+  await p2.waitForSelector('#bacaBtn');
+  await p2.click('#bacaBtn');
+  await p2.waitForSelector('.baca .passage-card');
+  await shot(p2, '12-baca-desktop');
+  await noOverflow(p2, 'desktop baca list');
+  await p2.click('[data-testid=passage-baca-bi-04]');
+  await p2.waitForSelector('#passageText');
+  const deskFont = await p2.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#passageText')).fontSize));
+  ok(deskFont >= 22, `passage text is big on a desktop too (${deskFont}px)`);
+  await shot(p2, '13-passage-desktop');
+  await noOverflow(p2, 'desktop passage');
   await ctx2.close();
 
   await browser.close();

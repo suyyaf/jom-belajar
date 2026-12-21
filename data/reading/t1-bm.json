@@ -1,0 +1,427 @@
+{
+  "year": 1,
+  "subject": "bm",
+  "title": "Bacaan Bahasa Melayu",
+  "passages": [
+    {
+      "id": "baca-bm-01",
+      "title": "Keluarga Saya",
+      "theme": "Kekeluargaan",
+      "level": 1,
+      "emoji": "👪",
+      "text": "Saya bernama Siti. Saya tinggal bersama ibu dan bapa. Saya ada seorang adik lelaki. Namanya Hafiz. Setiap pagi, kami makan bersama. Ibu memasak nasi lemak yang sedap. Selepas itu, bapa menghantar kami ke sekolah.",
+      "words": [
+        { "word": "ibu", "meaning": "Perempuan yang membesarkan kita." },
+        { "word": "adik", "meaning": "Anak yang lebih kecil daripada kita." },
+        { "word": "menghantar", "meaning": "Membawa seseorang pergi ke sesuatu tempat." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-01-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Siapa nama adik Siti?",
+          "choices": ["Hafiz", "Jun Hao", "Ravi"],
+          "answer": "Hafiz",
+          "explain": "Siti berkata adik lelakinya bernama Hafiz."
+        },
+        {
+          "id": "baca-bm-01-q2",
+          "code": "3.2.3",
+          "type": "type",
+          "prompt": "Ibu Siti memasak nasi lemak. Apa yang patut Siti ucapkan kepada ibunya?",
+          "answer": "terima kasih",
+          "accept": ["terima kasih ibu", "terima kasih banyak"],
+          "explain": "Siti patut berterima kasih kepada ibu yang memasak untuknya."
+        },
+        {
+          "id": "baca-bm-01-q3",
+          "code": "3.2.1",
+          "type": "mcq",
+          "prompt": "Apa maksud ayat bapa menghantar kami ke sekolah?",
+          "choices": ["Bapa membawa Siti dan Hafiz ke sekolah.", "Bapa memasak di sekolah.", "Bapa membeli buku di sekolah."],
+          "answer": "Bapa membawa Siti dan Hafiz ke sekolah.",
+          "explain": "Bapa membawa Siti dan Hafiz pergi ke sekolah pada waktu pagi."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-02",
+      "title": "Kawan di Taman",
+      "theme": "Kemasyarakatan",
+      "level": 1,
+      "emoji": "⚽",
+      "text": "Pada petang Sabtu, Mei Ling bermain di taman. Dia melihat Ravi membawa bola. Mereka bermain bola bersama. Selepas itu, mereka duduk di bangku. Mei Ling berkata bahawa dia gembira dapat bermain dengan Ravi.",
+      "words": [
+        { "word": "taman", "meaning": "Tempat lapang untuk bermain dan berehat." },
+        { "word": "bangku", "meaning": "Tempat duduk yang panjang." },
+        { "word": "gembira", "meaning": "Perasaan senang dan suka." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-02-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Di manakah Mei Ling bermain pada petang Sabtu?",
+          "choices": ["Di taman", "Di sekolah", "Di pasar"],
+          "answer": "Di taman",
+          "explain": "Mei Ling bermain di taman pada petang Sabtu."
+        },
+        {
+          "id": "baca-bm-02-q2",
+          "code": "3.1.3",
+          "type": "mcq",
+          "prompt": "Pilih ayat yang terdapat dalam cerita ini.",
+          "choices": ["Ravi membawa bola.", "Ravi membawa payung.", "Ravi membawa buku."],
+          "answer": "Ravi membawa bola.",
+          "explain": "Dalam cerita, Ravi membawa bola ke taman."
+        },
+        {
+          "id": "baca-bm-02-q3",
+          "code": "3.1.2",
+          "type": "type",
+          "prompt": "Berapa suku kata dalam perkataan gembira?",
+          "answer": "3",
+          "accept": ["tiga"],
+          "explain": "Gembira diucapkan gem-bi-ra, iaitu tiga suku kata."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-03",
+      "title": "Gosok Gigi",
+      "theme": "Kesihatan dan Kebersihan",
+      "level": 1,
+      "emoji": "🪥",
+      "text": "Setiap pagi dan malam, Farid menggosok gigi. Dia memegang berus gigi yang kecil. Farid meletakkan ubat gigi di atas berus. Selepas itu, dia berkumur dengan air bersih. Gigi Farid menjadi putih dan bersih.",
+      "words": [
+        { "word": "berus", "meaning": "Alat untuk membersihkan gigi atau pakaian." },
+        { "word": "berkumur", "meaning": "Membasuh mulut dengan air." },
+        { "word": "bersih", "meaning": "Tidak kotor dan bebas daripada kuman." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-03-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Bilakah Farid menggosok gigi?",
+          "choices": ["Setiap pagi dan malam", "Setiap petang sahaja", "Setiap hari Ahad sahaja"],
+          "answer": "Setiap pagi dan malam",
+          "explain": "Farid menggosok gigi setiap pagi dan malam."
+        },
+        {
+          "id": "baca-bm-03-q2",
+          "code": "3.1.1",
+          "type": "mcq",
+          "prompt": "Apakah huruf pertama dalam perkataan berus?",
+          "choices": ["b", "r", "s"],
+          "answer": "b",
+          "explain": "Perkataan berus bermula dengan huruf b."
+        },
+        {
+          "id": "baca-bm-03-q3",
+          "code": "3.2.3",
+          "type": "mcq",
+          "prompt": "Ibu Farid membelikan berus gigi baharu. Apa yang patut Farid ucapkan kepada ibunya?",
+          "choices": ["Terima kasih, ibu.", "Cepat, ibu!", "Jangan ganggu saya, ibu."],
+          "answer": "Terima kasih, ibu.",
+          "explain": "Farid patut mengucapkan terima kasih kepada ibunya."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-04",
+      "title": "Menyeberang Jalan",
+      "theme": "Keselamatan",
+      "level": 1,
+      "emoji": "🚶",
+      "text": "Aisyah mahu menyeberang jalan. Dia berhenti di tepi jalan. Aisyah melihat ke kiri dan ke kanan. Tiada kereta yang lalu. Dia memegang tangan ibu. Mereka menyeberang dengan berhati-hati. Ibu berkata bahawa Aisyah anak yang bijak.",
+      "words": [
+        { "word": "menyeberang", "meaning": "Melintas dari satu sisi jalan ke sisi lain." },
+        { "word": "tepi", "meaning": "Bahagian sebelah luar atau pinggir sesuatu." },
+        { "word": "kereta", "meaning": "Kenderaan beroda yang membawa orang." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-04-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Apa yang Aisyah lihat sebelum menyeberang jalan?",
+          "choices": ["Ke kiri dan ke kanan", "Ke atas dan ke bawah", "Ke belakang sahaja"],
+          "answer": "Ke kiri dan ke kanan",
+          "explain": "Aisyah melihat ke kiri dan ke kanan sebelum menyeberang."
+        },
+        {
+          "id": "baca-bm-04-q2",
+          "code": "3.1.2",
+          "type": "type",
+          "prompt": "Berapa suku kata dalam perkataan kereta?",
+          "answer": "3",
+          "accept": ["tiga"],
+          "explain": "Kereta diucapkan ke-re-ta, iaitu tiga suku kata."
+        },
+        {
+          "id": "baca-bm-04-q3",
+          "code": "3.2.3",
+          "type": "mcq",
+          "prompt": "Apa yang patut Aisyah lakukan selepas ibu memegang tangannya di tepi jalan?",
+          "choices": ["Mengucapkan terima kasih kepada ibu", "Berlari ke tengah jalan", "Menutup mata di tepi jalan"],
+          "answer": "Mengucapkan terima kasih kepada ibu",
+          "explain": "Aisyah patut berterima kasih kepada ibu yang menolongnya."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-05",
+      "title": "Wau di Kampung",
+      "theme": "Kebudayaan, Kesenian dan Estetika",
+      "level": 2,
+      "emoji": "🪁",
+      "text": "Pada hujung minggu, Jun Hao pergi ke kampung datuknya. Di situ, dia melihat wau yang besar dan berwarna-warni. Wau itu berbentuk seperti burung. Datuk mengajar Jun Hao menerbangkan wau. Angin bertiup kuat. Wau naik tinggi di langit biru. Jun Hao berasa sangat gembira.",
+      "words": [
+        { "word": "wau", "meaning": "Permainan yang diterbangkan dengan angin." },
+        { "word": "menerbangkan", "meaning": "Membuat sesuatu naik dan terbang di udara." },
+        { "word": "langit", "meaning": "Tempat yang tinggi di atas kita." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-05-q1",
+          "code": "3.2.2",
+          "type": "type",
+          "prompt": "Siapa yang mengajar Jun Hao menerbangkan wau?",
+          "answer": "datuk",
+          "accept": ["datuknya", "datuk jun hao"],
+          "explain": "Datuk Jun Hao mengajarnya menerbangkan wau di kampung."
+        },
+        {
+          "id": "baca-bm-05-q2",
+          "code": "3.2.1",
+          "type": "mcq",
+          "prompt": "Apa maksud ayat wau naik tinggi di langit biru?",
+          "choices": ["Wau terbang tinggi di langit.", "Wau jatuh ke dalam sungai.", "Wau disimpan di dalam rumah."],
+          "answer": "Wau terbang tinggi di langit.",
+          "explain": "Wau diterbangkan angin sehingga tinggi di langit biru."
+        },
+        {
+          "id": "baca-bm-05-q3",
+          "code": "3.1.3",
+          "type": "mcq",
+          "prompt": "Pilih frasa yang betul daripada cerita ini.",
+          "choices": ["wau yang besar dan berwarna-warni", "wau yang kecil dan hitam", "wau yang rosak dan kotor"],
+          "answer": "wau yang besar dan berwarna-warni",
+          "explain": "Dalam cerita, wau itu besar dan berwarna-warni."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-06",
+      "title": "Makan Bersama",
+      "theme": "Perpaduan",
+      "level": 2,
+      "emoji": "🍱",
+      "text": "Pada hari Jumaat, kelas Kavitha mengadakan hari makan bersama. Nurul membawa kuih lapis. Wei Ming membawa sandwic. Kavitha membawa murukku. Mereka duduk dalam satu bulatan. Semua murid berkongsi makanan. Nurul suka sandwic Wei Ming. Mereka berasa seronok kerana dapat mengenali makanan kawan-kawan.",
+      "words": [
+        { "word": "berkongsi", "meaning": "Bersama-sama menggunakan atau menikmati sesuatu." },
+        { "word": "mengenali", "meaning": "Mengetahui dan tahu tentang sesuatu." },
+        { "word": "seronok", "meaning": "Perasaan suka dan senang hati." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-06-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Siapa yang membawa kuih lapis ke hari makan bersama?",
+          "choices": ["Nurul", "Kavitha", "Wei Ming"],
+          "answer": "Nurul",
+          "explain": "Nurul membawa kuih lapis ke hari makan bersama."
+        },
+        {
+          "id": "baca-bm-06-q2",
+          "code": "3.2.3",
+          "type": "mcq",
+          "prompt": "Wei Ming makan murukku yang dibawa oleh Kavitha. Apa yang patut Wei Ming ucapkan?",
+          "choices": ["Terima kasih, Kavitha.", "Jangan beri saya makanan.", "Pergi jauh dari sini."],
+          "answer": "Terima kasih, Kavitha.",
+          "explain": "Wei Ming patut berterima kasih kepada Kavitha yang berkongsi murukku."
+        },
+        {
+          "id": "baca-bm-06-q3",
+          "code": "3.1.2",
+          "type": "type",
+          "prompt": "Berapa suku kata dalam perkataan seronok?",
+          "answer": "3",
+          "accept": ["tiga"],
+          "explain": "Seronok diucapkan se-ro-nok, iaitu tiga suku kata."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-07",
+      "title": "Tangan Bersih",
+      "theme": "Kesihatan dan Kebersihan",
+      "level": 2,
+      "emoji": "🧼",
+      "text": "Selepas bermain di padang, tangan Hana menjadi kotor. Ibu menyuruh Hana mencuci tangan. Hana membasuh tangannya dengan sabun dan air. Dia menggosok tapak tangan dan celah jari. Kemudian, dia mengeringkan tangan dengan tuala bersih. Ibu berkata bahawa tangan bersih menghalang kuman.",
+      "words": [
+        { "word": "sabun", "meaning": "Bahan yang digunakan untuk membasuh dan membersihkan." },
+        { "word": "kuman", "meaning": "Haiwan sangat kecil yang boleh menyebabkan penyakit." },
+        { "word": "mengeringkan", "meaning": "Menjadikan sesuatu tidak basah lagi." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-07-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Apa yang Hana guna untuk mencuci tangan?",
+          "choices": ["Sabun dan air", "Pasir dan daun", "Susu dan gula"],
+          "answer": "Sabun dan air",
+          "explain": "Hana membasuh tangannya dengan sabun dan air."
+        },
+        {
+          "id": "baca-bm-07-q2",
+          "code": "3.2.1",
+          "type": "mcq",
+          "prompt": "Apa maksud ayat tangan bersih menghalang kuman?",
+          "choices": ["Tangan yang bersih menyekat kuman.", "Tangan yang bersih membawa gula.", "Tangan yang bersih menjadikan tangan kotor."],
+          "answer": "Tangan yang bersih menyekat kuman.",
+          "explain": "Tangan yang bersih menghalang kuman daripada masuk ke badan."
+        },
+        {
+          "id": "baca-bm-07-q3",
+          "code": "3.1.3",
+          "type": "mcq",
+          "prompt": "Pilih ayat yang betul daripada cerita ini.",
+          "choices": ["Hana membasuh tangannya dengan sabun dan air.", "Hana membasuh tangannya dengan susu dan gula.", "Hana membasuh tangannya dengan pasir dan daun."],
+          "answer": "Hana membasuh tangannya dengan sabun dan air.",
+          "explain": "Dalam cerita, Hana membasuh tangannya dengan sabun dan air."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-08",
+      "title": "Kunci di Rumah",
+      "theme": "Keselamatan",
+      "level": 2,
+      "emoji": "🚪",
+      "text": "Arif tinggal di rumah flat. Pada suatu hari, loceng pintu berbunyi. Arif melihat ke lubang pintu. Dia nampak seorang lelaki yang tidak dikenali. Arif tidak membuka pintu. Dia menelefon ibunya dan memberitahu tentang lelaki itu. Ibu berkata supaya Arif menunggu di dalam rumah. Arif berasa selamat kerana dia tidak membuka pintu.",
+      "words": [
+        { "word": "loceng", "meaning": "Alat yang berbunyi sebagai tanda." },
+        { "word": "dikenali", "meaning": "Sudah diketahui atau pernah dilihat." },
+        { "word": "menelefon", "meaning": "Menghubungi seseorang dengan telefon." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-08-q1",
+          "code": "3.2.2",
+          "type": "type",
+          "prompt": "Apakah yang berbunyi pada suatu hari?",
+          "answer": "loceng pintu",
+          "accept": ["loceng"],
+          "explain": "Loceng pintu berbunyi pada suatu hari."
+        },
+        {
+          "id": "baca-bm-08-q2",
+          "code": "3.2.3",
+          "type": "mcq",
+          "prompt": "Apa yang patut Arif lakukan apabila melihat orang yang tidak dikenali di pintu?",
+          "choices": ["Jangan buka pintu dan telefon ibu.", "Buka pintu dan beri dia kunci.", "Pergi keluar rumah dengan dia."],
+          "answer": "Jangan buka pintu dan telefon ibu.",
+          "explain": "Arif tidak membuka pintu dan terus menelefon ibunya."
+        },
+        {
+          "id": "baca-bm-08-q3",
+          "code": "3.1.2",
+          "type": "type",
+          "prompt": "Berapa suku kata dalam perkataan menelefon?",
+          "answer": "4",
+          "accept": ["empat"],
+          "explain": "Menelefon diucapkan me-ne-le-fon, iaitu empat suku kata."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-09",
+      "title": "Batik untuk Ibu",
+      "theme": "Kebudayaan, Kesenian dan Estetika",
+      "level": 3,
+      "emoji": "🎨",
+      "text": "Pada hari Ahad, Devi pergi ke kedai batik bersama neneknya. Di kedai itu, ada kain batik yang berwarna terang. Corak kain itu cantik sekali. Nenek memilih sehelai kain untuk dirinya. Devi mahu membeli sehelai untuk ibunya. Dia memilih corak bunga yang merah. Pekerja kedai melukis corak batik dengan lilin panas. Devi berasa kagum melihat kerja tangan yang halus itu. Mereka pulang dengan gembira.",
+      "words": [
+        { "word": "batik", "meaning": "Kain bercorak yang dilukis dengan lilin panas." },
+        { "word": "corak", "meaning": "Gambar atau hiasan pada sesuatu." },
+        { "word": "kagum", "meaning": "Berasa hebat dan tertarik dengan sesuatu." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-09-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Siapa yang pergi ke kedai batik bersama Devi?",
+          "choices": ["Neneknya", "Gurunya", "Jirannya"],
+          "answer": "Neneknya",
+          "explain": "Devi pergi ke kedai batik bersama neneknya pada hari Ahad."
+        },
+        {
+          "id": "baca-bm-09-q2",
+          "code": "3.2.1",
+          "type": "mcq",
+          "prompt": "Apa maksud ayat Devi berasa kagum melihat kerja tangan yang halus itu?",
+          "choices": ["Devi kagum melihat hasil kerja yang teliti.", "Devi mahu pulang kerana bosan.", "Devi marah kepada pekerja kedai."],
+          "answer": "Devi kagum melihat hasil kerja yang teliti.",
+          "explain": "Devi kagum kerana corak batik dilukis dengan teliti."
+        },
+        {
+          "id": "baca-bm-09-q3",
+          "code": "3.1.3",
+          "type": "mcq",
+          "prompt": "Pilih ayat yang betul tentang kain batik dalam cerita ini.",
+          "choices": ["Corak kain itu cantik sekali.", "Corak kain itu koyak sedikit.", "Corak kain itu berwarna hitam."],
+          "answer": "Corak kain itu cantik sekali.",
+          "explain": "Cerita menyebut bahawa corak kain itu cantik sekali."
+        }
+      ]
+    },
+    {
+      "id": "baca-bm-10",
+      "title": "Rumah Terbuka",
+      "theme": "Perpaduan",
+      "level": 3,
+      "emoji": "🏮",
+      "text": "Pada hari raya, Ravi dan keluarganya pergi ke rumah Farid. Mereka membawa kuih dan buah. Farid menyambut tetamu dengan senyuman. Rumah Farid dihiasi lampu yang berwarna-warni. Lampu itu menyala cantik pada waktu malam. Ravi berasa seronok melihat hidangan istimewa. Farid menerangkan tentang tradisi hari raya kepada Ravi. Mereka makan bersama dan berbual mesra. Sebelum pulang, Ravi mengucapkan selamat hari raya. Persahabatan mereka semakin erat.",
+      "words": [
+        { "word": "hidangan", "meaning": "Makanan yang dihidangkan untuk tetamu." },
+        { "word": "tradisi", "meaning": "Amalan yang telah lama diamalkan oleh sesuatu kaum." },
+        { "word": "mesra", "meaning": "Ramah dan senang bergaul dengan orang lain." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bm-10-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Apa yang Ravi dan keluarganya bawa ke rumah Farid?",
+          "choices": ["Kuih dan buah", "Baju dan kasut", "Buku dan pensel"],
+          "answer": "Kuih dan buah",
+          "explain": "Ravi dan keluarganya membawa kuih dan buah."
+        },
+        {
+          "id": "baca-bm-10-q2",
+          "code": "3.1.1",
+          "type": "mcq",
+          "prompt": "Apakah huruf pertama dalam perkataan tradisi?",
+          "choices": ["t", "d", "s"],
+          "answer": "t",
+          "explain": "Perkataan tradisi bermula dengan huruf t."
+        },
+        {
+          "id": "baca-bm-10-q3",
+          "code": "3.1.2",
+          "type": "type",
+          "prompt": "Berapa suku kata dalam perkataan hidangan?",
+          "answer": "3",
+          "accept": ["tiga"],
+          "explain": "Hidangan diucapkan hi-da-ngan, iaitu tiga suku kata."
+        }
+      ]
+    }
+  ]
+}

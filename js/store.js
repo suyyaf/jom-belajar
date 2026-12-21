@@ -52,6 +52,7 @@ export function emptyProfileData() {
     days: {},         // 'YYYY-MM-DD' -> { ids, answers, done, sticker }
     streak: { count: 0, best: 0, lastDone: null },
     stickers: [],     // earned sticker emoji, in order
+    reading: {},      // passageId -> { answers: { questionId: bool }, done, lastRead }
   };
 }
 
@@ -93,6 +94,9 @@ export function profileData(state, id) {
   if (!isObj(d.days)) d.days = {};
   if (!isObj(d.streak)) d.streak = { count: 0, best: 0, lastDone: null };
   if (!Array.isArray(d.stickers)) d.stickers = [];
+  // `reading` arrived after schema 1 shipped: an older profile simply has no bucket
+  // yet, so it is created on read — no schema/key bump, nothing is lost.
+  if (!isObj(d.reading)) d.reading = {};
   // localStorage is untrusted input: a tampered or half-written record must not
   // break a view. Drop anything that is not the shape this module writes — a bad
   // item record just looks unseen again, a bad day just regenerates.
@@ -102,6 +106,10 @@ export function profileData(state, id) {
   for (const [k, v] of Object.entries(d.days)) {
     if (!isObj(v) || !Array.isArray(v.ids) || !isObj(v.answers)) { delete d.days[k]; continue; }
     v.ids = v.ids.filter((id) => typeof id === 'string');
+  }
+  for (const [k, v] of Object.entries(d.reading)) {
+    if (!isObj(v) || !isObj(v.answers)) { delete d.reading[k]; continue; }
+    for (const [q, ok] of Object.entries(v.answers)) if (typeof ok !== 'boolean') delete v.answers[q];
   }
   return d;
 }

@@ -10,6 +10,9 @@ import {
   INTERVALS, MAX_BOX, DEFAULT_WEIGHTS, STICKERS, nextSticker, mulberry32, shuffle,
 } from '../js/scheduler.js';
 import { emptyState, load, save, createProfile, deleteProfile, profileData, activeProfile, KEY } from '../js/store.js';
+import {
+  recordReading, sittingQueue, passageState, readingCounts, voiceLang, wordCount,
+} from '../js/reading.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -316,6 +319,144 @@ test('store: profileData drops tampered day and item records instead of throwing
   assert.deepEqual(Object.keys(d.items), ['good']);
   assert.deepEqual(Object.keys(d.days), ['2027-01-04']);
   assert.deepEqual(d.days['2027-01-04'].ids, ['a']);
+});
+
+test('reading: the first attempt per question is kept and done flips after all three', () => {
+  let rec = recordReading(undefined, 'q1', false, DATE, 3);
+  assert.deepEqual(rec.answers, { q1: false });
+  assert.equal(rec.done, false);
+  rec = recordReading(rec, 'q1', true, DATE, 3);          // a retry
+  assert.equal(rec.answers.q1, false, 'a retry never rewrites the first attempt');
+  rec = recordReading(rec, 'q2', true, DATE, 3);
+  assert.equal(rec.done, false);
+  rec = recordReading(rec, 'q3', true, DATE, 3);
+  assert.deepEqual(rec.answers, { q1: false, q2: true, q3: true });
+  assert.equal(rec.done, true);
+  assert.equal(rec.lastRead, DATE);
+  const frozen = JSON.stringify(rec);
+  recordReading(rec, 'q2', false, addDays(DATE, 1), 3);
+  assert.equal(JSON.stringify(rec), frozen, 'recordReading does not mutate its input');
+});
+
+test('reading: a sitting resumes at the unanswered question and a finished passage restarts', () => {
+  const passage = { questions: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+  assert.deepEqual(sittingQueue(passage, undefined), ['a', 'b', 'c']);
+  assert.deepEqual(sittingQueue(passage, { answers: { a: true } }), ['b', 'c']);
+  assert.deepEqual(sittingQueue(passage, { answers: { a: true, b: false, c: true } }), ['a', 'b', 'c']);
+  assert.deepEqual(passageState(passage, { answers: { a: true, b: false } }), { answered: 2, correct: 1, total: 3, done: false });
+  assert.equal(passageState(passage, { answers: { a: true, b: false, c: true } }).done, true);
+  assert.deepEqual(readingCounts([passage, { id: 'p2', questions: [{ id: 'z' }] }], { p2: { answers: { z: true } } }), { done: 1, total: 2 });
+  assert.equal(voiceLang('bi'), 'en');
+  assert.equal(voiceLang('bm'), 'ms');
+  assert.equal(wordCount('  satu dua   tiga '), 3);
+});
+
+test('store: a profile saved before reading existed keeps its day and streak and gains a reading bucket', () => {
+  const st = fakeStorage();
+  // exactly what v0.1 wrote: schema 1, no `reading` key anywhere
+  st.setItem(KEY, JSON.stringify({
+    schema: 1,
+    activeId: 'p_old',
+    profiles: [{ id: 'p_old', name: 'Adam', avatar: '🦊', year: 1, createdAt: 1, settings: { dailySize: 10 } }],
+    data: {
+      p_old: {
+        items: { 't1-bm-0001': { box: 2, seen: 3, wrong: 0, due: '2027-01-06', lastSeen: '2027-01-04' } },
+        days: { '2027-01-04': { ids: ['t1-bm-0001'], answers: { 't1-bm-0001': true }, done: true, sticker: '🌟' } },
+        streak: { count: 4, best: 4, lastDone: '2027-01-04' },
+        stickers: ['🌟'],
+      },
+    },
+  }));
+  const state = load(st);
+  assert.equal(state.schema, 1, 'no schema bump');
+  const d = profileData(state, 'p_old');
+  assert.deepEqual(d.reading, {});
+  assert.equal(d.streak.count, 4, 'streak survives');
+  assert.equal(d.days['2027-01-04'].done, true, 'the finished day survives');
+  assert.equal(Object.keys(d.items).length, 1);
+  d.reading['baca-bm-01'] = recordReading(undefined, 'baca-bm-01-q1', true, '2027-01-05', 3);
+  assert.equal(save(state, st), true);
+  const again = profileData(load(st), 'p_old');
+  assert.equal(again.reading['baca-bm-01'].answers['baca-bm-01-q1'], true);
+  assert.equal(again.streak.count, 4);
+  assert.equal(again.days['2027-01-04'].sticker, '🌟');
+});
+
+test('store: profileData drops a tampered reading record instead of throwing', () => {
+  const state = emptyState();
+  const p = createProfile(state, { name: 'A' });
+  state.data[p.id].reading = {
+    'baca-bm-01': { answers: { 'baca-bm-01-q1': true, 'baca-bm-01-q2': 'yes', 'baca-bm-01-q3': false }, done: false },
+    'baca-bm-02': 'garbage',
+    'baca-bm-03': { answers: 'nope' },
+  };
+  const d = profileData(state, p.id);
+  assert.deepEqual(Object.keys(d.reading), ['baca-bm-01']);
+  assert.deepEqual(Object.keys(d.reading['baca-bm-01'].answers), ['baca-bm-01-q1', 'baca-bm-01-q3']);
+});
+
+test('reading passages: shape, reading-standard codes and new words hold for both files', () => {
+  const minimum = { bm: 10, bi: 8 };
+  for (const s of ['bm', 'bi']) {
+    const topics = JSON.parse(readFileSync(join(root, 'data', 'curriculum', `t1-${s}.json`), 'utf8'));
+    const codes = new Set();
+    for (const t of topics.themes) for (const st of t.subthemes) for (const c of st.standards) codes.add(c.code);
+    const readingCodes = [...codes].filter((c) => c.startsWith('3.'));
+
+    const bank = JSON.parse(readFileSync(join(root, 'data', 'reading', `t1-${s}.json`), 'utf8'));
+    assert.equal(bank.year, 1);
+    assert.equal(bank.subject, s);
+    assert.ok(bank.passages.length >= minimum[s], `${s}: expected at least ${minimum[s]} passages, got ${bank.passages.length}`);
+
+    const ids = new Set();
+    const texts = new Set();
+    const used = new Set();
+    const levels = new Set();
+    let typeQs = 0;
+    for (const p of bank.passages) {
+      assert.match(p.id, new RegExp(`^baca-${s}-\\d{2}$`), `${p.id} id`);
+      assert.ok(!ids.has(p.id), `duplicate passage id ${p.id}`);
+      ids.add(p.id);
+      levels.add(p.level);
+      assert.equal(p.questions.length, 3, `${p.id}: exactly 3 questions`);
+      const n = wordCount(p.text);
+      const caps = { 1: 60, 2: 75, 3: 85 };
+      assert.ok(n >= 25 && n <= (caps[p.level] ?? 85), `${p.id}: ${n} words at level ${p.level}`);
+      assert.ok(!/\n/.test(p.text), `${p.id}: one paragraph`);
+      assert.ok(!texts.has(p.text), `${p.id}: duplicate text`);
+      texts.add(p.text);
+      assert.ok(!/\b(adam|aina)\b/i.test(p.text), `${p.id}: uses the child's name`);
+
+      assert.ok(p.words.length >= 2 && p.words.length <= 4, `${p.id}: 2-4 new words`);
+      for (const w of p.words) {
+        assert.ok(p.text.toLowerCase().includes(w.word.toLowerCase()), `${p.id}: "${w.word}" is not in the text`);
+        assert.ok(w.meaning.length >= 5 && w.meaning.length <= 90, `${p.id}: meaning length of "${w.word}"`);
+      }
+
+      p.questions.forEach((q, i) => {
+        assert.equal(q.id, `${p.id}-q${i + 1}`, `${p.id} question id order`);
+        assert.ok(codes.has(q.code), `${q.id}: code ${q.code} not in the topic map`);
+        assert.ok(q.code.startsWith('3.'), `${q.id}: code ${q.code} is not a reading standard`);
+        assert.ok(readingCodes.includes(q.code));
+        used.add(q.code);
+        assert.ok(q.explain && q.explain.length >= 5, `${q.id}: explain missing`);
+        assert.ok(!/\b(adam|aina)\b/i.test(q.prompt + ' ' + q.explain), `${q.id}: uses the child's name`);
+        if (q.type === 'mcq') {
+          assert.ok(Array.isArray(q.choices) && q.choices.length >= 2 && q.choices.length <= 4, `${q.id}: choices`);
+          assert.ok(q.choices.includes(q.answer), `${q.id}: answer must be one of the choices`);
+          assert.equal(new Set(q.choices.map((c) => c.toLowerCase())).size, q.choices.length, `${q.id}: duplicate choices`);
+        } else {
+          assert.equal(q.type, 'type', `${q.id}: type must be mcq or type`);
+          assert.ok(typeof q.answer === 'string' && q.answer.length > 0, `${q.id}: answer`);
+          assert.equal(q.choices, undefined, `${q.id}: type question must not carry choices`);
+          typeQs++;
+        }
+      });
+    }
+    assert.deepEqual([...levels].sort(), [1, 2, 3], `${s}: every level 1-3 appears`);
+    assert.deepEqual(readingCodes.filter((c) => !used.has(c)), [], `${s}: reading standards with no question`);
+    assert.ok(typeQs >= 2, `${s}: expected at least 2 type questions, got ${typeQs}`);
+  }
 });
 
 test('every authored item is reachable: ids unique, codes exist in the topic map', () => {

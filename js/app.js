@@ -6,7 +6,10 @@ import {
 } from './scheduler.js';
 import { isCorrect, orderedChoices } from './quiz.js';
 import { mountTrace } from './trace.js';
-import { initSpeech, sayItem, stopSpeaking, voiceLabel, available as speechAvailable } from './speech.js';
+import { initSpeech, sayItem, stopSpeaking, speak, speaking, voiceLabel, available as speechAvailable } from './speech.js';
+import {
+  READING_SUBJECTS, voiceLang, recordReading, sittingQueue, passageState, readingCounts,
+} from './reading.js';
 
 const SUBJECTS = [
   { id: 'bm', name: 'Bahasa Melayu', emoji: '📖' },
@@ -22,6 +25,7 @@ const state = {
   db: null,
   items: [],
   byId: new Map(),
+  reading: null,
   view: 'home',
   session: null,
   gate: null,
@@ -67,13 +71,22 @@ async function boot() {
   initSpeech();
   state.db = store.load(window.localStorage);
   try {
-    const banks = await Promise.all(
-      SUBJECTS.map(async (s) => {
-        const r = await fetch(`./data/items/t1-${s.id}.json`, { cache: 'no-cache' });
-        if (!r.ok) throw new Error(`data t1-${s.id}.json: ${r.status}`);
-        return r.json();
-      }),
-    );
+    const [banks, readingBanks] = await Promise.all([
+      Promise.all(
+        SUBJECTS.map(async (s) => {
+          const r = await fetch(`./data/items/t1-${s.id}.json`, { cache: 'no-cache' });
+          if (!r.ok) throw new Error(`data t1-${s.id}.json: ${r.status}`);
+          return r.json();
+        }),
+      ),
+      Promise.all(
+        READING_SUBJECTS.map(async (s) => {
+          const r = await fetch(`./data/reading/t1-${s.id}.json`, { cache: 'no-cache' });
+          if (!r.ok) throw new Error(`data reading t1-${s.id}.json: ${r.status}`);
+          return r.json();
+        }),
+      ),
+    ]);
     for (const bank of banks) {
       for (const it of bank.items) {
         it.subject = bank.subject;
@@ -81,6 +94,21 @@ async function boot() {
       }
     }
     state.items = [...state.byId.values()];
+    // Reading passages are a separate surface: their questions live in their own
+    // lookup so they never enter `state.items` (the daily set's pool).
+    const reading = { passages: [], byId: new Map(), qById: new Map() };
+    for (const bank of readingBanks) {
+      const lang = voiceLang(bank.subject);
+      for (const p of bank.passages) {
+        const passage = { ...p, subject: bank.subject, lang };
+        reading.byId.set(passage.id, passage);
+        reading.passages.push(passage);
+        for (const q of passage.questions) {
+          reading.qById.set(q.id, { ...q, subject: bank.subject, lang, passageId: passage.id });
+        }
+      }
+    }
+    state.reading = reading;
   } catch (err) {
     state.bootError = String(err && err.message ? err.message : err);
   }
@@ -108,6 +136,8 @@ function render() {
     renderWelcome(root);
   } else if (state.view === 'session' && state.session) {
     renderSession(root);
+  } else if (state.view === 'baca') {
+    renderBaca(root, active());
   } else if (state.view === 'album') {
     renderAlbum(root, active());
   } else if (state.view === 'parent') {
@@ -188,6 +218,7 @@ function renderHome(root, profile) {
     : '🔥 Mula hari ini!';
 
   const subjCount = (id) => state.items.filter((i) => i.subject === id).length;
+  const read = readingCounts(state.reading.passages, data.reading);
 
   let daily;
   if (done) {
@@ -246,6 +277,12 @@ function renderHome(root, profile) {
 
     ${daily}
 
+    <button class="baca-link" id="bacaBtn" data-testid="baca">
+      <span class="emoji" aria-hidden="true">📖</span>
+      <span class="grow"><strong>Baca</strong><small>Cerita pendek dengan suara</small></span>
+      <span class="pill">${read.done} / ${read.total}</span>
+    </button>
+
     <h2 class="section-title">Latihan bebas</h2>
     <div class="subjects">
       ${SUBJECTS.map((s) => `
@@ -266,6 +303,7 @@ function renderHome(root, profile) {
   byId('#profileBtn', root)?.addEventListener('click', openProfiles);
   byId('#parentBtn', root)?.addEventListener('click', openGate);
   byId('#albumBtn', root)?.addEventListener('click', () => { state.view = 'album'; render(); });
+  byId('#bacaBtn', root)?.addEventListener('click', () => { state.view = 'baca'; render(); });
   byId('#dailyBtn', root)?.addEventListener('click', startDaily);
   byId('#extraBtn', root)?.addEventListener('click', startExtra);
   byIdAll('.subject', root).forEach((b) => b.addEventListener('click', () => startPractice(b.dataset.subject)));
@@ -343,6 +381,142 @@ function renderGate(root) {
   byId('#gateInput', wrap).addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
   setTimeout(() => byId('#gateInput', wrap)?.focus(), 30);
+}
+
+// ---------------------------------------------------------------- baca (reading)
+
+function renderBaca(root, profile) {
+  const data = store.profileData(state.db, profile.id);
+  const counts = readingCounts(state.reading.passages, data.reading);
+  const sections = READING_SUBJECTS.map((sub) => {
+    const list = state.reading.passages.filter((p) => p.subject === sub.id);
+    if (!list.length) return '';
+    return `
+      <h2 class="section-title">${esc(sub.heading)}</h2>
+      <div class="passage-list">
+        ${list.map((p) => passageCard(p, (data.reading || {})[p.id])).join('')}
+      </div>`;
+  }).join('');
+
+  root.innerHTML = `
+  <div class="screen baca">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Balik">←</button>
+      <div class="hello"><h1>Baca</h1><p>${counts.done} daripada ${counts.total} cerita sudah dibaca</p></div>
+    </header>
+    ${sections}
+  </div>`;
+
+  byId('#backBtn', root)?.addEventListener('click', () => { state.view = 'home'; render(); });
+  byIdAll('[data-passage]', root).forEach((b) => b.addEventListener('click', () => openPassage(b.dataset.passage)));
+}
+
+function passageCard(passage, record) {
+  const st = passageState(passage, record);
+  const pill = st.done
+    ? '<span class="pill is-done">✓ Siap</span>'
+    : (st.answered > 0 ? `<span class="pill">${st.answered}/${st.total}</span>` : '');
+  return `<button class="passage-card${st.done ? ' is-done' : ''}" data-passage="${esc(passage.id)}" data-testid="passage-${esc(passage.id)}">
+    <span class="p-emoji" aria-hidden="true">${esc(passage.emoji || '📖')}</span>
+    <span class="p-body">
+      <span class="p-title">${esc(passage.title)}</span>
+      <span class="p-meta">${esc(passage.theme)} · ${st.total} soalan</span>
+    </span>
+    ${pill}
+  </button>`;
+}
+
+// Opens a passage at its reading screen (phase 'read'); the quiz starts from there.
+function openPassage(passageId) {
+  const passage = state.reading?.byId.get(passageId);
+  if (!passage) return;
+  const data = store.profileData(state.db, active().id);
+  const record = data.reading[passageId] || { answers: {} };
+  const answers = record.answers || {};
+  const queue = sittingQueue(passage, record);
+  // Partly answered → resume where the child stopped (the bar starts there).
+  // Never answered, or answered through → a fresh sitting, all three questions.
+  // The stored first attempts are never overwritten either way.
+  const fresh = !Object.keys(answers).length || queue.length === passage.questions.length;
+  state.session = {
+    mode: 'baca', subject: passage.subject, passageId, passage,
+    ids: passage.questions.map((q) => q.id), queue: queue.slice(), dayRef: null,
+    currentId: queue[0], requeueNext: false, phase: 'read',
+    requeued: new Set(), firstAnswers: fresh ? {} : { ...answers },
+    sticker: null, streak: null,
+  };
+  state.view = 'session';
+  render();
+}
+
+function wireAloud(button, text, lang, idleLabel) {
+  if (!button) return;
+  button.addEventListener('click', () => {
+    if (speaking()) { stopSpeaking(); button.textContent = idleLabel; return; }
+    if (!speak(text, { lang })) { toast('Pelayar ini tiada suara.'); return; }
+    button.textContent = '⏹ Berhenti';
+  });
+}
+
+// The passage itself: big text, the Baca button, the new words, then the questions.
+function renderPassage(root, s) {
+  const p = s.passage;
+  const subj = SUBJECT_BY_ID[p.subject] || { name: p.subject, emoji: '📖' };
+  const words = p.words || [];
+
+  root.innerHTML = `
+  <div class="screen session baca-read">
+    <div class="session-top">
+      <button class="icon-btn" id="quitBtn" aria-label="Keluar ke senarai cerita">✕</button>
+      <span class="subject-chip">${subj.emoji} ${esc(subj.name)}</span>
+      <span class="spacer"></span>
+      <span class="subject-chip is-quiet">Tahap ${esc(p.level)}</span>
+    </div>
+
+    <main class="card passage-sheet">
+      <div class="passage-head">
+        <span class="p-emoji big" aria-hidden="true">${esc(p.emoji || '📖')}</span>
+        <h1 class="passage-title" id="passageTitle">${esc(p.title)}</h1>
+      </div>
+      <p class="passage-text" id="passageText">${esc(p.text)}</p>
+      <button class="btn btn-soft btn-lg" id="readAloud" type="button">🔊 Baca</button>
+
+      <section class="words" aria-labelledby="wordsTitle">
+        <h2 class="section-title" id="wordsTitle">Perkataan baharu</h2>
+        <ul class="word-list">
+          ${words.map((w) => `<li>
+            <button class="word-row" type="button" data-word="${esc(w.word)}" data-meaning="${esc(w.meaning)}">
+              <span class="w"><strong>${esc(w.word)}</strong><span>${esc(w.meaning)}</span></span>
+              <span class="w-say" aria-hidden="true">🔊</span>
+            </button></li>`).join('')}
+        </ul>
+      </section>
+
+      <button class="btn btn-primary btn-lg" id="startQuestions" type="button">Jawab soalan →</button>
+    </main>
+  </div>`;
+
+  byId('#quitBtn', root)?.addEventListener('click', () => { state.session = null; state.view = 'baca'; render(); });
+  wireAloud(byId('#readAloud', root), p.text, p.lang, '🔊 Baca');
+  byIdAll('.word-row', root).forEach((b) => b.addEventListener('click', () => {
+    if (!speak(`${b.dataset.word}. ${b.dataset.meaning}`, { lang: p.lang })) toast('Pelayar ini tiada suara.');
+  }));
+  byId('#startQuestions', root)?.addEventListener('click', () => {
+    s.phase = 'ask';
+    s.currentId = s.queue[0];
+    render();
+  });
+}
+
+// Shown above every question so the child can look back at the story.
+function passageRef(passage) {
+  return `<section class="card passage-ref" aria-label="Cerita">
+    <div class="ref-head">
+      <h2>📖 ${esc(passage.title)}</h2>
+      <button class="icon-btn" id="refAloud" type="button" aria-label="Baca cerita">🔊</button>
+    </div>
+    <p class="passage-text small">${esc(passage.text)}</p>
+  </section>`;
 }
 
 // ---------------------------------------------------------------- session start
@@ -451,16 +625,19 @@ function startExtra() {
 // ---------------------------------------------------------------- session render
 
 function currentItem() {
-  return state.byId.get(state.session.currentId);
+  const id = state.session?.currentId;
+  return state.byId.get(id) || state.reading?.qById.get(id) || null;
 }
 
 function renderSession(root) {
   const s = state.session;
   if (s.phase === 'summary') return renderSummary(root);
+  if (s.mode === 'baca' && s.phase === 'read') return renderPassage(root, s);
   if (s.phase === 'ask' && !s.queue.length) return finishSession();
 
   const item = currentItem();
   if (!item) return finishSession();
+  const passage = s.mode === 'baca' ? s.passage : null;
 
   const subj = SUBJECT_BY_ID[item.subject] || { name: item.subject, emoji: '❓' };
   // Progress counts first attempts from the day record (daily) or the session (practice/extra).
@@ -511,6 +688,11 @@ function renderSession(root) {
     </div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Kemajuan"><i style="width:${pct}%"></i></div>
 
+    ${/* While answering, the story sits above the question so the child can look back.
+         On the feedback sheet it steps aside: with the story there the page is taller than
+         the phone, and the sticky sheet would cover the options. */ ''}
+    ${passage && !fb ? passageRef(passage) : ''}
+
     <main class="card q">
       <div class="q-head">
         <p class="q-prompt" id="prompt">${esc(item.prompt)}</p>
@@ -527,8 +709,14 @@ function renderSession(root) {
   </div>`;
 
   // wiring
-  byId('#quitBtn', root)?.addEventListener('click', () => { state.session = null; state.view = 'home'; render(); });
+  byId('#quitBtn', root)?.addEventListener('click', () => {
+    const back = s.mode === 'baca' ? 'baca' : 'home';
+    state.session = null; state.view = back; render();
+  });
   byId('#sayBtn', root)?.addEventListener('click', () => sayItem(item, document.getElementById('clip')));
+  byId('#refAloud', root)?.addEventListener('click', () => {
+    if (!speak(passage.text, { lang: passage.lang })) toast('Pelayar ini tiada suara.');
+  });
 
   if (!fb) {
     if (item.type === 'mcq' || item.type === 'listen') {
@@ -570,8 +758,13 @@ function answer(value) {
   const profile = active();
   const data = store.profileData(state.db, profile.id);
   const today = todayStr();
-  data.items = applyAnswer(data.items, item.id, ok, today);
-  if (s.dayRef && !(item.id in s.dayRef.answers)) s.dayRef.answers[item.id] = ok;
+  if (s.mode === 'baca') {
+    // Reading progress lives in its own bucket, not in the daily spaced-repetition map.
+    data.reading[s.passageId] = recordReading(data.reading[s.passageId], item.id, ok, today, s.ids.length);
+  } else {
+    data.items = applyAnswer(data.items, item.id, ok, today);
+    if (s.dayRef && !(item.id in s.dayRef.answers)) s.dayRef.answers[item.id] = ok;
+  }
 
   s.requeueNext = false;
   if (!ok && !s.requeued.has(item.id)) {
@@ -633,10 +826,16 @@ function renderSummary(root) {
       </div>` : ''}
     ${s.streak ? `<p class="muted">🔥 ${s.streak} hari berturut-turut</p>` : ''}
     <div class="actions">
+      ${s.mode === 'baca' ? '<button class="btn btn-soft btn-lg" id="moreBtn">Baca cerita lain</button>' : ''}
       <button class="btn btn-primary btn-lg" id="homeBtn">Balik ke rumah</button>
     </div>
   </div>`;
 
+  byId('#moreBtn', root)?.addEventListener('click', () => {
+    state.session = null;
+    state.view = 'baca';
+    render();
+  });
   byId('#homeBtn', root)?.addEventListener('click', () => {
     state.session = null;
     state.view = 'home';
@@ -774,4 +973,5 @@ window.__jb = {
   get view() { return state.view; },
   get session() { return state.session; },
   get items() { return state.items.length; },
+  get passages() { return state.reading ? state.reading.passages.length : 0; },
 };

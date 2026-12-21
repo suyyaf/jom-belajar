@@ -1,0 +1,347 @@
+{
+  "year": 1,
+  "subject": "bi",
+  "title": "English Reading",
+  "passages": [
+    {
+      "id": "baca-bi-01",
+      "title": "My Family",
+      "theme": "Family",
+      "level": 1,
+      "emoji": "👨‍👩‍👧",
+      "text": "I live in a small house. I live with my mother, my father and my little sister. My mother cooks rice. My father washes the car. My sister and I play in the room. We are a happy family. I love my family very much.",
+      "words": [
+        { "word": "house", "meaning": "A place where a family lives." },
+        { "word": "mother", "meaning": "A woman who is a parent." },
+        { "word": "sister", "meaning": "A girl in the same family." },
+        { "word": "happy", "meaning": "Feeling glad and smiling." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-01-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Who cooks rice at home?",
+          "choices": ["My mother", "My father", "My sister"],
+          "answer": "My mother",
+          "explain": "The text says my mother cooks rice."
+        },
+        {
+          "id": "baca-bi-01-q2",
+          "code": "3.1.1",
+          "type": "type",
+          "prompt": "Which letter does the word 'house' start with?",
+          "answer": "h",
+          "explain": "The word house starts with the letter h."
+        },
+        {
+          "id": "baca-bi-01-q3",
+          "code": "3.1.2",
+          "type": "mcq",
+          "prompt": "Which word starts with the same sound as 'house'?",
+          "choices": ["happy", "small", "room"],
+          "answer": "happy",
+          "explain": "House and happy both start with the h sound."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-02",
+      "title": "My School Bag",
+      "theme": "School",
+      "level": 1,
+      "emoji": "🎒",
+      "text": "This is my school bag. It is blue and big. I put my books in the bag. I put my pencil and my ruler in it too. My bag has a small pocket. I carry my bag to school every day. I like my bag.",
+      "words": [
+        { "word": "bag", "meaning": "A thing you can carry your things in." },
+        { "word": "blue", "meaning": "The colour of the sky." },
+        { "word": "pencil", "meaning": "You use it to write or draw." },
+        { "word": "pocket", "meaning": "A small part of a bag to keep things." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-02-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "What colour is the school bag?",
+          "choices": ["Blue", "Red", "Green"],
+          "answer": "Blue",
+          "explain": "The text says the bag is blue and big."
+        },
+        {
+          "id": "baca-bi-02-q2",
+          "code": "3.3.1",
+          "type": "mcq",
+          "prompt": "The bag has a small pocket. What is a pocket?",
+          "choices": ["A small part of the bag", "A kind of book", "A kind of food"],
+          "answer": "A small part of the bag",
+          "explain": "A pocket is a small part of the bag to keep things."
+        },
+        {
+          "id": "baca-bi-02-q3",
+          "code": "3.1.4",
+          "type": "type",
+          "prompt": "In the word 'bag', what sound is in the middle?",
+          "answer": "a",
+          "explain": "The middle sound in bag is a: b-a-g."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-03",
+      "title": "My Pet Cat",
+      "theme": "Animals",
+      "level": 1,
+      "emoji": "🐈",
+      "text": "I have a pet cat. Her name is Lily. Lily is white and soft. She likes to run and jump. She drinks milk from a bowl. She sleeps on my bed. Lily is a good cat. I love my cat.",
+      "words": [
+        { "word": "cat", "meaning": "A small pet animal that says meow." },
+        { "word": "milk", "meaning": "A white drink from a cow." },
+        { "word": "sleeps", "meaning": "Rest with your eyes closed." },
+        { "word": "soft", "meaning": "Nice and smooth to touch." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-03-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "What does Lily drink?",
+          "choices": ["Milk", "Water", "Juice"],
+          "answer": "Milk",
+          "explain": "The text says Lily drinks milk from a bowl."
+        },
+        {
+          "id": "baca-bi-03-q2",
+          "code": "3.1.3",
+          "type": "type",
+          "prompt": "Say the sounds c-a-t. What word do you make?",
+          "answer": "cat",
+          "explain": "The sounds c, a and t make the word cat."
+        },
+        {
+          "id": "baca-bi-03-q3",
+          "code": "3.3.2",
+          "type": "mcq",
+          "prompt": "Which word from the text is an animal?",
+          "choices": ["cat", "bed", "bowl"],
+          "answer": "cat",
+          "explain": "A cat is an animal. A bed and a bowl are not animals."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-04",
+      "title": "At the Playground",
+      "theme": "Playground",
+      "level": 2,
+      "emoji": "🛝",
+      "text": "On Saturday morning, Ravi and his sister go to the playground. The sun is bright and the air is cool. Ravi runs to the big red slide. His sister swings high on the swing. Then they play on the roundabout together. After that, they sit under a tree and drink cold water. They go home at lunch time.",
+      "words": [
+        { "word": "playground", "meaning": "A place where children play." },
+        { "word": "slide", "meaning": "You sit and go down it at a playground." },
+        { "word": "roundabout", "meaning": "A round thing that turns at a playground." },
+        { "word": "bright", "meaning": "Full of light from the sun." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-04-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "Where do Ravi and his sister go on Saturday morning?",
+          "choices": ["To the playground", "To the shop", "To the beach"],
+          "answer": "To the playground",
+          "explain": "The text says they go to the playground on Saturday morning."
+        },
+        {
+          "id": "baca-bi-04-q2",
+          "code": "3.1.1",
+          "type": "type",
+          "prompt": "How many letters are in the word 'tree'?",
+          "answer": "4",
+          "accept": ["four"],
+          "explain": "The word tree has four letters: t-r-e-e."
+        },
+        {
+          "id": "baca-bi-04-q3",
+          "code": "3.1.2",
+          "type": "mcq",
+          "prompt": "Which word starts with the same sound as 'sun'?",
+          "choices": ["sit", "tree", "water"],
+          "answer": "sit",
+          "explain": "Sun and sit both start with the s sound."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-05",
+      "title": "Sara's Birthday Party",
+      "theme": "Birthdays",
+      "level": 2,
+      "emoji": "🎂",
+      "text": "Dear Mei, please come to my birthday party. The party is on Sunday, 12 May. It starts at 3 o'clock in the afternoon. We will play games in my garden and eat cake together. Please bring a hat because the sun is hot. I hope you can come. Love, Sara",
+      "words": [
+        { "word": "party", "meaning": "A happy time when friends come and play." },
+        { "word": "garden", "meaning": "A place where plants grow." },
+        { "word": "afternoon", "meaning": "The time after lunch, before night." },
+        { "word": "bring", "meaning": "To take something with you." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-05-q1",
+          "code": "3.2.3",
+          "type": "mcq",
+          "prompt": "What event is Sara inviting Mei to?",
+          "choices": ["Sara's birthday party", "A school sports day", "A family dinner"],
+          "answer": "Sara's birthday party",
+          "explain": "The card asks Mei to come to Sara's birthday party."
+        },
+        {
+          "id": "baca-bi-05-q2",
+          "code": "3.2.1",
+          "type": "mcq",
+          "prompt": "When does the party start?",
+          "choices": ["At 3 o'clock in the afternoon", "At 8 o'clock in the morning", "At 10 o'clock at night"],
+          "answer": "At 3 o'clock in the afternoon",
+          "explain": "The card says the party starts at 3 o'clock in the afternoon."
+        },
+        {
+          "id": "baca-bi-05-q3",
+          "code": "3.1.2",
+          "type": "mcq",
+          "prompt": "Which word starts with the same sound as 'garden'?",
+          "choices": ["games", "cake", "hat"],
+          "answer": "games",
+          "explain": "Garden and games both start with the g sound."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-06",
+      "title": "Night Market Poster",
+      "theme": "Food",
+      "level": 2,
+      "emoji": "🍜",
+      "text": "Night Market at Taman Mawar. Come with your family on Friday, 6 June. The market opens at 5 o'clock in the evening and closes at 10 o'clock at night. We sell hot food, fresh fruit and cold drinks. A big bowl of noodles is only 3 ringgit. Children can buy a sweet ice pop for 1 ringgit. The night market is beside the big playground. See you there!",
+      "words": [
+        { "word": "market", "meaning": "A place where people buy and sell things." },
+        { "word": "fresh", "meaning": "New and good to eat." },
+        { "word": "ringgit", "meaning": "The money used in Malaysia." },
+        { "word": "noodles", "meaning": "Long soft food made from flour." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-06-q1",
+          "code": "3.2.1",
+          "type": "mcq",
+          "prompt": "How much is a big bowl of noodles?",
+          "choices": ["3 ringgit", "1 ringgit", "10 ringgit"],
+          "answer": "3 ringgit",
+          "explain": "The poster says a big bowl of noodles is only 3 ringgit."
+        },
+        {
+          "id": "baca-bi-06-q2",
+          "code": "3.2.1",
+          "type": "type",
+          "prompt": "On which day is the night market open?",
+          "answer": "friday",
+          "accept": ["fri", "on friday"],
+          "explain": "The poster says the night market is on Friday, 6 June."
+        },
+        {
+          "id": "baca-bi-06-q3",
+          "code": "3.3.2",
+          "type": "mcq",
+          "prompt": "Which word from the poster is a kind of food?",
+          "choices": ["noodles", "Friday", "playground"],
+          "answer": "noodles",
+          "explain": "Noodles are food. Friday is a day and a playground is a place."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-07",
+      "title": "Keeping Clean",
+      "theme": "Health",
+      "level": 3,
+      "emoji": "🧼",
+      "text": "Good habits keep our body clean and healthy. Every morning, I brush my teeth with a soft toothbrush. After that, I wash my face with clean water. Before I eat, I always wash my hands with soap. My mother says soap kills germs that make us sick. After playing outside, I take a bath and put on clean clothes. I also cut my nails every week. Being clean helps me feel fresh and happy.",
+      "words": [
+        { "word": "germs", "meaning": "Tiny living things that can make us sick." },
+        { "word": "soap", "meaning": "You use it with water to wash your hands." },
+        { "word": "healthy", "meaning": "Strong and not sick." },
+        { "word": "nails", "meaning": "The hard part at the end of your fingers." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-07-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "What does the child do before eating?",
+          "choices": ["Wash hands with soap", "Brush teeth with a toothbrush", "Take a bath"],
+          "answer": "Wash hands with soap",
+          "explain": "The text says before I eat, I always wash my hands with soap."
+        },
+        {
+          "id": "baca-bi-07-q2",
+          "code": "3.3.1",
+          "type": "mcq",
+          "prompt": "In the text, what are germs?",
+          "choices": ["Tiny things that make us sick", "Clean clothes", "Soft toothbrushes"],
+          "answer": "Tiny things that make us sick",
+          "explain": "The text says soap kills germs that make us sick."
+        },
+        {
+          "id": "baca-bi-07-q3",
+          "code": "3.1.3",
+          "type": "type",
+          "prompt": "Say the sounds c-u-t. What word do you make?",
+          "answer": "cut",
+          "explain": "The sounds c, u and t make the word cut."
+        }
+      ]
+    },
+    {
+      "id": "baca-bi-08",
+      "title": "My Friend Ben",
+      "theme": "Friends",
+      "level": 3,
+      "emoji": "🤝",
+      "text": "Ben is my best friend. He sits next to me in class. Ben is tall and he wears glasses. He likes to draw animals and play football. Sometimes we share our lunch. I give him my apple and he gives me his bread. When I am sad, Ben tells me a funny joke and makes me laugh. We help each other every day. A good friend is a treasure.",
+      "words": [
+        { "word": "friend", "meaning": "A person you like and play with." },
+        { "word": "glasses", "meaning": "You wear them to see better." },
+        { "word": "share", "meaning": "To let someone use or have part of yours." },
+        { "word": "treasure", "meaning": "Something very special and precious." }
+      ],
+      "questions": [
+        {
+          "id": "baca-bi-08-q1",
+          "code": "3.2.2",
+          "type": "mcq",
+          "prompt": "What does Ben wear?",
+          "choices": ["Glasses", "A red cap", "A blue shirt"],
+          "answer": "Glasses",
+          "explain": "The text says Ben wears glasses."
+        },
+        {
+          "id": "baca-bi-08-q2",
+          "code": "3.3.1",
+          "type": "mcq",
+          "prompt": "The text says a good friend is a treasure. What is a treasure?",
+          "choices": ["Something very special", "A big toy", "A kind of food"],
+          "answer": "Something very special",
+          "explain": "A treasure is something very special, like a good friend."
+        },
+        {
+          "id": "baca-bi-08-q3",
+          "code": "3.1.1",
+          "type": "type",
+          "prompt": "How many letters are in the word 'apple'?",
+          "answer": "5",
+          "accept": ["five"],
+          "explain": "The word apple has five letters: a-p-p-l-e."
+        }
+      ]
+    }
+  ]
+}

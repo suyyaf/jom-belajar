@@ -21,16 +21,26 @@ export function available() {
   return typeof window !== 'undefined' && !!window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined';
 }
 
-// Bahasa Melayu first, then Indonesian (close enough to be understood), else nothing.
-export function pickVoice() {
-  if (!cachedVoices.length) refreshVoices();
-  const by = (re) => cachedVoices.find((v) => re.test(v.lang || ''));
-  return by(/^ms[-_]/i) || by(/^id[-_]/i) || null;
+export function speaking() {
+  if (!available()) return false;
+  try { return !!window.speechSynthesis.speaking; } catch { return false; }
 }
 
-export function voiceLabel() {
-  const v = pickVoice();
-  return v ? `${v.name} (${v.lang})` : 'tiada suara BM';
+// Bahasa Melayu first, then Indonesian (close enough to be understood), else nothing.
+// English passages want an English voice instead — never read English with the BM voice.
+export function pickVoice(lang = 'ms') {
+  if (!cachedVoices.length) refreshVoices();
+  const prefs = lang === 'en' ? [/^en[-_]/i] : [/^ms[-_]/i, /^id[-_]/i];
+  for (const re of prefs) {
+    const v = cachedVoices.find((x) => re.test(x.lang || ''));
+    if (v) return v;
+  }
+  return null;
+}
+
+export function voiceLabel(lang = 'ms') {
+  const v = pickVoice(lang);
+  return v ? `${v.name} (${v.lang})` : (lang === 'en' ? 'tiada suara Inggeris' : 'tiada suara BM');
 }
 
 export function stopSpeaking() {
@@ -38,14 +48,14 @@ export function stopSpeaking() {
   try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
 }
 
-export function speak(text, { rate = 0.88, pitch = 1.05 } = {}) {
+export function speak(text, { rate = 0.88, pitch = 1.05, lang = 'ms' } = {}) {
   if (!text || !available()) return false;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text));
-    const v = pickVoice();
+    const v = pickVoice(lang);
     if (v) u.voice = v;
-    u.lang = v ? v.lang : 'ms-MY';
+    u.lang = v ? v.lang : (lang === 'en' ? 'en-US' : 'ms-MY');
     u.rate = rate;
     u.pitch = pitch;
     window.speechSynthesis.speak(u);
@@ -55,7 +65,7 @@ export function speak(text, { rate = 0.88, pitch = 1.05 } = {}) {
   }
 }
 
-// Recorded clip if the item has one, otherwise speech.
+// Recorded clip if the item has one, otherwise speech in the item's language.
 export function sayItem(item, audioEl) {
   if (!item) return false;
   if (item.audio) {
@@ -67,5 +77,5 @@ export function sayItem(item, audioEl) {
       }
     } catch { /* fall through to speech */ }
   }
-  return speak(item.speak || item.prompt);
+  return speak(item.speak || item.prompt, { lang: item.lang === 'en' ? 'en' : 'ms' });
 }
