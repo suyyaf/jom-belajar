@@ -7,6 +7,9 @@ in Bahasa Melayu, built from the official KPM curriculum documents.
 Plain static site: no build step, no framework, no server, no accounts. Progress lives in
 `localStorage` on the device.
 
+**Live:** <https://jom-belajar.vercel.app> · **Code:** <https://github.com/suyyaf/jom-belajar>
+(public, `main`; the Vercel project is Git-connected, so a push to `main` deploys production).
+
 ## Run it
 
 ```bash
