@@ -15,14 +15,16 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 
 ```bash
 npm run check       # validate-topics + validate-items + audit (must be 0 flags)
-npm run test:unit   # node --test tests/unit.mjs (24 tests)
+npm run test:unit   # node --test tests/unit.mjs (25 tests)
 npm run test:e2e    # tests/e2e.mjs (62 checks)
-npm test            # all three
+node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
+npm test            # check + unit + e2e
 npm start           # http://localhost:4173
 ```
 
-Playwright is pinned at **1.64.0**: the installed browser build is `chromium_headless_shell-1248`
-under `%LOCALAPPDATA%\hermes\tools`; `^1.64.0` pulls 1.66 which wants build 1260 and fails to launch.
+Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1.64.0"`, no caret) so
+`npm install` cannot drift: the installed browser build is `chromium_headless_shell-1248` under
+`%LOCALAPPDATA%\hermes\tools`; 1.66 wants build 1260 and fails to launch.
 
 ## Non-negotiables
 
@@ -76,10 +78,42 @@ under `%LOCALAPPDATA%\hermes\tools`; `^1.64.0` pulls 1.66 which wants build 1260
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.1.2'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.1.3'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (62 checks).
-- **AGENTS.md still says "Not committed, not pushed, no Vercel project yet"** in its `## Deploy`
-  section: that file is approval-protected and the write prompt timed out in the 2026-12-22
-  publish run. Copy this section into `AGENTS.md` (and drop "for the user's son" -> "for a
-  Malaysian 7-year-old" there, as above) the next time it is edited by hand.
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (62 checks) and
+  `node tests/security.mjs https://jom-belajar.vercel.app` (38 checks incl. the response headers).
+- **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
+  server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.
+
+## Security posture (audited 2026-12-22)
+
+- No backend, no accounts, no analytics, no third-party requests; zero runtime dependencies.
+  Everything the child does lives in `localStorage` (`jom-belajar:v1`) on the device.
+- The parent gate is a **soft gate** (one multiplication question in the same page) — not a
+  security boundary. Nothing behind it is secret.
+- GitHub repo settings, as checked on 2026-12-22 with `gh api repos/suyyaf/jom-belajar`:
+  `secret_scanning` **enabled**, `secret_scanning_push_protection` **enabled**,
+  `secret_scanning_non_provider_patterns` **disabled**, `secret_scanning_validity_checks`
+  **disabled**, `dependabot_security_updates` **disabled**, Dependabot alerts **disabled**,
+  and `main` is **not protected** (`gh api repos/suyyaf/jom-belajar/branches/main/protection`
+  → 404, `rulesets` → `[]`). Those four are settings, not code — they need an admin turn:
+
+  ```bash
+  gh api -X PUT repos/suyyaf/jom-belajar/vulnerability-alerts                      # Dependabot alerts
+  gh api -X PUT repos/suyyaf/jom-belajar/automated-security-fixes                  # Dependabot security updates
+  gh api -X PATCH repos/suyyaf/jom-belajar --input - <<'JSON'
+  {"security_and_analysis":{"secret_scanning_non_provider_patterns":{"status":"enabled"},
+  "secret_scanning_validity_checks":{"status":"enabled"}}}
+  JSON
+  # branch protection: no force-push, no deletion of main
+  gh api -X PUT repos/suyyaf/jom-belajar/branches/main/protection --input - <<'JSON'
+  {"required_status_checks":null,"enforce_admins":false,"required_pull_request_reviews":null,
+  "restrictions":null,"allow_force_pushes":false,"allow_deletions":false}
+  JSON
+  ```
+
+## Note on AGENTS.md
+
+`AGENTS.md` is approval-protected in the unattended kanban runs, so it lags this file: it still
+says `24 tests`, `^1.64.0` and `jom-belajar-v0.1.2`. Fold these in the next time it is edited by
+hand.

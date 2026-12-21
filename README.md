@@ -29,7 +29,7 @@ npm start          # http://localhost:4173
 | **Daily task** | 10 mixed-subject questions, deterministic per child per day, about 10 minutes. The day's set is fixed once generated and resumes where it stopped. |
 | **Free practice** | Per subject, 8 questions, no sticker (stickers are only for finishing the day). |
 | **Rewards** | A sticker per finished day (30 in the album), a day streak. No timers, no failure states — a missed item just comes back. |
-| **Parent gate** | ⚙️ asks a multiplication question, then opens progress, daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). |
+| **Parent gate** | ⚙️ asks a multiplication question, then opens progress, daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). A soft gate, not a security boundary — see *Privacy & security*. |
 
 ### The daily set
 
@@ -101,9 +101,10 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 
 ```bash
 npm run check       # topic maps, item banks, content audit
-npm run test:unit   # node --test tests/unit.mjs   (24 tests: scheduler, store, data integrity)
+npm run test:unit   # node --test tests/unit.mjs   (25 tests: scheduler, store, data integrity)
 npm run test:e2e    # tests/e2e.mjs                (62 checks in a real browser)
-npm test            # all three
+node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
+npm test            # check + unit + e2e
 ```
 
 `npm run check` runs `scripts/validate-topics.mjs`, `scripts/validate-items.mjs` and
@@ -117,6 +118,40 @@ an extra round with a wrong answer that must come back, free practice, a mid-day
 resume, and a desktop layout pass. It also asserts the progress bar never steps backwards and
 that a missed-then-corrected question is scored on its first attempt. Add `--shots <dir>` to
 save screenshots.
+
+`tests/security.mjs` is the privacy and injection probe (38 checks): it drives `<img onerror>` and
+`"><svg onload>` profile names through the form, the profile switcher, the parent gate, the
+session, the summary and the album; feeds the app corrupt and tampered `localStorage` records;
+records every request a full daily session makes; and checks the response security headers.
+Run it against the live site after a deploy: `node tests/security.mjs https://jom-belajar.vercel.app`.
+
+## Privacy & security
+
+- **Nothing leaves the device.** No accounts, no backend, no analytics, no third-party fonts or
+  scripts. A full daily session makes zero requests outside the site's own origin.
+- **What is stored on the device** (`localStorage`, key `jom-belajar:v1`, schema 1): the child's
+  first name and chosen avatar, each item's box and due date, each day's set and answers, the
+  streak, the earned stickers, and the parent settings (daily size, auto-read). Nothing else.
+  Clearing site data deletes all of it.
+- **Headers** — `vercel.json` (mirrored by `scripts/serve.mjs`, which reads the same file, so the
+  e2e suite runs under the real policy): a strict `Content-Security-Policy` (`default-src 'self'`,
+  `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`;
+  `style-src` allows `'unsafe-inline'` because the views use inline `style` attributes),
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and a
+  `Permissions-Policy` with camera, microphone, geolocation, payment, usb, bluetooth and serial
+  off. HSTS is added by Vercel.
+- **Escaping.** Every interpolation into `innerHTML` goes through `esc()`, or is a value from this
+  repo's own `data/*.json`. A tampered `localStorage` record is repaired or dropped in
+  `store.profileData` instead of throwing.
+- **The parent gate is a soft gate**, not a security boundary: it is one multiplication question
+  in the same page, and anyone with the browser devtools can bypass it. It keeps a 7-year-old out
+  of the settings; nothing behind it is secret (it changes local settings and deletes a local
+  profile).
+- **Service worker** (`sw.js`): caches same-origin GETs only, never cross-origin, and the cache
+  name carries the app version — bump both together. The question banks are fetched with
+  `cache: 'no-cache'` and go network-first, so an edited bank is never served stale.
+- **Runtime dependencies: none.** `playwright` is a dev dependency pinned to an exact version
+  (`1.64.0`) with a committed `package-lock.json`; `npm audit` reports 0 vulnerabilities.
 
 ## Layout
 
@@ -133,7 +168,8 @@ data/curriculum/        KP2027 Tahun 1 topic maps
 data/items/             question banks (280 items)
 sources/kp2027/         extracted curriculum documents + manifest
 scripts/                validators, content audit, static server
-tests/                  unit + e2e
+tests/                  unit + e2e + security probe
+vercel.json             response security headers (CSP, nosniff, referrer, permissions)
 docs/CONTENT-SCHEMA.md  the two JSON schemas
 ```
 
@@ -145,3 +181,6 @@ docs/CONTENT-SCHEMA.md  the two JSON schemas
 - No stroke-order arrows on the trace guide: the guide shows the letter shape and a start dot.
 - Content is authored, not teacher-reviewed. `npm run check` catches structural faults; it
   cannot judge whether a distractor is pedagogically good.
+- The parent gate is a soft gate, not a security boundary (see *Privacy & security*).
+- GitHub's Dependabot alerts and branch protection are repo settings, not code — see
+  `docs/PROJECT-FACTS.md` for their state.

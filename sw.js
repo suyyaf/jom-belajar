@@ -1,4 +1,4 @@
-const CACHE = 'jom-belajar-v0.1.2';
+const CACHE = 'jom-belajar-v0.1.3';
 const ASSETS = [
   './',
   './index.html',
@@ -29,19 +29,32 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Same-origin GETs only; nothing cross-origin is ever cached.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+
+  const put = (res) => {
+    if (res.ok && res.type === 'basic') {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy));
+    }
+    return res;
+  };
+
+  // The app fetches the question banks with `cache: 'no-cache'` — it wants fresh
+  // data, so go to the network first and use the cached copy only when offline.
+  if (req.cache === 'no-cache') {
+    e.respondWith(
+      fetch(req).then(put).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))),
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
-      return fetch(req).then((res) => {
-        if (res.ok && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'));
+      return fetch(req).then(put).catch(() => caches.match('./index.html'));
     }),
   );
 });

@@ -2,12 +2,25 @@
 // Tiny static server for local dev + the e2e suite. No dependencies.
 //   node scripts/serve.mjs [port]
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, dirname, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.argv[2] || process.env.PORT || 4173);
+
+// The security headers come from vercel.json so the local server (and the e2e
+// suite) runs under exactly the policy the live site sends.
+const SECURITY_HEADERS = (() => {
+  try {
+    const cfg = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
+    const list = (cfg.headers || []).find((h) => h.source === '/(.*)')?.headers || [];
+    return Object.fromEntries(list.map((h) => [h.key.toLowerCase(), h.value]));
+  } catch {
+    return {};
+  }
+})();
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -35,6 +48,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       'content-type': TYPES[extname(abs).toLowerCase()] || 'application/octet-stream',
       'cache-control': 'no-cache',
+      ...SECURITY_HEADERS,
     });
     res.end(body);
   } catch (err) {

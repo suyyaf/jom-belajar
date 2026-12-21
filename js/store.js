@@ -1,4 +1,6 @@
 // Profile + progress persistence. Browser: localStorage. Node tests: pass a fake storage.
+import { MAX_BOX } from './scheduler.js';
+
 export const KEY = 'jom-belajar:v1';
 export const SCHEMA = 1;
 
@@ -91,6 +93,16 @@ export function profileData(state, id) {
   if (!isObj(d.days)) d.days = {};
   if (!isObj(d.streak)) d.streak = { count: 0, best: 0, lastDone: null };
   if (!Array.isArray(d.stickers)) d.stickers = [];
+  // localStorage is untrusted input: a tampered or half-written record must not
+  // break a view. Drop anything that is not the shape this module writes — a bad
+  // item record just looks unseen again, a bad day just regenerates.
+  for (const [k, v] of Object.entries(d.items)) {
+    if (!isObj(v) || !Number.isInteger(v.box) || v.box < 0 || v.box > MAX_BOX) delete d.items[k];
+  }
+  for (const [k, v] of Object.entries(d.days)) {
+    if (!isObj(v) || !Array.isArray(v.ids) || !isObj(v.answers)) { delete d.days[k]; continue; }
+    v.ids = v.ids.filter((id) => typeof id === 'string');
+  }
   return d;
 }
 

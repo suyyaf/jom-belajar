@@ -297,6 +297,27 @@ test('store: profileData repairs a half-written bucket', () => {
   assert.equal(d.streak.count, 0);
 });
 
+test('store: profileData drops tampered day and item records instead of throwing', () => {
+  const state = emptyState();
+  const p = createProfile(state, { name: 'A' });
+  state.data[p.id] = {
+    items: {
+      good: { box: 2, due: '2027-01-06', seen: 3, wrong: 0 },
+      bad: 'garbage',
+      outOfRange: { box: 99 },
+    },
+    days: {
+      '2027-01-04': { ids: ['a', 42, null], answers: {} },
+      '2027-01-05': 'garbage',
+      '2027-01-06': { ids: 'nope', answers: null },
+    },
+  };
+  const d = profileData(state, p.id);
+  assert.deepEqual(Object.keys(d.items), ['good']);
+  assert.deepEqual(Object.keys(d.days), ['2027-01-04']);
+  assert.deepEqual(d.days['2027-01-04'].ids, ['a']);
+});
+
 test('every authored item is reachable: ids unique, codes exist in the topic map', () => {
   const subjects = ['bm', 'math', 'bi', 'adm'];
   const seenIds = new Set();
