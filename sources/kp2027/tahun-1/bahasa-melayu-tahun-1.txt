@@ -1,0 +1,1257 @@
+BAHASA MELAYU
+
+SEKOLAH KEBANGSAAN
+
+TAHUN 1
+
+                                 i
+KURIKULUM PERSEKOLAHAN 2027
+        DOKUMEN KURIKULUM
+               Bahasa Melayu
+          Sekolah Kebangsaan
+                    Tahun 1
+
+                      BAHAGIAN PEMBANGUNAN KURIKULUM
+Terbitan 2026
+© Kementerian Pendidikan
+Hak Cipta Terpelihara. Tidak dibenarkan mengeluarkan semula mana-mana bahagian artikel, ilustrasi dan isi kandungan buku ini
+dalam apa-apa bentuk dan dengan apa-apa cara sama ada secara elektronik, fotokopi, mekanik, rakaman atau cara lain tanpa
+kebenaran bertulis daripada Pengarah, Bahagian Pembangunan Kurikulum, Kementerian Pendidikan, Aras 4, 6 - 8, Blok E9,
+Parcel E, Kompleks Pentadbiran Kerajaan Persekutuan, 62604 Wilayah Persekutuan Putrajaya.
+
+KURIKULUM PERSEKOLAHAN 2027
+DOKUMEN KURIKULUM
+BAHASA MELAYU SEKOLAH KEBANGSAAN
+TAHUN 1
+
+No. ISBN 978-967-420-797-7
+................
+KANDUNGAN
+
+Kata Pengantar ............................................................................................................................................................................. vii
+Rukun Negara.............................................................................................................................................................................. viii
+Falsafah Pendidikan Kebangsaan ................................................................................................................................................. ix
+Definisi Kurikulum Kebangsaan ......................................................................................................................................................x
+Pendahuluan ...................................................................................................................................................................................1
+Matlamat .........................................................................................................................................................................................1
+Kurikulum Berasaskan Standard dan Berorientasikan Kompetensi ................................................................................................2
+Kerangka Kurikulum Persekolahan 2027 ........................................................................................................................................2
+Kompetensi .....................................................................................................................................................................................4
+Fokus Kurikulum Persekolahan 2027 .............................................................................................................................................6
+Pembentukan Karakter .....................................................................................................................................................................8
+Pentaksiran Bilik Darjah ....................................................................................................................................................................8
+Elemen Nilai Tambah......................................................................................................................................................................9
+Kerangka Bahasa Melayu .............................................................................................................................................................10
+Kurikulum Bahasa Melayu ............................................................................................................................................................11
+
+   Pengenalan Mata Pelajaran ......................................................................................................................................................11
+   Matlamat.................................................................................................................................................................................... 11
+   Objektif Umum...........................................................................................................................................................................11
+   Objektif Khusus .........................................................................................................................................................................12
+   Fokus ........................................................................................................................................................................................12
+   Strategi Pengajaran dan Pembelajaran.....................................................................................................................................16
+Organisasi Kandungan ............................................................................................................................................................. 16
+
+1.0  Kemahiran Mendengar ................................................................................................................................... 19
+
+2.0  Kemahiran Bertutur......................................................................................................................................... 27
+
+3.0  Kemahiran Membaca...................................................................................................................................... 35
+
+4.0  Kemahiran Menulis ......................................................................................................................................... 41
+
+Aspek Seni Bahasa ....................................................................................................................................................... 47
+
+Glosari ...................................................................................................................................................................................... 51
+
+Penghargaan................................................................................................................................................................................ 53
+
+     vi
+KATA PENGANTAR                                                     Dokumen KP2027 yang digubal menyepadukan tujuh
+                                                                   kompetensi utama dalam kerangka kurikulum bagi
+Kurikulum merupakan nadi utama pendidikan dan teras                memastikan matlamatnya dapat dicapai dengan berkesan.
+kepada sistem pendidikan negara. Kurikulum dirangka                Kandungan kurikulum pula disusun dengan penekanan
+dengan hasrat untuk melahirkan generasi yang terdidik,             kepada kemahiran tertentu di setiap tahap persekolahan bagi
+berpengetahuan, berkemahiran, beradab dan bersedia                 memudahkan guru melaksanakan aktiviti pengajaran dan
+menghadapi cabaran serta memenuhi keperluan                        pembelajaran yang sejajar dengan kematangan usia murid.
+pembangunan negara pada masa hadapan.
+                                                                   Pembelajaran bersepadu diperkenalkan di sekolah rendah
+Kementerian Pendidikan (KPM) telah melaksanakan kajian             untuk memberikan murid pengalaman yang lebih bermakna,
+menyeluruh meliputi sesi libat urus dan tinjauan pelaksanaan       dan relevan. Program Pembentukan Karakter pula
+kurikulum bagi mendapatkan input serta cadangan                    dilaksanakan daripada peringkat Prasekolah hingga
+penambahbaikan pelaksanaan kurikulum semasa dan                    Menengah Atas bagi melahirkan individu bersahsiah unggul,
+kurikulum masa hadapan. Usaha ini bertujuan untuk                  beradab dan bertanggungjawab.
+memastikan kurikulum persekolahan di Malaysia kekal
+relevan, dinamik, bermutu, memenuhi keperluan negara dan           Guru perlu memanfaatkan autonomi dan kreativiti di bilik
+setanding dengan kurikulum negara maju. Hasil daripada             darjah untuk melaksanakan kaedah pengajaran berfokuskan
+inisiatif tersebut, KPM memperkenalkan Kurikulum                   murid. Pendekatan ini memastikan murid dapat menguasai
+Persekolahan 2027 (KP2027).                                        kemahiran penting bagi pembelajaran dan kehidupan
+                                                                   seharian mereka.
+Berlandaskan Rukun Negara dan Falsafah Pendidikan
+Kebangsaan, matlamat KP2027 adalah untuk melahirkan                KPM merakamkan penghargaan dan ucapan terima kasih
+insan sejahtera yang seimbang dalam semua aspek                    kepada semua pihak yang terlibat dalam penggubalan
+kehidupan, membudayakan pembelajaran sepanjang hayat,              KP2027. Semoga pelaksanaan kurikulum ini dapat
+memupuk perpaduan dan hubungan sosial yang harmoni.                merealisasikan hasrat dan matlamat Sistem Pendidikan
+Kurikulum ini diharap dapat membentuk warganegara yang             Kebangsaan ke arah kecemerlangan.
+beradab, bertanggungjawab dan berdaya saing di peringkat
+global.                                                            Pengarah
+                                                                   Bahagian Pembangunan Kurikulum
+KP2027 dibangunkan dengan beberapa pembaharuan bagi                KPM
+menyediakan pengalaman pembelajaran yang lebih fleksibel,
+menyeronokkan dan selaras dengan perkembangan pesat dunia.
+
+                                                              vii
+                                                           RUKUN NEGARA
+
+                                         BAHAWASANYA, NEGARA KITA MALAYSIA
+                                                    Mendukung cita-cita ke arah:
+
+                                             Memperkukuh perpaduan masyarakat;
+                                                Memelihara cara hidup demokratik;
+
+               Membentuk masyarakat adil yang menikmati kemakmuran negara secara saksama;
+               Menjamin kaedah liberal terhadap keterangkuman tradisi kebudayaan yang rencam;
+      Membina masyarakat progresif dan berdaya cipta yang menggunakan sains dan teknologi terkini.
+
+MAKA KAMI, rakyat Malaysia, berikrar akan menumpukan seluruh tenaga dan usaha kami untuk mencapai
+                             cita-cita tersebut berdasarkan atas prinsip-prinsip yang berikut:
+
+                                         Kepercayaan kepada Tuhan
+                                    Kesetiaan kepada Raja dan Negara
+
+                                           Keluhuran Perlembagaan
+                                         Kedaulatan Undang-Undang
+                                         Kesopanan dan Kesusilaan
+
+                                                                               Sumber: Malaysia 2026 (Kementerian Perpaduan Negara)
+
+                                                                 viii
+                         FALSAFAH PENDIDIKAN KEBANGSAAN
+
+"Pendidikan di Malaysia adalah suatu usaha berterusan ke arah lebih memperkembangkan
+potensi individu secara menyeluruh dan bersepadu untuk melahirkan insan yang seimbang dan
+harmonis dari segi intelek, rohani, emosi dan jasmani berdasarkan kepercayaan dan kepatuhan
+kepada Tuhan. Usaha ini bertujuan untuk melahirkan warganegara Malaysia yang berilmu
+pengetahuan, berketerampilan, berakhlak mulia, bertanggungjawab dan berkeupayaan
+mencapai kesejahteraan diri serta memberikan sumbangan terhadap keharmonian dan
+kemakmuran keluarga, masyarakat dan negara."
+
+                                                                       Sumber: Akta Pendidikan 1996 (Akta 550)
+
+                                                               ix
+                                          DEFINISI KURIKULUM KEBANGSAAN
+Kurikulum Kebangsaan ialah suatu program pendidikan yang termasuk kurikulum dan kegiatan
+kokurikulum yang merangkumi semua pengetahuan, kemahiran, norma, nilai, unsur kebudayaan dan
+kepercayaan untuk membantu perkembangan seseorang murid dengan sepenuhnya dari segi jasmani,
+rohani, mental dan emosi serta untuk menanam dan mempertingkatkan nilai moral yang diingini dan
+untuk menyampaikan pengetahuan.
+
+             Sumber: Subperaturan 3(1) Peraturan-peraturan Pendidikan (Kurikulum Kebangsaan) 1997*
+                                                                                                                     [PU(A)531/97.]
+
+                                                                x
+                                                                DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+PENDAHULUAN                                                     MATLAMAT
+Kurikulum Standard Prasekolah Kebangsaan (Semakan               KP2027 bermatlamat melahirkan insan sejahtera yang
+2017) telah mula dilaksanakan pada peringkat pendidikan         mengamalkan kehidupan seimbang dalam segala aspek
+awal kanak-kanak bermula tahun 2017. Pelaksanaan                penting seperti jasmani, emosi, rohani, intelek dan sosial
+Kurikulum Standard Sekolah Rendah (Semakan 2017) telah          serta sentiasa membudayakan pembelajaran sepanjang
+selesai satu kitaran penuh pada tahun 2022 dan Kurikulum        hayat. Dalam masa yang sama mereka menghargai
+Standard Sekolah Menengah pula pada tahun 2021.                 perpaduan dan keharmonian kaum, menghormati
+                                                                kepelbagaian serta mampu membangunkan hubungan sosial
+KPM telah menjalankan kajian menyeluruh meliputi sesi libat     yang sihat dalam lingkungan kehidupan. Seterusnya, mereka
+urus yang komprehensif dan tinjauan keberkesanan terhadap       tampil sebagai warganegara beradab, bertanggungjawab
+pelaksanaan kurikulum semasa. Langkah ini bagi                  dan mampu untuk berdaya saing di peringkat global.
+memastikan kurikulum kebangsaan kekal relevan, dinamik
+dan bermutu sejajar dengan keperluan semasa serta               Konsep insan sejahtera turut menekankan keterangkuman
+perkembangan global.                                            semua pihak dalam memastikan tiada individu yang
+                                                                terpinggir atau ketinggalan. Murid di luar arus perdana seperti
+KPM kini memperkenalkan Kurikulum Persekolahan 2027             Murid Berkeperluan Pendidikan Khas (MBPK) serta murid
+(KP2027) hasil daripada kajian mendalam terhadap                pintar cerdas juga mendapat peluang yang sama rata dalam
+keperluan pendidikan masa hadapan. Pelaksanaan yang             mencapai matlamat insan sejahtera.
+bermula pada tahun 2026 ini berfokus kepada
+pembangunan modal insan berintegriti bagi memenuhi              Insan sejahtera dilengkapi dengan kompetensi
+aspirasi negara maju yang inklusif serta mampan.                Perkembangan Diri, Komunikasi, Tanggungjawab, Fasih
+
+                                                             1
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Digital, Literasi Pelbagai, Kemahiran Berfikir dan                                      yang telah ditetapkan. Kedua-dua pendekatan ini
+Pembelajaran Sepanjang Hayat. Kompetensi ini bukan                                      digabungkan bagi melahirkan murid yang berpengetahuan,
+sahaja memenuhi keperluan masa hadapan malah dapat                                      kompeten dan memiliki adab terpuji serta keseimbangan
+meningkatkan taraf hidup individu, keluarga dan masyarakat                              yang optimum selaras dengan matlamat yang telah
+serta menyumbang kepada kesejahteraan negara dan                                        ditetapkan.
+sejagat.
+                                                                                        KERANGKA KURIKULUM PERSEKOLAHAN 2027
+KURIKULUM BERASASKAN STANDARD  DAN
+BERORIENTASIKAN KOMPETENSI                                                              Kerangka KP2027 (Rajah 1) mengandungi tujuh kompetensi
+                                                                                        yang disampaikan melalui kandungan, dibangunkan melalui
+KP2027 merupakan kurikulum yang berasaskan standard                                     pedagogi dan dinilai melalui pentaksiran. Tujuh kompetensi
+dan berorientasikan kompetensi. Kurikulum yang berasaskan                               tersebut terdiri daripada Perkembangan Diri, Komunikasi,
+standard menetapkan sasaran iaitu pengetahuan, kemahiran                                Tanggungjawab, Fasih Digital, Literasi Pelbagai, Kemahiran
+dan adab yang harus dikuasai oleh murid. Penyataan                                      Berfikir dan Pembelajaran Sepanjang Hayat. Kompetensi
+standard terdiri daripada Kandungan Pembelajaran,                                       tersebut saling berkait bagi melengkapkan murid
+Standard Pembelajaran dan Standard Prestasi yang perlu                                  sebagai individu yang berpengetahuan, berkemahiran dan
+dicapai oleh murid dalam suatu tempoh dan tahap                                         mempunyai keunggulan sahsiah dan beradab, seterusnya
+persekolahan.                                                                           membentuk murid sebagai insan sejahtera.
+
+Kurikulum berorientasikan kompetensi pula menekankan
+keberhasilan proses pembelajaran yang holistik dan pada
+masa yang sama, membolehkan murid mengaplikasikan
+pengetahuan, kemahiran dan sikap berasaskan standard
+
+                                                                                     2
+                                             DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Rajah 1: Kerangka Kurikulum Persekolahan 2027
+                               3
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KOMPETENSI                                                       berterusan. Kompetensi ini menekankan pembentukan
+                                                                 karakter seorang murid yang berdaya tahan, tangkas dan
+Kompetensi merujuk kepada keupayaan dalam aspek                  memiliki kesedaran yang tinggi serta pertumbuhan minda.
+pengetahuan, kemahiran, tingkah laku dan cara berfikir yang      Rujuk Jadual 1.
+dikuasai oleh murid pada peringkat pendidikan yang berbeza.
+Murid yang kompeten berupaya mengaplikasikan                                 Jadual 1: Kompetensi Perkembangan Diri
+pengetahuan, kemahiran dan adab yang diperoleh dalam
+pelbagai situasi kehidupan.                                                        Kompetensi: Perkembangan Diri
+                                                                                              Subkompetensi
+Tujuh kompetensi utama yang digariskan merangkumi
+subkompetensi yang boleh disesuaikan dengan keperluan                i. Perkembangan Kerohanian
+semasa. Pendekatan ini dapat memastikan kurikulum yang              ii. Perkembangan Fizikal
+dibangunkan kekal relevan sejajar dengan standard terkini di        iii. Kesedaran Kendiri
+samping berupaya menyediakan murid dengan kompetensi                iv. Pengurusan Kendiri
+yang komprehensif untuk menghadapi cabaran masa                     v. Kesedaran Sosial
+hadapan. Huraian bagi setiap kompetensi tersebut adalah             vi. Pengurusan Sosial
+seperti berikut:
+                                                                 Komunikasi
+Perkembangan Diri                                                Komunikasi merupakan proses pertukaran maklumat, idea,
+Perkembangan Diri membolehkan murid berkeupayaan                 fikiran atau perasaan antara individu atau kumpulan yang
+mengurus diri daripada aspek kerohanian, perubahan diri,         melibatkan penghantaran mesej daripada pengirim kepada
+perhubungan dengan orang lain dan kehidupan untuk                penerima dengan tujuan untuk menyampaikan maksud dan
+membantu pembelajaran serta pertumbuhan diri yang                memberi pemahaman. Komunikasi boleh berlaku
+                                                                 menggunakan pelbagai mod termasuk bahasa lisan, tulisan,
+                                                                 isyarat, bahasa badan, ekspresi muka dan bentuk ekspresi
+                                                                 yang lain seperti muzik dan lukisan. Rujuk Jadual 2.
+
+                                                              4
+                                                           DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+               Jadual 2: Kompetensi Komunikasi             Fasih Digital
+                                                           Fasih Digital merujuk kepada murid yang berpengetahuan
+                     Kompetensi: Komunikasi                dan berkemahiran digital, berupaya melaksanakan
+                            Subkompetensi                  pembelajaran kendiri serta menggunakan teknologi digital
+                                                           secara bersepadu, kreatif, inovatif, bertanggungjawab dan
+i. Interpersonal                                           beretika. Rujuk Jadual 4.
+ii. Intrapersonal
+iii. Interaksi antara Budaya
+iv. Interaksi Global
+
+Tanggungjawab                                                               Jadual 4: Kompetensi Fasih Digital
+Tanggungjawab merujuk kepada keupayaan individu untuk
+mengurus, bertindak secara proaktif dan melaksanakan                               Kompetensi: Fasih Digital
+tugas serta kewajipan. Kebolehpercayaan, kejujuran dan                                    Subkompetensi
+komitmen dalam menjalankan amanah perlu ada dalam diri
+seseorang individu. Rujuk Jadual 3.                           i. Pengurusan Data, Maklumat dan Teknologi
+                                                              ii. Pemikiran Komputasional dan Penyelesaian Masalah
+              Jadual 3: Kompentensi Tanggungjawab             iii. Penciptaan Kandungan Digital
+                                                              iv. Komunikasi dan Kolaborasi Digital
+                    Kompetensi: Tanggungjawab                 v. Kewarganegaraan Digital dan Keselamatan Siber
+                             Subkompetensi
+                                                           Literasi Pelbagai
+   i. Kewarganegaraan (Lokal dan Global)                   Literasi Pelbagai merujuk kepada kebolehan murid
+   ii. Keusahawanan                                        memahami dan berkomunikasi secara berkesan
+   iii. Kelestarian Alam Sekitar                           menggunakan pelbagai mod dan medium dalam pelbagai
+   iv. Kerjaya                                             konteks yang relevan dengan era digital melangkaui literasi
+   v. Khidmat Kemasyarakatan                               tradisional (membaca dan menulis). Rujuk Jadual 5.
+   vi. Kemanusiaan
+  vii. Inklusif
+
+                                                        5
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+              Jadual 5: Kompetensi Literasi Pelbagai           Pembelajaran Sepanjang Hayat
+                                                               Pembelajaran Sepanjang Hayat merujuk kepada keupayaan
+                   Kompetensi: Literasi Pelbagai               murid untuk terus belajar secara berterusan dengan sikap
+                             Subkompetensi                     sukarela, bertanggungjawab dan bermotivasi. Murid boleh
+                                                               meningkatkan kemahiran dan pengetahuan bagi
+   i. Literasi Multimodal                                      perkembangan diri serta bersedia menghadapi cabaran
+   ii. Literasi Digital                                        kehidupan dan perubahan dunia yang sentiasa berkembang.
+   iii. Literasi Media                                         Rujuk Jadual 7.
+   iv. Literasi Maklumat
+   v. Literasi Visual                                              Jadual 7: Kompetensi Pembelajaran Sepanjang Hayat
+   vi. Literasi Budaya
+  vii. Literasi Kritis                                                    Kompetensi: Pembelajaran Sepanjang Hayat
+  viii. Intertekstualiti                                                                     Subkompetensi
+   ix. Kesedaran Retorik
+                                                                    i. Belajar Cara Belajar
+Kemahiran Berfikir                                                 ii. Budaya Membaca
+Kemahiran Berfikir merujuk kepada keupayaan murid
+menggunakan minda dengan mengaplikasi pengetahuan,             FOKUS KURIKULUM PERSEKOLAHAN 2027
+kemahiran dan adab bagi menghadapi sesuatu situasi. Rujuk
+Jadual 6.                                                      KP2027 memberi penekanan kepada pembangunan murid
+                                                               secara berperingkat selaras dengan tahap perkembangan
+             Jadual 6: Kompetensi Kemahiran Berfikir           kognitif, sosial dan emosi. Kurikulum ini dirancang bagi
+                                                               memastikan murid menguasai pengetahuan, kemahiran dan
+                  Kompetensi: Kemahiran Berfikir               nilai sahsiah secara berterusan sebagai persediaan untuk
+                             Subkompetensi                     melanjutkan pendidikan, memasuki alam pekerjaan dan
+                                                               menjalani kehidupan bermasyarakat.
+   i. Kritis
+   ii. Kreatif dan Inovatif
+
+                                                            6
+                                                                 DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Prasekolah                                                       Tahap III (Tahun 5 - Tahun 6)
+Pada peringkat Prasekolah, fokus diberikan kepada                Keupayaan menganalisis dan menghasilkan inovasi merupakan
+pembangunan asas komunikasi, kemahiran bersosialisasi dan        fokus pada Tahap III. Penekanan diberikan kepada
+pembentukan karakter. Murid pada tahap ini dibimbing untuk       meningkatkan keupayaan kognitif, menggabung jalin ilmu
+membina keyakinan diri, berinteraksi secara positif dan          daripada pelbagai disiplin ilmu dan kompetensi yang dikuasai
+menguasai kemahiran asas sebagai persediaan untuk mengikuti      dalam pembelajaran berasaskan projek. Pembentukan karakter
+pendidikan rendah.                                               terus diperkukuh sebagai persediaan untuk mengikuti
+                                                                 pendidikan pada peringkat menengah.
+Tahap I (Tahun 1 - Tahun 2)
+Fokus pada Tahap I tertumpu kepada penguasaan literasi dan       Menengah Rendah (Tingkatan 1 - Tingkatan 3)
+numerasi sebagai kemahiran asas yang menjadi tunjang kepada      Pada peringkat Menengah Rendah, murid didedahkan dengan
+pembelajaran sepanjang hayat. Pembentukan karakter               penerokaan pelbagai bidang ilmu untuk mengenal pasti minat,
+ditekankan melalui penerapan nilai murni, disiplin dan sikap     bakat dan potensi diri. Pembentukan karakter diperkukuh
+positif dalam pembelajaran.                                      sebelum ke peringkat Menengah Atas.
+
+Tahap II (Tahun 3 - Tahun 4)                                     Menengah Atas (Tingkatan 4 - Tingkatan 5)
+Pada Tahap II, murid mengaplikasikan pengetahuan, kemahiran      Pendidikan pada peringkat Menengah Atas tertumpu kepada
+dan nilai dalam pelbagai situasi pembelajaran. Penekanan         pemilihan laluan bidang berdasarkan minat dan potensi diri murid
+diberikan kepada aktiviti mengukuhkan kefahaman,                 untuk melanjutkan pendidikan ke peringkat pengajian tinggi,
+meningkatkan kemahiran menyelesaikan masalah di samping          memasuki alam pekerjaan dan menjalani kehidupan
+pembentukan karakter yang lebih mantap melalui pengalaman        bermasyarakat. Pembentukan karakter terus diperkukuh dalam
+pembelajaran yang bermakna.                                      melahirkan insan sejahtera yang dihasratkan.
+
+                                                              7
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Literasi dan Numerasi                                                  bilik darjah. Penyepaduan ini dilaksanakan mengikut bidang, tema
+Literasi dan numerasi merupakan kemahiran asas yang menjadi            dan tajuk yang bersesuaian dalam mata pelajaran bagi
+tunjang pembelajaran sepanjang hayat. Kedua-dua kemahiran              memastikan pembentukan karakter murid berlaku secara holistik.
+diterapkan dan diperkukuh merentas pelbagai bidang
+pembelajaran serta diaplikasikan dalam pelbagai situasi kehidupan.     PENTAKSIRAN BILIK DARJAH
+                                                                       Pentaksiran Bilik Darjah (PBD) merupakan proses berterusan
+Literasi merujuk kepada keupayaan murid memperoleh,                    yang dirancang, dilaksana dan dilaporkan oleh guru untuk
+memahami, mentafsir, menilai dan menggunakan maklumat                  mendapatkan maklumat mengenai perkembangan, kemajuan,
+daripada pelbagai medium dan konteks merentas disiplin ilmu            kebolehan dan penguasaan pembelajaran murid. PBD boleh
+bagi tujuan pembelajaran, komunikasi dan penyelesaian masalah.         dilaksanakan oleh guru secara formatif dan sumatif.
+
+Numerasi merujuk kepada keupayaan murid menggunakan                    Pentaksiran formatif dilaksanakan secara berterusan dalam
+pengetahuan tentang nombor, data dan penaakulan matematik              proses pengajaran dan pembelajaran (PdP). Pentaksiran
+untuk memahami, menganalisis serta menyelesaikan masalah               sumatif pula dilaksanakan pada akhir sesuatu tempoh, tajuk
+merentas bidang ilmu dalam pelbagai situasi kehidupan.                 atau bidang pembelajaran. Pentaksiran boleh dilaksanakan
+                                                                       menggunakan kaedah pemerhatian, lisan dan bertulis.
+PEMBENTUKAN KARAKTER
+                                                                       PBD melibatkan penentuan Tahap Penguasaan (TP).
+Pembentukan karakter merupakan elemen penting dalam
+melahirkan insan sejahtera yang beradab selaras dengan hasrat          TP merupakan satu bentuk pernyataan, pencapaian yang
+KP2027. Usaha ini dilaksanakan melalui empat elemen teras
+karakter iaitu penyayang, berdaya tahan, berupaya memimpin dan         menunjukkan  perkembangan  pembelajaran  murid.
+warganegara aktif yang disepadukan dalam semua mata pelajaran
+menerusi aktiviti pembelajaran dalam bilik darjah dan juga di luar     TP umum bagi Prasekolah dan Tahap I sekolah rendah adalah seperti
+
+                                                                       dalam Jadual 8 manakala TP umum bagi sekolah rendah Tahap II,
+
+                                                                       Tahap III dan sekolah menengah adalah seperti dalam Jadual 9.
+
+                                                                    8
+                                                          DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+     Jadual 8: Tahap Penguasaan Umum                      Pentaksiran KP2027 juga melibatkan PBD berasaskan projek.
+                                                          Pelaksanaan projek adalah proses pembelajaran yang
+Prasekolah dan Sekolah Rendah Tahap I                     berpusatkan murid yang menyepadukan pelbagai disiplin ilmu
+                                                          secara sistematik dan terancang. Aktiviti projek dijalankan
+     TAHAP  TAFSIRAN                                      selepas murid didedahkan kepada pengetahuan dan kemahiran
+PENGUASAAN                                                yang berkaitan serta boleh dilaksanakan oleh semua murid
+                                                          termasuk MBPK.
+ TP3        Murid boleh membuat sesuatu perkara
+BUAT        dengan beradab berasaskan                     ELEMEN NILAI TAMBAH
+            pengetahuan dan kemahiran.
+                                                          Elemen nilai tambah diterapkan dalam kurikulum untuk
+  TP2       Murid boleh menerangkan sesuatu               memperkukuh kemahiran dan keterampilan murid,
+FAHAM       perkara dengan beradab berasaskan             mempersiapkan mereka menghadapi cabaran semasa dan
+            pengetahuan dan kemahiran.                    masa hadapan. Penerapan elemen ini boleh dilaksanakan dalam
+                                                          PdP mengikut kesesuaian. Elemen nilai tambah ini merangkumi:
+ TP1        Murid boleh menyatakan sesuatu
+TAHU        perkara dengan beradab berasaskan             Pendidikan Keselamatan Jalan Raya (PKJR)
+            pengetahuan dan kemahiran.                    PKJR bermula daripada peringkat prasekolah sehingga
+                                                          ke sekolah menengah bertujuan membentuk dan melahirkan
+Jadual 9: Tahap Penguasaan Umum Sekolah Rendah            generasi pengguna jalan raya yang mengamalkan budaya
+                                                          selamat, beradab, berhemah, berhati-hati dan berwaspada
+Tahap II, Tahap III dan Sekolah Menengah                  semasa menggunakan jalan raya.
+
+     TAHAP  TAFSIRAN
+PENGUASAAN
+
+            Murid boleh mengamalkan perlakuan
+
+TP4         dengan beradab berasaskan
+
+AMAL        pengetahuan dan kemahiran dalam
+
+            kehidupannya secara kreatif dan inovatif.
+
+ TP3        Murid boleh membuat sesuatu perkara
+BUAT        dengan beradab berasaskan
+            pengetahuan dan kemahiran.
+
+  TP2       Murid boleh menerangkan sesuatu
+FAHAM       perkara dengan beradab berasaskan
+            pengetahuan dan kemahiran.
+
+ TP1        Murid boleh menyatakan sesuatu perkara
+TAHU        dengan beradab berasaskan
+            pengetahuan dan kemahiran.
+
+                                                       9
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Pendidikan Kewangan                                              KERANGKA STANDARD BAHASA MELAYU
+Pendidikan Kewangan diperkenalkan dalam PdP mata pelajaran
+yang bersesuaian bagi meningkatkan literasi kewangan murid.      Kerangka Standard Bahasa Melayu (KSBM) merupakan
+Murid didedahkan kepada pengurusan kewangan peribadi yang        dokumen rujukan yang menetapkan standard dan tahap
+cekap dan bijak, penerapan nilai murni serta rasa tanggungjawab  kompetensi bahasa Melayu dalam kalangan pengguna
+dalam menghadapi cabaran hidup, serta cara membudayakan          bahasa. KSBM menjadi asas dalam menentukan tahap
+kemahiran pengurusan kewangan yang berkesan.                     kecekapan berbahasa berdasarkan standard yang
+                                                                 ditetapkan.
+Pendidikan untuk Pembangunan Mampan
+Matlamat Pendidikan untuk Pembangunan Mampan (ESD)               Dalam konteks kurikulum, standard kompetensi bahasa
+disepadukan dalam mata pelajaran yang sesuai dan relevan bagi    Melayu dalam KSBM menjadi rujukan bagi perancangan
+meningkatkan kesedaran murid terhadap isu global dan             dan pelaksanaan pengajaran dan pembelajaran untuk
+menggalakkan tindakan bertanggungjawab. Elemen ini               memastikan penguasaan bahasa murid dapat diukur secara
+merangkumi aspek kelestarian alam sekitar, kesaksamaan           sistematik. KSBM turut menyokong penentuan tahap
+sosial, serta ekonomi berdaya tahan. Pembelajaran berasaskan     penguasaan murid dalam kemahiran mendengar, bertutur,
+projek dan aktiviti komuniti boleh digunakan untuk membantu      membaca dan menulis selaras dengan keperluan kurikulum
+murid mengaplikasikan konsep pembangunan mampan dalam            Bahasa Melayu.
+kehidupan seharian.
+
+                                                                 10
+                                                               DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KURIKULUM BAHASA MELAYU                                        Melayu dalam pelbagai konteks penggunaannya sebagai
+                                                               alat komunikasi utama yang efektif bagi memenuhi tujuan
+PENGENALAN                                                     akademik, sosial dan profesional. Selain itu, kurikulum ini
+Bahasa Melayu ialah bahasa kebangsaan dan bahasa rasmi         turut memupuk penghayatan budaya melalui karya sastera
+negara yang dilindungi oleh Perkara 152 Perlembagaan           bagi memperkukuh jati diri, perpaduan dan hubungan
+Persekutuan serta Akta Pendidikan 1996 (Akta 550). Dalam       serantau selaras dengan aspirasi negara serta
+sistem pendidikan kebangsaan, mata pelajaran Bahasa            perkembangan global.
+Melayu merupakan mata pelajaran teras yang wajib
+diajarkan di sekolah rendah dan di sekolah menengah di         OBJEKTIF UMUM
+Malaysia. Bahasa Melayu sebagai bahasa kebangsaan
+memainkan peranan penting dalam memupuk identiti               Kurikulum Persekolahan 2027 Bahasa Melayu Sekolah
+nasional, perpaduan kaum dan penyebaran ilmu melalui           Rendah bertujuan untuk membolehkan murid mencapai
+kurikulum Bahasa Melayu.                                       objektif yang berikut:
+Kurikulum Bahasa Melayu juga menekankan aspek                  1. Mendengar pelbagai perkara untuk memahami dan
+penghayatan nilai murni, warisan budaya dan kesusasteraan
+Melayu selain daripada kemahiran bahasa.                             menyaring maklumat untuk memberikan respons
+                                                                     dengan betulnya.
+MATLAMAT                                                       2. Bertutur dan memberikan respons serta berkomunikasi
+Kurikulum Persekolahan 2027 Bahasa Melayu Sekolah                    dengan menggunakan laras bahasa yang sesuai
+Rendah bertujuan melahirkan murid yang berketerampilan               dengan betulnya dan bertatasusilanya.
+bahasa dan berkeyakinan untuk menggunakan bahasa               3. Membaca pelbagai bahan untuk memahami dan
+                                                                     menyaring maklumat.
+
+                                                           11
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1      5. Bertutur secara spontan, bercerita dan berlakon dengan
+                                                                      sopannya.
+4. Menghasilkan penulisan dengan menggunakan kosa
+      kata dan laras bahasa yang betul.                         6. Membaca simbol, abjad, suku kata, perkataan, frasa,
+                                                                      dan ayat dengan sebutan yang betul dan intonasi yang
+5. Menggunakan tatabahasa yang betul dan gramatis                     sesuai.
+      dalam pertuturan, pembacaan dan penulisan.
+                                                                7. Membaca untuk memahami dan memberikan respons.
+6. Menghayati nilai murni dan mengamalkan sikap positif,        8. Membentuk corak, menyalin abjad dan suku kata
+      semangat patriotik dan kenegaraan melalui aktiviti
+      berbahasa bagi meningkatkan kompetensi untuk                    dengan cara yang betul dan tulisan yang kemas.
+      melahirkan insan sejahtera.                               9. Menulis perkataan, frasa dan ayat dengan tulisan yang
+
+OBJEKTIF KHUSUS                                                       kemas.
+Kurikulum Persekolahan 2027 Bahasa Melayu Sekolah
+Rendah Tahun 1 bertujuan untuk membolehkan murid                FOKUS
+mencapai objektif yang berikut:                                 Pembelajaran Bahasa Melayu memberikan fokus kepada
+1. Mendengar untuk mengecam sebutan perkataan, frasa            murid Tahap I (Tahun 1 dan Tahun 2) untuk menguasai
+                                                                kemahiran literasi bahasa dalam pengajaran dan
+      dan ayat dengan intonasi yang sesuai.                     pembelajaran secara terancang serta pembentukan nilai
+2. Mendengar untuk memberikan respons terhadap ujaran           murni.
+
+      secara sopan.                                             Pada Tahap II (Tahun 3 dan Tahun 4), pembelajaran Bahasa
+3. Mengajuk dan menyebut perkataan, frasa dan ayat              Melayu bertujuan untuk mengukuhkan dan mengaplikasikan
+                                                                kemahiran literasi bahasa, pengetahuan dan nilai.
+      dengan sebutan yang betul dan intonasi yang sesuai.
+4. Menyebut dan menggunakan ujaran secara sopan.
+
+                                                            12
+Pada Tahap III (Tahun 5 dan Tahun 6), pembelajaran               DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+Bahasa Melayu bertujuan untuk memantapkan kemahiran
+literasi bahasa bagi menganalisis dan menghasilkan inovasi.      konteks secara lisan dan bertulis. Penyerapan tatabahasa
+Pembelajaran Bahasa Melayu di sekolah rendah                     dalam sesuatu kemahiran bahasa memerlukan pengajaran
+menekankan pembentukan karakter murid yang                       yang terancang dengan pedagogi yang sesuai dan
+berketerampilan dalam berbahasa secara lisan dan bertulis.       berkesan.
+
+Kemahiran Bahasa                                                 Kemahiran Mendengar
+Kemahiran bahasa merupakan teras kepada Kurikulum                Kemahiran mendengar memfokuskan keupayaan murid
+Persekolahan 2027 Bahasa Melayu Sekolah Rendah.                  untuk mengecam, mendengar dan memahami ujaran,
+Kemahiran bahasa ini digabungkan dan disusun dalam               perbualan dan pertanyaan yang mengandungi kosa kata,
+empat kemahiran, iaitu mendengar, bertutur, membaca dan          perkataan, frasa dan ayat mudah dan lazim yang didengar
+menulis. Seni bahasa dan tatabahasa diserapkan dalam             dengan teliti serta memberikan respons yang sesuai dalam
+pengajaran dan pembelajaran setiap kemahiran bahasa.             pelbagai konteks.
+Seni bahasa berfokus kepada aspek kebahasaan dan
+keindahan dalam bahasa Melayu untuk difahami dan                 Kemahiran Bertutur
+digunakan oleh murid bagi memastikan pembelajaran                Kemahiran bertutur merujuk keupayaan murid
+Bahasa Melayu berlangsung secara santai dan                      berkomunikasi dalam memberikan respons, menyampaikan
+menyeronokkan. Tatabahasa pula merujuk aspek                     maklumat, pendapat, perasaan serta idea yang kreatif dan
+pembentukan kata dan pembinaan ayat bahasa Melayu yang           kritis yang mengandungi perkataan, frasa dan ayat mudah
+perlu difahami dan digunakan oleh murid dalam pelbagai           dan lazim dengan sebutan yang betul dan intonasi yang
+                                                                 sesuai secara sopan mengikut konteks. Penggunaan bahasa
+
+                                                             13
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Melayu standard juga  diberikan  penekanan  dalam               Tema
+kemahiran bertutur.                                             Tema dipilih sebagai medium untuk memperoleh
+                                                                pengetahuan, kemahiran dan nilai yang disampaikan melalui
+Kemahiran Membaca                                               kemahiran mendengar, bertutur, membaca, dan menulis.
+Kemahiran membaca memberikan tumpuan kepada                     Cakupan tema yang ditekankan adalah seperti yang berikut:
+keupayaan murid untuk membaca dan mengenal pasti
+simbol, perkataan, frasa dan ayat yang mudah dan lazim          1. Kekeluargaan
+dengan sebutan yang betul dan intonasi yang sesuai.             Tema kekeluargaan merangkumi hubungan sesebuah
+Pemahaman dan penaakulan pelbagai bahan bacaan secara           keluarga. Tema ini melibatkan keluarga asas, keluarga
+kritis dengan menggunakan teknik-teknik membaca. Melalui        kembangan, dan keluarga silang budaya. Tema ini diajarkan
+kemahiran membaca, murid juga berupaya menghayati teks          kepada murid sekolah rendah agar mereka menghargai dan
+yang dibaca.                                                    menghormati dalam sesebuah keluarga bagi mewujudkan
+                                                                perpaduan kaum. Murid didedahkan dengan tema ini untuk
+Kemahiran Menulis                                               meningkatkan kesejahteraan ahli keluarga bahawa
+Kemahiran menulis menekankan keupayaan murid untuk              kehidupan berkeluarga yang semakin mencabar dalam
+menulis sesuatu perkara yang mengandungi perkataan,             zaman globalisasi ini.
+frasa dan ayat yang mudah dan lazim dengan jelas dan
+kemas, menggunakan tanda baca, ejaan yang betul dan
+gramatis. Murid berupaya melahirkan idea dan
+menyampaikan sesuatu perkara melalui pelbagai jenis
+penulisan berkaitan dengan ilmu pengetahuan dan
+pengalaman peribadi.
+
+                                                            14
+2. Kemasyarakatan                                                 DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+Tema ini merujuk tanggungjawab seseorang individu atau
+kumpulan dalam kalangan pelbagai bangsa untuk                     4. Keselamatan
+berinteraksi dan berperilaku baik bagi mewujudkan                 Tema keselamatan merujuk keupayaan murid untuk
+keharmonian dan kerukunan hidup bermasyarakat. Tema ini           melindungi diri daripada bahaya ketika berada dalam
+menekankan konsep kejiranan yang melibatkan komuniti              pelbagai persekitaran. Tema ini diajarkan kepada murid
+yang tinggal bersebelahan dengan rumah dan kawasan                sekolah rendah supaya dapat memberi kesedaran agar
+petempatan. Tema ini dapat melahirkan masyarakat yang             mengutamakan keselamatan di rumah, di sekolah, dan di
+prihatin, berakhlak mulia, bertoleransi, hormat-menghormati,      jalan raya. Murid juga diajarkan tentang ilmu berkaitan
+bertanggungjawab serta meraikan perbezaan antara                  dengan keselamatan yang memanfaatkan dalam kehidupan
+budaya.                                                           harian.
+
+3. Kesihatan dan Kebersihan                                       5. Perpaduan
+Tema ini merujuk kesempurnaan kesihatan jasmani, emosi,           Tema ini meliputi elemen silang budaya iaitu memahami
+rohani, intelek dan sosial. Tema ini diajarkan kepada murid       perbezaan cara hidup, saling menghormati kepercayaan
+sekolah rendah agar mendapat pendedahan awal berkaitan            agama dan adat resam, saling mempercayai serta
+dengan pemakanan dan nutrisi, penjagaan kebersihan dan            menghargai persamaan dan menerima perbezaan antara
+kesihatan diri, serta amalan gaya hidup sihat. Tema ini juga      kaum. Tema ini sesuai diajarkan kepada murid untuk
+memberi pengetahuan berkaitan dengan kesedaran untuk              mewujudkan perpaduan dalam kalangan rakyat yang
+meningkatkan kesejahteraan hidup.                                 berbilang bangsa.
+
+                                                              15
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1         Antara kaedah dan teknik yang disarankan untuk PdP di bilik
+                                                                   darjah adalah seperti didik hibur, penyelesaian masalah,
+6. Kebudayaan, Kesenian dan Estetika                               pembelajaran berasaskan projek, pembelajaran koperatif,
+Tema kebudayaan, kesenian dan estetika merangkumi                  pendekatan inkuiri, pembelajaran luar bilik darjah,
+bidang silang budaya yang terdapat dalam masyarakat                pengajaran bertema, pendekatan STEM dan lain-lain yang
+pelbagai kaum di Malaysia yang meliputi adat dan budaya.           bersesuaian.
+Tema ini menekankan konsep keindahan dan kehalusan
+bahasa dalam seni budaya masyarakat yang dapat difahami,           ORGANISASI KANDUNGAN
+dihayati dan diapresiasi oleh murid sebagai asas                   Dokumen kurikulum ini memberi fokus kepada penguasaan
+pembentukan jati diri warga Malaysia.                              ilmu pengetahuan, kemahiran dan adab yang sesuai dengan
+                                                                   tahap kebolehan dan keupayaan murid berdasarkan
+STRATEGI PENGAJARAN DAN PEMBELAJARAN                               susunan organisasi kandungan. Rujuk Jadual 10.
+Strategi PdP merujuk kepada pengaplikasian pelbagai
+pendekatan, kaedah dan teknik. Kepelbagaian strategi PdP
+membolehkan guru menyalurkan pengetahuan,
+meningkatkan kemahiran dan menerapkan nilai yang
+dihasratkan dalam kurikulum. Tujuannya adalah untuk
+melahirkan murid yang seimbang, kritis, kreatif dan inovatif.
+Perancangan strategi PdP perlu mengambil kira
+kepelbagaian gaya pembelajaran murid, kesesuaian bahan,
+fleksibiliti persekitaran pembelajaran dan kaedah
+pentaksiran.
+
+                                                               16
+                                                          DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Jadual 10: Organisasi Kandungan
+
+ Kandungan    Aspek pengetahuan, kemahiran dan nilai
+Pembelajaran  yang murid patut ketahui dan boleh lakukan
+              bagi mencapai subbidang/ subtema/
+ Kompetensi   subkemahiran.
+
+              Keupayaan yang signifikan disepadukan
+              secara holistik dengan pengetahuan,
+              kemahiran dan adab melalui penguasaan
+              subbidang/ subtema/ subkemahiran.
+
+   Standard   Suatu penetapan kriteria atau indikator
+Pembelajaran  kualiti pembelajaran dan pencapaian yang
+              boleh diukur.
+   Standard
+   Prestasi   Suatu set kriteria umum yang menunjukkan
+              tahap prestasi yang perlu murid pamerkan
+      Nota    sebagai tanda bahawa sesuatu perkara itu
+              telah dikuasai.
+    Glosari
+              Perkara yang perlu diberi penjelasan atau
+              penegasan tentang standard pembelajaran
+              (Skop dan kedalaman kandungan berserta
+              contoh aktiviti/ pendekatan).
+
+              Senarai istilah bersama takrifnya yang
+              disusun mengikut abjad bagi sesuatu bidang
+              pengetahuan.
+
+Guru boleh melayari laman sesawang BPK untuk
+mendapatkan dokumen kurikulum dan bahan sokongan.
+
+                                                   17
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                                                    18
+                                                                DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+1.0 KEMAHIRAN MENDENGAR
+
+                                                                  19
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KEMAHIRAN   1.0 MENDENGAR
+PENERANGAN
+               KANDUNGAN PEMBELAJARAN
+
+               Kemahiran mendengar Tahun 1 merujuk keupayaan murid mendengar untuk
+               mengecam dan memberikan respons secara sopan terhadap pelbagai bunyi
+               persekitaran, bunyi bahasa dan ujaran mengikut konteks. Penerapan elemen nilai
+               tambah iaitu elemen PKJR, Pendidikan untuk Pembangunan Mampan, Pendidikan
+               Kewangan dan Pembentukan Karakter perlu diambil kira semasa menggunakan tema
+               dalam pengajaran dan pembelajaran kemahiran mendengar mengikut kesesuaian.
+
+               Pada peringkat ini, kemahiran mendengar memfokuskan keterampilan murid
+               mendengar untuk bersosialisasi secara sopan. Murid berupaya mendengar maklumat
+               daripada pelbagai mod dan medium literasi yang sesuai termasuk platform media
+               digital. Murid mendengar dan mampu mempamerkan tingkah laku yang
+               menggalakkan perkembangan, kesedaran dan pengurusan fizikal, emosi, rohani,
+               intelek dan sosial yang sihat untuk mewujudkan kehidupan yang sejahtera.
+
+                                                            20
+                                                DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KOMPETENSI
+1. Komunikasi
+
+     Murid berupaya mendengar untuk memberikan respons secara lisan dan bukan
+     lisan dengan betul dan sopan.
+2. Literasi Pelbagai
+     Murid berupaya mendengar maklumat daripada pelbagai mod dan medium untuk
+     memberikan respons.
+3. Perkembangan Diri
+     Murid berupaya mendengar untuk mengamalkan tingkah laku yang
+     menggalakkan perkembangan, kesedaran dan pengurusan fizikal, emosi, rohani,
+     intelek dan sosial yang sihat untuk mewujudkan kehidupan yang sejahtera.
+
+                             21
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+       STANDARD PEMBELAJARAN
+
+1.1 Mendengar dan memahami maklumat penting dengan telitinya.           Nota
+                                                                         Penerapan elemen nilai tambah
+1.1.1  Mendengar untuk mengecam nama pelbagai bunyi persekitaran
+       melalui lagu dan permainan bahasa.                                    iaitu elemen PKJR, Pendidikan
+                                                                             Kewangan, Pendidikan untuk
+1.1.2  Mendengar untuk mengecam nama abjad dan bunyi suku kata melalui       Pembangunan Mampan dan
+       lagu yang berirama lagu kanak-kanak dan permainan bahasa.             Pembentukan Karakter perlu
+                                                                             diambil kira semasa menggunakan
+1.1.3  Mendengar untuk mengecam sebutan perkataan, frasa dan ujaran          tema dalam PdP kemahiran
+       dengan intonasi yang sesuai.                                          mendengar.
+                                                                         Bunyi persekitaran yang boleh
+                                                                             dikaitkan secara tidak langsung
+                                                                             dengan abjad contohnya bunyi
+                                                                             hujan (tik tik), bunyi loceng
+                                                                             (ring), bunyi harimau (aum) dan lain-
+                                                                             lain.
+                                                                         Contoh lagu Sayang Ayah dan Ibu,
+                                                                             1 2 3 Sayang Ibu Ayah dan Sayang
+                                                                             Keluarga.
+
+                                                            22
+           DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                              STANDARD PEMBELAJARAN  Nota
+
+1.2 Mendengar dan memberikan respons terhadap maklumat yang disaring
+     secara sopan.
+
+1.2.1 Mendengar untuk memberikan respons terhadap ujaran yang
+         disampaikan secara sopan.
+
+1.2.2  Mendengar untuk memberikan respons terhadap ucapan yang sopan                  Kata-kata yang mengandungi
+       mengikut situasi;                                                                  harapan supaya selamat seperti
+       i. ucapan selamat                                                                  selamat sejahtera.
+       ii. ucapan penghargaan
+       iii. permohonan maaf                                                           Permohonan maaf merujuk kata-
+                                                                                          kata yang meminta maaf seperti
+                                                                                          maafkan saya, minta maaf, mohon
+                                                                                          ampun.
+
+                                                                                      Ucapan terima kasih merujuk
+                                                                                          kepada sesuatu pemberian dan
+                                                                                          pertolongan.
+
+       23
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+STANDARD PEMBELAJARAN
+
+                                                                       Nota
+
+1.2.3 Mendengar untuk memberikan respons terhadap arahan secara sopan
+         mengikut situasi di rumah dan di sekolah.
+
+1.2.4 Mendengar untuk memberikan respons terhadap pertanyaan secara
+         sopan mengikut situasi di rumah dan di sekolah.
+
+                                                            24
+                         DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+     TAHAP                                        STANDARD PRESTASI
+PENGUASAAN                                                              TAFSIRAN
+
+         3  Murid berupaya mendengar untuk mendapatkan maklumat berdasarkan situasi harian serta
+            memberikan respons secara sopan.
+
+2 Murid berupaya mendengar dan memahami pelbagai ujaran, arahan dan pertanyaan berdasarkan situasi serta memberikan respons yang sesuai.
+
+1           Murid berupaya mendengar untuk memberikan respons yang sesuai terhadap pelbagai bunyi dan
+
+            ujaran.
+
+                     25
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                                                    26
+                                                                DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+2.0 KEMAHIRAN BERTUTUR
+
+                                                                  27
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KEMAHIRAN   2.0 BERTUTUR
+PENERANGAN
+              KANDUNGAN PEMBELAJARAN
+
+              Kemahiran bertutur Tahun 1 merujuk keupayaan murid untuk mengajuk dan menyebut
+              pelbagai bunyi persekitaran dan bunyi bahasa, memberikan respons mengikut konteks
+              serta memberitahu sesuatu perkara melalui cerita dan lakonan dalam bahasa yang
+              mudah dan sesuai secara sopan. Penerapan elemen nilai tambah iaitu elemen PKJR,
+              Pendidikan untuk Pembangunan Mampan, Pendidikan Kewangan dan Pembentukan
+              Karakter perlu diambil kira semasa menggunakan tema dalam pengajaran dan
+              pembelajaran kemahiran bertutur mengikut kesesuaian.
+
+              Kemahiran bertutur pada peringkat ini memfokuskan keterampilan murid bertutur
+              untuk menyampaikan maklumat yang relevan secara sopan. Murid dapat bertutur
+              melalui pelbagai mod dan medium literasi yang sesuai termasuk platform media digital.
+              Murid juga berupaya bertutur untuk mempamerkan tingkah laku asas yang
+              menggalakkan perkembangan, kesedaran dan pengurusan fizikal, emosi, rohani,
+              intelek dan sosial yang sihat demi mewujudkan kehidupan yang sejahtera.
+
+                                                            28
+                                              DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KOMPETENSI
+1. Komunikasi
+
+    Murid menyampaikan idea, maklumat, dan perasaan secara sopan.
+2. Literasi Pelbagai
+
+    Murid berupaya untuk memberikan respons secara lisan melalui pelbagai mod
+    dan medium literasi yang sesuai.
+3. Perkembangan Diri
+    Murid berupaya bertutur dengan sebutan yang betul dan intonasi yang sesuai
+    serta menunjukkan perkembangan dan pengurusan fizikal, emosi, rohani, intelek
+    dan sosial yang positif melalui pertuturan.
+
+                            29
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                              STANDARD PEMBELAJARAN  Nota
+                                                                                      Penerapan elemen nilai tambah
+2.1 Bertutur berdasarkan maklumat penting secara sopan dalam pelbagai
+      situasi.                                                                            iaitu elemen PKJR, Pendidikan
+                                                                                          Kewangan, Pendidikan untuk
+      2.1.1 Mengajuk bunyi persekitaran melalui lagu dan permainan bahasa.                Pembangunan Mampan dan
+                                                                                          Pembentukan Karakter perlu
+2.1.2  Menyebut abjad dan bunyi suku kata dengan sebutan yang betul                       diambil kira semasa menggunakan
+       melalui lagu dan permainan bahasa.                                                 tema dalam PdP kemahiran
+                                                                                          bertutur.
+2.1.3  Menyebut perkataan, frasa, dan ujaran yang didengar dengan                    · Cadangan nilai murni ialah kasih
+       sebutan yang betul dan intonasi yang sesuai.                                       sayang.
+
+                                                                                      Permainan bahasa merujuk aktiviti
+                                                                                          yang melibatkan murid
+                                                                                          mempelajari bahasa sambil
+                                                                                          bermain dalam bentuk digital dan
+                                                                                          bukan digital.
+
+                                                                                      Contoh lagu Sayang Ayah dan Ibu,
+                                                                                          1 2 3 Sayang Ibu Ayah dan
+                                                                                          Sayang Keluarga.
+
+                                                            30
+           DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                              STANDARD PEMBELAJARAN  Nota
+                                                                                      Cadangan nilai murni ialah kasih
+2.2 Bertutur dan memberikan respons terhadap maklumat yang disaring
+      secara berhemah.                                                                    sayang.
+
+2.2.1  Menyebut dan menggunakan ujaran secara sopan mengikut situasi di              Sopan merujuk beradab dan
+       rumah dan di sekolah.                                                         berbudi bahasa.
+
+2.2.2  Menyebut dan menggunakan ujaran secara sopan berdasarkan
+       konteks.
+
+2.3 Bertutur dan menyampaikan pelbagai maklumat secara berhemah.
+
+2.3.1  Bertutur tentang perihal diri dan keluarga dengan menggunakan
+       perkataan, frasa dan ayat secara spontan dan sopan berdasarkan
+       konteks.
+
+       31
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+       STANDARD PEMBELAJARAN
+
+2.3.2  Bercerita tentang cerita yang mengandungi nilai-nilai murni  Nota
+       berdasarkan bahan.                                            Bercerita sambil berlakon dan
+
+2.3.3  Berlakon tentang cerita yang mengandungi nilai-nilai murni        meniru aksi yang mengandungi
+       berdasarkan konteks.                                              nilai-nilai murni. Contoh aksi
+                                                                         menolong orang lain.
+
+                                                                     Berlakon merujuk perbuatan
+                                                                         peranan, aksi watak dalam sesuatu
+                                                                         cerita, situasi.
+
+                                                                     Cerita yang mengandungi nilai
+                                                                         murni merujuk cerita yang
+                                                                         mempunyai nilai kasih sayang.
+
+                                                            32
+                DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+     TAHAP  STANDARD PRESTASI
+PENGUASAAN                       TAFSIRAN
+
+3 Murid berupaya menyampaikan sesuatu perkara berdasarkan konteks menggunakan sebutan yang betul dan intonasi yang sesuai serta sopan.
+
+2 Murid berupaya memerihalkan tentang diri dengan perkataan, frasa dan ayat menggunakan intonasi yang sesuai.
+
+1           Murid berupaya menyebut bunyi abjad, perkataan, frasa dan ujaran dengan betul.
+
+            33
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                                                    34
+                                                                DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+3.0 KEMAHIRAN MEMBACA
+
+                                                                  35
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KEMAHIRAN   3.0 MEMBACA
+PENERANGAN
+               KANDUNGAN PEMBELAJARAN
+
+               Kemahiran membaca Tahun 1 merujuk keupayaan murid membaca simbol,
+               perkataan, frasa dan ayat dengan sebutan yang betul dan intonasi yang sesuai serta
+               memahami maklumat berdasarkan bahan. Penerapan elemen nilai tambah iaitu
+               elemen PKJR, Pendidikan untuk Pembangunan Mampan, Pendidikan Kewangan dan
+               Pembentukan Karakter perlu diambil kira semasa menggunakan tema dalam
+               pengajaran dan pembelajaran kemahiran membaca mengikut kesesuaian.
+
+               Kemahiran membaca pada peringkat ini mengupayakan murid memperoleh
+               pengetahuan dan pengalaman melalui pembacaan simbol, abjad atau kosa kata yang
+               mudah dan menyampaikan idea, maklumat, serta perasaan menggunakan
+               komunikasi lisan dan bukan lisan secara sopan. Murid berupaya menerapkan amalan
+               membaca dalam kehidupan dan memupuk perasaan kasih sayang terhadap diri,
+               keluarga, dan rakan bagi mewujudkan kehidupan yang sejahtera.
+
+                                                            36
+                                                 DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KOMPETENSI
+1. Komunikasi
+
+      Murid berupaya membaca untuk memahami suku kata, perkataan dan ayat untuk
+      menyampaikan idea, maklumat serta perasaan menggunakan komunikasi lisan
+      dan bukan lisan secara sopan.
+
+2. Perkembangan Diri
+      Murid berupaya membaca untuk mengamalkan tingkah laku, emosi, rohani,
+      intelek dan sosial yang positif berdasarkan konteks.
+
+3. Pembelajaran Sepanjang Hayat
+      Murid berupaya membaca untuk memperkembang potensi diri menerusi amalan
+      pembacaan secara kendiri melalui penerokaan persekitaran, interaksi dengan
+      bahan, membuat perkaitan pembelajaran dan melibatkan diri dalam pelbagai
+      aktiviti kehidupan.
+
+                              37
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+       STANDARD PEMBELAJARAN
+
+3.1 Membaca pelbagai bahan dan mendapatkan maklumat penting.                Nota
+                                                                             Penerapan elemen nilai tambah
+      3.1.1 Membaca untuk mengenal, mengecam simbol dan abjad melalui lagu
+                dan permainan bahasa.                                            iaitu elemen PKJR, Pendidikan
+                                                                                 Kewangan, Pendidikan untuk
+                                                                                 Pembangunan Mampan dan
+                                                                                 Pembentukan Karakter perlu diambil
+                                                                                 kira semasa menggunakan tema
+                                                                                 dalam PdP kemahiran membaca.
+                                                                             Permainan bahasa merujuk aktiviti
+                                                                                 yang melibatkan murid mempelajari
+                                                                                 bahasa sambil bermain dalam
+                                                                                 bentuk digital dan bukan digital.
+
+3.1.2  Membaca suku kata dan perkataan melalui lagu dan permainan
+       bahasa.
+
+3.1.3 Membaca perkataan, frasa dan ayat dengan sebutan yang betul.
+
+                                                            38
+    DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                              STANDARD PEMBELAJARAN  Nota
+
+3.2 Membaca dan memahami pelbagai maklumat penting secara jelas dan                      · Memahami konteks iaitu
+     tepat.                                                                                  memahami perihal sesuatu
+      3.2.1 Membaca ayat dengan sebutan yang betul dan intonasi yang sesuai                  perkara/tempat/peristiwa.
+               untuk memahami konteks.
+
+      3.2.2 Membaca untuk memahami maklumat daripada bahan berdasarkan
+               konteks.
+
+3.2.3 Membaca untuk memberikan respons berdasarkan konteks secara
+        sopan.
+
+39
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+     TAHAP  STANDARD PRESTASI
+PENGUASAAN                       TAFSIRAN
+
+3 Murid berupaya membaca dan mengenal pasti maklumat daripada bahan berdasarkan konteks.
+
+2           Murid berupaya membaca dan memahami ayat dengan sebutan dan intonasi yang betul.
+
+1 Murid berupaya mengenal, mengecam simbol dan abjad serta membaca suku kata, perkataan dan frasa ayat dengan sebutan yang betul.
+
+                                                            40
+                                                                DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+4.0 KEMAHIRAN MENULIS
+
+                                                                  41
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KEMAHIRAN   4.0 MENULIS
+PENERANGAN
+              KANDUNGAN PEMBELAJARAN
+
+              Kemahiran menulis Tahun 1 merujuk keupayaan murid membentuk simbol dan abjad
+              dengan cara yang betul serta memadankan dan menulis suku kata, perkataan, frasa
+              dan ayat yang bermakna dengan tulisan yang kemas. Penerapan elemen nilai tambah
+              iaitu elemen PKJR dan Matlamat Pembangunan Mampan perlu diambil kira semasa
+              menggunakan tema dalam pengajaran dan pembelajaran kemahiran menulis
+              mengikut kesesuaian.
+
+              Kemahiran menulis pada peringkat ini mengupayakan murid menggunakan bahasa
+              yang sopan bagi memberikan respons, menyampaikan idea, maklumat dan perasaan
+              secara bertulis dalam pelbagai mod dan medium. Murid berupaya membina dan
+              menulis ayat berdasarkan pemerhatian dan imaginasi tentang perkara di sekeliling
+              mereka.
+
+                                                            42
+                                               DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+KOMPETENSI
+1. Komunikasi
+
+     Murid berupaya menulis dengan binaan ayat yang betul untuk menyampaikan
+     idea, maklumat, dan perasaan dengan menggunakan bahasa yang sopan.
+2. Kemahiran Berfikir
+     Murid berupaya membina dan menulis ayat berdasarkan pemerhatian dan
+     imaginasi tentang perkara di sekeliling mereka.
+3. Literasi Pelbagai
+     Murid berupaya untuk memberikan respons secara bertulis daripada maklumat
+     dan menyampaikannya dalam pelbagai mod dan medium.
+
+                            43
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1                              Nota
+
+                                                                STANDARD PEMBELAJARAN    Penerapan elemen nilai tambah
+ 4.1 Menulis ayat secara mekanis dengan betulnya dan kemasnya.                               iaitu elemen PKJR, Pendidikan
+                                                                                             Kewangan, Pendidikan untuk
+        4.1.1 Melakar pelbagai bentuk atau corak yang sesuai.                                Pembangunan Mampan dan
+        4.1.2 Membentuk dan menekap abjad dengan betulnya.                                   Pembentukan Karakter perlu
+        4.1.3 Menyalin abjad, suku kata, perkataan, frasa dan ayat.                          diambil kira semasa
+                                                                                             menggunakan tema dalam PdP
+ 4.2 Membina dan menulis ayat yang bermakna.                                                 kemahiran menulis.
+        4.2.1 Menggabungkan dan membentuk suku kata, perkataan dan frasa.
+        4.2.2 Membina dan menulis ayat dengan binaan ayat yang betul.                    Melakar corak merujuk aktiviti
+                                                                                             pramenulis.
+
+                                                                                       Membina dan menulis ayat yang mudah berdasarkan
+                                                                                       yang dikenal pasti dengan menggunakan binaan ayat
+
+                                                                                       Membina ayat yang mudah untuk menyatakan sesuatu
+                                                                                       dipilih dengan betulnya.
+
+44
+     TAHAP                               DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+PENGUASAAN
+            STANDARD PRESTASI
+                                 TAFSIRAN
+
+3           Murid berupaya menulis ayat mudah tentang diri dengan betul.
+
+2           Murid berupaya menulis ayat mudah dengan betul.
+
+1 Murid berupaya membentuk corak, menekap dan menyalin abjad, suku kata, perkataan dan frasa secara mekanis.
+
+            45
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                                                    46
+                                     DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+ASPEK SENI BAHASA
+
+                                              47
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+ASPEK       SENI BAHASA
+PENERANGAN
+              KANDUNGAN PEMBELAJARAN
+
+              Aspek seni bahasa dalam kurikulum Bahasa Melayu Tahun 1 merujuk keupayaan
+              murid mengikuti pembelajaran yang menyeronokkan melalui kaedah didik hibur untuk
+              meningkatkan penguasaan bahasa dalam pertuturan, pembacaan dan penulisan.
+              Murid berupaya menggunakan perkataan, frasa, dan ayat yang betul berdasarkan
+              konteks melalui nyanyian, cerita dan lakonan yang berunsurkan nilai murni.
+
+              Pada peringkat ini, murid berupaya memahami perasaan dan emosi watak melalui
+              penceritaan dan lakonan yang melibatkan motor kasar dan motor halus secara individu
+              dan berkumpulan. Selain itu, murid juga berupaya menerapkan nilai kasih sayang
+              terhadap diri, keluarga, rakan dan alam semula jadi berdasarkan bahan dan konteks.
+              Murid berupaya berimaginasi dan menjanakan idea baharu ke arah penyelesaian
+              masalah melalui pemerhatian tentang perkara di sekeliling mereka secara tidak
+              langsung melalui aktiviti yang dijalankan secara didik hibur.
+
+                                                            48
+                                            DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+1. Lagu: Berirama lagu kanak-kanak      PERINCIAN ASPEK SENI BAHASA
+2. Cerita: Cerita kanak-kanak
+3. Lakonan: Lakonan cerita kanak-kanak                                                     Nota
+                                                                                            Lagu berunsur nilai murni yang boleh
+
+                                                                                                dilaksanakan melalui Standard
+                                                                                                Pembelajaran 1.1.2. 3.1.1, 3.1.2.
+                                                                                            Cerita kanak-kanak berunsur nilai
+                                                                                                murni yang boleh dilaksanakan melalui
+                                                                                                Standard Pembelajaran 2.3.2, 3.2.2,
+                                                                                                3.2.3.
+                                                                                            Lakonan cerita kanak-kanak berunsur
+                                                                                                nilai murni yang boleh dilaksanakan
+                                                                                                melalui Standard Pembelajaran 2.3.3,
+                                                                                                3.2.3.
+                                                                                            PdP aspek seni bahasa dilaksanakan
+                                                                                                melalui kemahiran bahasa iaitu
+                                                                                                kemahiran mendengar, kemahiran
+                                                                                                bertutur, kemahiran membaca dan
+                                                                                                kemahiran menulis melalui Standard
+                                                                                                Pembelajaran.
+                                                                                            Pentaksiran kemahiran mendengar,
+                                                                                                bertutur, membaca dan menulis boleh
+                                                                                                dilaksanakan semasa aktiviti seni
+                                                                                                bahasa.
+
+                                        49
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                                                    50
+                     DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                 GLOSARI
+
+PERKATAAN/FRASA                                                             MAKSUD
+binaan ayat      ayat yang mengikut struktur yang betul dan bermakna
+corak            cara atau gaya penulisan untuk membentuk pelbagai bentuk garisan bagi membantu pramenulis
+intonasi         turun naik atau tinggi rendah suara
+konteks          dalam pelbagai suasana/keadaan/situasi
+medium           saluran
+maklumat         perkara yang terdapat dalam pelbagai bahan
+melakar          melukis rangka (secara kasar) seperti rajah/gambar
+memadankan       menyesuaikan, memasangkan (padanan yang sama)
+menekap          menindih tulisan (meletakkan kertas lutsinar di atas tulisan asal dan menulis ikut bentuk dan huruf)
+menyalin         mencatat/menulis sesuatu perkara seperti yang asal
+menyebut         mengucapkan, melafazkan sesuatu
+mengajuk         mengulang/menyebut semula perkara yang didengar
+menggabungkan    mencantumkan huruf untuk membentuk suku kata, mencantumkan suku kata untuk membentuk
+                 perkataan, mencantumkan perkataan menjadi frasa
+mengecam         mengenal pasti sesuatu seperti bunyi, cara sebutan atau bentuk huruf
+mod              kaedah
+
+                 51
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+PERKATAAN/FRASA                                                                    MAKSUD
+perihal diri            butiran atau maklumat berkaitan diri seperti latar belakang diri, personaliti, dan pengalaman
+platform media digital  pelantar yang menjadi alat atau perantara komunikasi yang berpandukan sistem teknologi seperti
+                        Google Classroom, Padlet dan lain-lain.
+respons                 reaksi, tindak balas
+sapaan                  kata-kata untuk menyapa, panggilan
+simbol                  lambang untuk merujuk, mengenal sesuatu
+spontan                 berlaku serta-merta menurut gerak hati sendiri dan tanpa paksaan
+ujaran                  sesuatu yang diucapkan atau disebutkan
+
+                                                            52
+Hajah Nooraini binti Kamaruddin                            DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+Sarina binti Salim
+                                   PENGHARGAAN
+Hajah Juraida binti Umat@Bidin
+Hajah Isnazhana binti Haji Ismail       Penasihat
+Dr. Aszunarni binti Ayob
+Nor Azman bin Abd. Wahab                                    Pengarah
+Haji Mohd Kamal bin Abdullah                                Timbalan Pengarah Kanan
+Haji Mhd Shafiee bin Abd Ghani                              (Kluster Dasar Sains dan Teknologi)
+Haji Shahbani bin Othman
+Harlina binti Mohamad              Penasihat Editorial
+
+Dr. Mazlan bin Ismail                                        Timbalan Pengarah
+Chin Fong Phin                                               Timbalan Pengarah
+Beseknorliana binti Remeng                                   Timbalan Pengarah
+Amirul Mukminin bin Mawardi                                  Timbalan Pengarah
+Noor Azura binti Mohd Hanapi                                 Timbalan Pengarah
+Suhami bin Ahmad                                             Timbalan Pengarah
+Zawahir bin Ismail                                           Timbalan Pengarah
+Dr. Ahmad Tarop Sumor                                        Timbalan Pengarah
+Dr. Celinea Lasan
+Dr. Gayatri a/p Marimothu          Panel Penggubal
+
+                                                    Bahagian Pembangunan Kurikulum
+                                                    Bahagian Pembangunan Kurikulum
+                                                    Bahagian Pembangunan Kurikulum
+                                                    Bahagian Pembangunan Kurikulum
+                                                    Bahagian Sumber dan Teknologi Pendidikan
+                                                    Bahagian Sumber dan Teknologi Pendidikan
+                                                    Institut Aminuddin Baki
+                                                    IPGM Kampus Ilmu Khas, Kuala Lumpur
+                                                    IPGM Kampus Bahasa Melayu, Kuala Lumpur
+                                                    IPGM Pendidikan Teknik Nilai, Negeri Sembilan
+
+                                   53
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1          IPGM Kampus Bahasa Melayu, Kuala Lumpur
+                                                                    IPGM Kampus Dato' Razali Ismail, Terengganu
+                   Dr. Ghazali bin Ismail                           IPGM Kampus Ilmu Khas, Kuala Lumpur
+                   Dr. Mohd Asri bin Harun                          IPGM Kampus Ipoh, Perak
+                   Dr. Noor Hayati binti Che Mat                    IPGM Kampus Bahasa Melayu, Kuala Lumpur
+                   Haji Khairul Anuar bin Ismail                    IPGM Kampus Tun Hussein Onn, Johor
+                   Hayati binti Mat Yusof                           IPGM Kampus Pulau Pinang, Pulau Pinang
+                   Idawati binti Moin                               IPGM Kampus Bahasa Antarabangsa, Kuala
+                   Norhayati binti Ayit                             Lumpur
+                   Suradi bin Hassan                                Universiti Pendidikan Sultan Idris
+                                                                    Universiti Putra Malaysia
+                   Profesor Dr. Abdul Rasid bin Jamian              Universiti Kebangsaan Malaysia
+                   Profesor Dr. Vijayaletchumy a/p Subramanian      Universiti Pendidikan Sultan Idris
+                   Profesor Dr. Karim bin Harun                     Universiti Putra Malaysia
+                   Profesor Dr. Dahlia binti Janan                  Universiti Pendidikan Sultan Idris
+                   Prof. Madya Dr. Rozita Radhiah binti Said        Universiti Putra Malaysia
+                   Dr. Alizah binti Lambri                          Universiti Pendidikan Sultan Idris
+                   Dr. Azhar bin Sabil                              Jabatan Pendidikan Negeri Pahang
+                   Dr. Norfaizah binti Abdul Jabar                  Jabatan Pendidikan Negeri Sembilan
+                   Mat Ganti bin Mansor                             Jabatan Pendidikan Negeri Pulau Pinang
+                   Rafiza binti Ramli                               PPD Petaling Perdana, Selangor
+                   Zulkafly bin Haji Othman                         PPD Seremban, Negeri Sembilan
+                   Dr. Jiani binti Jaman                            PPD Pasir Gudang, Johor
+                   Amran bin Bakar                                  PPD Saratok, Sarawak
+                   Azhar bin Salleh                                 PPD Keramat, Kuala Lumpur
+                   Hajah Maimon binti Haji Alli                     PPD Muar, Johor
+                   Nor Azura binti Mohd Salleh
+                   Zaini binti Md Jamal
+
+                                                                54
+Dr. Zanariah binti Ibrahim                                 DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+Dr. Abd. Hadi bin Kudin
+Dr. Melvina Chung Hui Ching        Turut Menyumbang
+Dr. N. Siva Perumal a/l Narayanan
+Dr. Yusfarina binti Mohd Yussof                               Institut Pendidikan Guru Malaysia
+Chew Chee Hong                                                IPGM Kampus Pendidikan Teknik, Negeri Sembilan
+Rana binti Hamzah                                             IPGM Kampus Tun Abdul Razak,Sarawak
+Prof. Chew Fong Peng                                          IPGM Kampus Bahasa Melayu, Kuala Lumpur
+Dr. Maizura binti Osman                                       IPGM Kampus Pendidikan Islam, Selangor
+Saruchi bin Sawal                                             IPGM Kampus Tengku Ampuan Afzan, Pahang
+Shamdzul bin Ahmad                                            IPGM Kampus Perempuan Melayu Melaka
+Suhaila binti Sapuan                                          Universiti Malaya
+Suria binti Yamat                                             Universiti Malaya
+Alex Leong Jun Wei                                            Jabatan Pendidikan Negeri Pahang
+Joanne Renu Alexander                                         Jabatan Pendidikan Negeri Pahang
+Mohd Faizal bin Abdul Razak                                   Jabatan Pendidikan Negeri Johor
+Norasiah binti Ahmad                                          Jabatan Pendidikan Wilayah Persekutuan Putrajaya
+Nor Halina binti Abdul Razak                                  PPD Petaling Perdana Selangor
+Roslawati binti Abdul Rani                                    PPD Bangsar Pudu Kuala Lumpur
+Vasanthi a/p Regupathie                                       PPD Hulu Selangor, Selangor
+Haji Abdul Rani bin Abd Rahman                                PPD Alor Gajah, Melaka
+Helen Chong                                                   PPD Bangsar Pudu, Kuala Lumpur
+Mohd Jamil bin Ismail                                         SK Taman Desa, Kuala Lumpur
+Ashvini a/p Munusamy                                          SK Convent Jalan Peel, Kuala Lumpur
+Santhana a/p Supramanian                                      SK Taman Seri Gombak
+Supermanian a/l Sembrong                                      SJKC Chung Hua Stapok, Sarawak
+                                                              SJKC Rasa, Selangor
+                                                              SJKT FES Serdang, Selangor
+                                                              SJKT Ladang Tumbuk, Selangor
+                                                              SJKT Alor Gajah, Melaka
+
+                                   55
+DOKUMEN KURIKULUM BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+Panel Verifikasi Dokumen
+
+Haji Mohd Kamal bin Abdullah                                    Bahagian Pembangunan Kurikulum
+Norsyazana binti Zakaria                                        Bahagian Pembangunan Kurikulum
+Rohaida binti Mazlan                                            Bahagian Pembangunan Kurikulum
+Zaiton binti Derahman                                           Bahagian Pembangunan Kurikulum
+Suhaimi bin Ahmad                                               Bahagian Sumber dan Teknologi Pendidikan
+Wan Mohd Shaifullah bin Wan Ab Rahman                           Bahagian Sumber dan Teknologi Pendidikan
+Dr. Simah binti Mamat                                           Universiti Malaya, Kuala Lumpur
+Dr. Rabayah binti Tahir                                         IPGM Kampus Rajang, Sarawak
+Dr. Rozita binti Omar                                           IPGM Kampus Ipoh, Perak
+Abdul Hafiz bin Seman @ Kamarulzaman                            IPGM Kampus Bahasa Melayu
+
+                                                            56
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                 57
+DOKUMEN KURIKULUM PERSEKOLAHAN 2027 BAHASA MELAYU SEKOLAH KEBANGSAAN TAHUN 1
+
+                                                                                    58
+                                                                                                                                            Tarikh muat naik: 20 NOV 2026
+

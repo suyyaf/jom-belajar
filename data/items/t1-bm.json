@@ -1,0 +1,997 @@
+{
+  "year": 1,
+  "subject": "bm",
+  "items": [
+    {
+      "id": "t1-bm-0001",
+      "type": "listen",
+      "code": "1.1.1",
+      "prompt": "Dengar dan pilih bunyi apa.",
+      "speak": "Meong, meong.",
+      "audio": null,
+      "choices": [
+        "Kucing",
+        "Anjing",
+        "Ayam"
+      ],
+      "answer": "Kucing",
+      "explain": "Bunyi 'meong' ialah bunyi kucing.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0002",
+      "type": "listen",
+      "code": "1.1.1",
+      "prompt": "Dengar betul-betul. Bunyi apa?",
+      "speak": "Kukuruyuk!",
+      "audio": null,
+      "choices": [
+        "Ayam",
+        "Lembu",
+        "Kambing"
+      ],
+      "answer": "Ayam",
+      "explain": "Bunyi 'kukuruyuk' ialah bunyi ayam.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0003",
+      "type": "listen",
+      "code": "1.1.2",
+      "prompt": "Dengar dan pilih huruf yang betul.",
+      "speak": "Huruf be.",
+      "audio": null,
+      "choices": [
+        "B",
+        "D",
+        "P"
+      ],
+      "answer": "B",
+      "explain": "Bunyi 'be' ialah huruf B.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0004",
+      "type": "listen",
+      "code": "1.1.2",
+      "prompt": "Dengar nama huruf ini. Pilih hurufnya.",
+      "speak": "Huruf em.",
+      "audio": null,
+      "choices": [
+        "M",
+        "N",
+        "W"
+      ],
+      "answer": "M",
+      "explain": "Bunyi 'em' ialah huruf M.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0005",
+      "type": "mcq",
+      "code": "1.1.2",
+      "prompt": "Huruf selepas C ialah apa?",
+      "speak": "Huruf selepas C ialah apa?",
+      "audio": null,
+      "choices": [
+        "B",
+        "D",
+        "E"
+      ],
+      "answer": "D",
+      "explain": "Dalam abjad, selepas C ialah D.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0006",
+      "type": "listen",
+      "code": "1.1.3",
+      "prompt": "Dengar dan pilih perkataan yang betul.",
+      "speak": "Baju.",
+      "audio": null,
+      "choices": [
+        "Baju",
+        "Batu",
+        "Baku"
+      ],
+      "answer": "Baju",
+      "explain": "Perkataan yang didengar ialah 'baju'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0007",
+      "type": "mcq",
+      "code": "1.1.3",
+      "prompt": "Cikgu sebut satu perkataan. Pilih ejaan yang betul.",
+      "speak": "Cikgu sebut: meja. Pilih ejaan yang betul.",
+      "audio": null,
+      "choices": [
+        "Maja",
+        "Mesa",
+        "Meja"
+      ],
+      "answer": "Meja",
+      "explain": "Ejaan yang betul ialah 'meja'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0008",
+      "type": "listen",
+      "code": "1.2.1",
+      "prompt": "Dengar dan pilih jawapan yang sopan.",
+      "speak": "Selamat pagi, Adik.",
+      "audio": null,
+      "choices": [
+        "Selamat pagi, cikgu.",
+        "Apa?",
+        "Pergi."
+      ],
+      "answer": "Selamat pagi, cikgu.",
+      "explain": "Kita jawab 'Selamat pagi, cikgu' dengan sopan.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0009",
+      "type": "listen",
+      "code": "1.2.1",
+      "prompt": "Cikgu panggil nama kita. Pilih jawapan sopan.",
+      "speak": "Ali, mari ke depan.",
+      "audio": null,
+      "choices": [
+        "Baik, cikgu.",
+        "Jangan.",
+        "Saya tak mahu."
+      ],
+      "answer": "Baik, cikgu.",
+      "explain": "Kita jawab panggilan cikgu dengan 'Baik, cikgu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0010",
+      "type": "listen",
+      "code": "1.2.2",
+      "prompt": "Dengar ucapan ini. Pilih jawapan yang betul.",
+      "speak": "Terima kasih, Adik.",
+      "audio": null,
+      "choices": [
+        "Sama-sama.",
+        "Selamat pagi.",
+        "Maaf."
+      ],
+      "answer": "Sama-sama.",
+      "explain": "Bila orang kata terima kasih, kita jawab 'Sama-sama'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0011",
+      "type": "mcq",
+      "code": "1.2.2",
+      "prompt": "Kawan ucap 'Selamat hari jadi'. Kita jawab apa?",
+      "speak": "Kawan ucap selamat hari jadi. Kita jawab apa?",
+      "audio": null,
+      "emoji": "🎂",
+      "choices": [
+        "Terima kasih.",
+        "Selamat jalan.",
+        "Sila masuk."
+      ],
+      "answer": "Terima kasih.",
+      "explain": "Kita ucap terima kasih bila kawan ucap selamat hari jadi.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0012",
+      "type": "mcq",
+      "code": "1.2.2",
+      "prompt": "Kita datang lewat ke kelas. Kita kata apa?",
+      "speak": "Kita datang lewat ke kelas. Kita kata apa?",
+      "audio": null,
+      "choices": [
+        "Maaf, cikgu.",
+        "Bagus, cikgu.",
+        "Cantik, cikgu."
+      ],
+      "answer": "Maaf, cikgu.",
+      "explain": "Bila kita lewat, kita minta maaf: 'Maaf, cikgu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0013",
+      "type": "listen",
+      "code": "1.2.3",
+      "prompt": "Dengar arahan cikgu. Pilih jawapan yang sopan.",
+      "speak": "Sila duduk, murid-murid.",
+      "audio": null,
+      "choices": [
+        "Baik, cikgu.",
+        "Tidak mahu.",
+        "Nanti saja."
+      ],
+      "answer": "Baik, cikgu.",
+      "explain": "Kita jawab arahan cikgu dengan 'Baik, cikgu'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0014",
+      "type": "listen",
+      "code": "1.2.3",
+      "prompt": "Dengar arahan ibu. Pilih jawapan yang sopan.",
+      "speak": "Tolong tutup pintu, Adik.",
+      "audio": null,
+      "choices": [
+        "Baik, ibu.",
+        "Saya malas.",
+        "Bukan saya."
+      ],
+      "answer": "Baik, ibu.",
+      "explain": "Kita jawab arahan ibu dengan 'Baik, ibu'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0015",
+      "type": "listen",
+      "code": "1.2.4",
+      "prompt": "Dengar soalan ini. Pilih jawapan yang sopan.",
+      "speak": "Siapa nama kamu?",
+      "audio": null,
+      "choices": [
+        "Nama saya Ali.",
+        "Saya lapar.",
+        "Saya mahu main."
+      ],
+      "answer": "Nama saya Ali.",
+      "explain": "Bila ditanya nama, kita jawab 'Nama saya Ali'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0016",
+      "type": "mcq",
+      "code": "1.2.4",
+      "prompt": "Cikgu tanya 'Kamu suka warna apa?' Jawab apa?",
+      "speak": "Cikgu tanya kamu suka warna apa. Jawab apa?",
+      "audio": null,
+      "choices": [
+        "Saya sudah makan.",
+        "Saya suka warna biru.",
+        "Sila masuk, cikgu."
+      ],
+      "answer": "Saya suka warna biru.",
+      "explain": "Soalan tentang warna dijawab dengan nama warna.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0017",
+      "type": "mcq",
+      "code": "1.2.4",
+      "prompt": "Cikgu tanya 'Kamu tinggal di mana?' Jawab apa?",
+      "speak": "Cikgu tanya kamu tinggal di mana. Jawab apa?",
+      "audio": null,
+      "choices": [
+        "Saya makan roti.",
+        "Selamat pagi, cikgu.",
+        "Saya tinggal di Taman Melati."
+      ],
+      "answer": "Saya tinggal di Taman Melati.",
+      "explain": "Soalan 'di mana' dijawab dengan tempat tinggal.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0018",
+      "type": "mcq",
+      "code": "2.1.1",
+      "prompt": "Anjing bunyi macam mana?",
+      "audio": null,
+      "emoji": "🐶",
+      "choices": [
+        "Miau",
+        "Kok kok",
+        "Guk guk"
+      ],
+      "answer": "Guk guk",
+      "explain": "Anjing berbunyi 'guk guk'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0019",
+      "type": "mcq",
+      "code": "2.1.2",
+      "prompt": "Huruf K disebut apa?",
+      "audio": null,
+      "choices": [
+        "Ke",
+        "Ka",
+        "Ku"
+      ],
+      "answer": "Ke",
+      "explain": "Huruf K disebut 'ke'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0020",
+      "type": "listen",
+      "code": "2.1.3",
+      "prompt": "Dengar ayat ini. Pilih ayat yang sama.",
+      "speak": "Saya suka nasi.",
+      "audio": null,
+      "choices": [
+        "Saya suka nasi.",
+        "Saya suka susu.",
+        "Saya suka bola."
+      ],
+      "answer": "Saya suka nasi.",
+      "explain": "Ayat yang didengar ialah 'Saya suka nasi'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0021",
+      "type": "listen",
+      "code": "2.1.3",
+      "prompt": "Dengar betul-betul. Pilih ayat yang sama.",
+      "speak": "Adik minum susu.",
+      "audio": null,
+      "choices": [
+        "Adik minum susu.",
+        "Adik makan nasi.",
+        "Adik minum air."
+      ],
+      "answer": "Adik minum susu.",
+      "explain": "Ayat yang didengar ialah 'Adik minum susu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0022",
+      "type": "mcq",
+      "code": "2.1.3",
+      "prompt": "Dengar ucapan ini. Pilih ejaan yang betul.",
+      "speak": "Kita ucap: terima kasih. Mana ejaan yang betul?",
+      "audio": null,
+      "choices": [
+        "Terima kaseh",
+        "Terima kasih",
+        "Tarima kasih"
+      ],
+      "answer": "Terima kasih",
+      "explain": "Ejaan yang betul ialah 'terima kasih'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0023",
+      "type": "mcq",
+      "code": "2.2.1",
+      "prompt": "Mahu minta tolong ibu. Kita kata apa?",
+      "speak": "Mahu minta tolong ibu. Kita kata apa?",
+      "audio": null,
+      "emoji": "🙋",
+      "choices": [
+        "Beri saya!",
+        "Tolong, ibu.",
+        "Cepat sikit!"
+      ],
+      "answer": "Tolong, ibu.",
+      "explain": "Kita minta tolong dengan sopan: 'Tolong, ibu'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0024",
+      "type": "mcq",
+      "code": "2.2.2",
+      "prompt": "Kawan jatuh dari basikal. Kita kata apa?",
+      "speak": "Kawan jatuh dari basikal. Kita kata apa?",
+      "audio": null,
+      "emoji": "🚲",
+      "choices": [
+        "Bagus sekali!",
+        "Jangan buat.",
+        "Kamu tidak apa-apa?"
+      ],
+      "answer": "Kamu tidak apa-apa?",
+      "explain": "Bila kawan jatuh, kita tanya 'Kamu tidak apa-apa?'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0025",
+      "type": "listen",
+      "code": "2.2.2",
+      "prompt": "Dengar situasi ini. Pilih ayat yang sopan.",
+      "speak": "Kamu mahu masuk rumah kawan.",
+      "audio": null,
+      "choices": [
+        "Boleh saya masuk?",
+        "Saya masuk sekarang.",
+        "Buka pintu!"
+      ],
+      "answer": "Boleh saya masuk?",
+      "explain": "Kita minta izin: 'Boleh saya masuk?'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0026",
+      "type": "mcq",
+      "code": "2.3.1",
+      "prompt": "Sebut nama ibu kamu. Ayat yang betul apa?",
+      "speak": "Sebut nama ibu kamu. Ayat yang betul apa?",
+      "audio": null,
+      "emoji": "👪",
+      "choices": [
+        "Nama ibu saya Aminah.",
+        "Nama ibu saya lima.",
+        "Nama ibu saya merah."
+      ],
+      "answer": "Nama ibu saya Aminah.",
+      "explain": "Nama ibu ialah nama orang: 'Nama ibu saya Aminah'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0027",
+      "type": "mcq",
+      "code": "2.3.2",
+      "prompt": "Arnab bangga lalu kalah. Kita belajar apa?",
+      "audio": null,
+      "emoji": "🐇🐢",
+      "choices": [
+        "Jangan bangga.",
+        "Jangan mandi.",
+        "Jangan makan."
+      ],
+      "answer": "Jangan bangga.",
+      "explain": "Arnab bangga lalu kalah. Kita jangan bangga.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0028",
+      "type": "mcq",
+      "code": "2.3.3",
+      "prompt": "Kamu lakon jadi cikgu. Apa kata cikgu?",
+      "audio": null,
+      "choices": [
+        "Saya mahu nasi.",
+        "Sila baca buku.",
+        "Boleh saya main?"
+      ],
+      "answer": "Sila baca buku.",
+      "explain": "Cikgu kata: 'Sila baca buku'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0029",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Huruf kecil untuk B ialah apa?",
+      "audio": null,
+      "choices": [
+        "d",
+        "p",
+        "b"
+      ],
+      "answer": "b",
+      "explain": "Huruf kecil untuk B ialah b.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0030",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Mana huruf vokal?",
+      "audio": null,
+      "choices": [
+        "k",
+        "m",
+        "a"
+      ],
+      "answer": "a",
+      "explain": "a, e, i, o, u ialah huruf vokal.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0031",
+      "type": "mcq",
+      "code": "3.1.2",
+      "prompt": "Suku kata 'ba' + 'ju' jadi apa?",
+      "speak": "Suku kata ba tambah suku kata ju jadi apa?",
+      "audio": null,
+      "emoji": "👕",
+      "choices": [
+        "baju",
+        "baja",
+        "batu"
+      ],
+      "answer": "baju",
+      "explain": "Suku kata 'ba' dan 'ju' jadi 'baju'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0032",
+      "type": "mcq",
+      "code": "3.1.2",
+      "prompt": "Suku kata 'ma' + 'kan' jadi apa?",
+      "speak": "Suku kata ma tambah suku kata kan jadi apa?",
+      "audio": null,
+      "emoji": "🍚",
+      "choices": [
+        "makin",
+        "makan",
+        "malam"
+      ],
+      "answer": "makan",
+      "explain": "Suku kata 'ma' dan 'kan' jadi 'makan'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0033",
+      "type": "type",
+      "code": "3.1.2",
+      "prompt": "Taip suku kata pertama dalam 'susu'.",
+      "speak": "Taip suku kata pertama dalam susu.",
+      "audio": null,
+      "answer": "su",
+      "explain": "'Susu' bermula dengan suku kata 'su'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0034",
+      "type": "type",
+      "code": "3.1.2",
+      "prompt": "Taip suku kata pertama dalam 'baju'.",
+      "speak": "Taip suku kata pertama dalam baju.",
+      "audio": null,
+      "answer": "ba",
+      "explain": "'Baju' bermula dengan suku kata 'ba'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0035",
+      "type": "mcq",
+      "code": "3.1.3",
+      "prompt": "Baca: 'Ali makan epal.' Ali makan apa?",
+      "speak": "Baca. Ali makan epal. Ali makan apa?",
+      "audio": null,
+      "choices": [
+        "Nasi",
+        "Epal",
+        "Roti"
+      ],
+      "answer": "Epal",
+      "explain": "Ali makan buah epal.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0036",
+      "type": "mcq",
+      "code": "3.1.3",
+      "prompt": "Ayat mana yang betul?",
+      "speak": "Ayat mana yang betul?",
+      "audio": null,
+      "choices": [
+        "Suka saya nasi.",
+        "Nasi suka saya.",
+        "Saya suka nasi."
+      ],
+      "answer": "Saya suka nasi.",
+      "explain": "Ayat yang betul: 'Saya suka nasi'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0037",
+      "type": "type",
+      "code": "3.1.3",
+      "prompt": "Baca: 'Ibu beli susu.' Taip perkataan yang ibu beli.",
+      "speak": "Baca. Ibu beli susu. Taip perkataan yang ibu beli.",
+      "audio": null,
+      "answer": "susu",
+      "explain": "Ibu beli susu, jadi kita taip 'susu'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0038",
+      "type": "mcq",
+      "code": "3.2.1",
+      "prompt": "Ayat 'Kamu suka apa' perlu tanda apa di hujung?",
+      "speak": "Ayat kamu suka apa perlu tanda apa di hujung?",
+      "audio": null,
+      "choices": [
+        "Tanda tanya",
+        "Tanda seru",
+        "Tanda noktah"
+      ],
+      "answer": "Tanda tanya",
+      "explain": "Ayat yang bertanya guna tanda tanya.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0039",
+      "type": "mcq",
+      "code": "3.2.2",
+      "prompt": "Papan tanda tulis 'Tandas'. Tempat apa?",
+      "speak": "Papan tanda tulis tandas. Tempat apa?",
+      "audio": null,
+      "emoji": "🚻",
+      "choices": [
+        "Tempat buang air",
+        "Tempat makan",
+        "Tempat main"
+      ],
+      "answer": "Tempat buang air",
+      "explain": "Tanda 'Tandas' menunjukkan tempat buang air.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0040",
+      "type": "mcq",
+      "code": "3.2.3",
+      "prompt": "Kawan tanya 'Kamu mahu main bola?' Jawab apa?",
+      "speak": "Kawan tanya kamu mahu main bola. Jawab apa?",
+      "audio": null,
+      "emoji": "⚽",
+      "choices": [
+        "Buku itu merah.",
+        "Ya, saya mahu.",
+        "Hari ini panas."
+      ],
+      "answer": "Ya, saya mahu.",
+      "explain": "Kita jawab soalan dengan sopan: 'Ya, saya mahu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0041",
+      "type": "mcq",
+      "code": "4.1.1",
+      "prompt": "Corak: 🟥 🟦 🟥 🟦 ___. Apa seterusnya?",
+      "speak": "Corak merah, biru, merah, biru. Apa seterusnya?",
+      "audio": null,
+      "choices": [
+        "🟦",
+        "🟩",
+        "🟥"
+      ],
+      "answer": "🟥",
+      "explain": "Corak berulang: merah, biru, merah, biru.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0042",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar A.",
+      "audio": null,
+      "answer": "A",
+      "explain": "Ini huruf besar A.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0043",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar B.",
+      "audio": null,
+      "answer": "B",
+      "explain": "Ini huruf besar B.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0044",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar M.",
+      "audio": null,
+      "answer": "M",
+      "explain": "Ini huruf besar M.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0045",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar S.",
+      "audio": null,
+      "answer": "S",
+      "explain": "Ini huruf besar S.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0046",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar K.",
+      "audio": null,
+      "answer": "K",
+      "explain": "Ini huruf besar K.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0047",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar I.",
+      "audio": null,
+      "answer": "I",
+      "explain": "Ini huruf besar I.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0048",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar U.",
+      "audio": null,
+      "answer": "U",
+      "explain": "Ini huruf besar U.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0049",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap huruf besar N.",
+      "audio": null,
+      "answer": "N",
+      "explain": "Ini huruf besar N.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0050",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap suku kata 'ba'.",
+      "audio": null,
+      "answer": "ba",
+      "explain": "Suku kata 'ba' daripada huruf b dan a.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0051",
+      "type": "trace",
+      "code": "4.1.2",
+      "prompt": "Tekap suku kata 'ka'.",
+      "audio": null,
+      "answer": "ka",
+      "explain": "Suku kata 'ka' daripada huruf k dan a.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0052",
+      "type": "trace",
+      "code": "4.1.3",
+      "prompt": "Tekap suku kata 'mi'.",
+      "audio": null,
+      "answer": "mi",
+      "explain": "Suku kata 'mi' daripada huruf m dan i.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0053",
+      "type": "trace",
+      "code": "4.1.3",
+      "prompt": "Tekap suku kata 'su'.",
+      "audio": null,
+      "answer": "su",
+      "explain": "Suku kata 'su' daripada huruf s dan u.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0054",
+      "type": "trace",
+      "code": "4.1.3",
+      "prompt": "Tekap suku kata 'lo'.",
+      "audio": null,
+      "answer": "lo",
+      "explain": "Suku kata 'lo' daripada huruf l dan o.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0055",
+      "type": "trace",
+      "code": "4.1.3",
+      "prompt": "Tekap suku kata 'ni'.",
+      "audio": null,
+      "answer": "ni",
+      "explain": "Suku kata 'ni' daripada huruf n dan i.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0056",
+      "type": "trace",
+      "code": "4.1.3",
+      "prompt": "Tekap suku kata 'tu'.",
+      "audio": null,
+      "answer": "tu",
+      "explain": "Suku kata 'tu' daripada huruf t dan u.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0057",
+      "type": "type",
+      "code": "4.1.3",
+      "prompt": "Salin perkataan ini: 'mama'.",
+      "speak": "Salin perkataan ini. Mama.",
+      "audio": null,
+      "answer": "mama",
+      "explain": "Kita salin 'mama' dengan huruf yang betul.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0058",
+      "type": "type",
+      "code": "4.1.3",
+      "prompt": "Salin perkataan ini: 'kakak'.",
+      "speak": "Salin perkataan ini. Kakak.",
+      "audio": null,
+      "answer": "kakak",
+      "explain": "Kita salin 'kakak' dengan huruf yang betul.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0059",
+      "type": "type",
+      "code": "4.1.3",
+      "prompt": "Salin perkataan ini: 'meja'.",
+      "speak": "Salin perkataan ini. Meja.",
+      "audio": null,
+      "answer": "meja",
+      "explain": "Kita salin 'meja' dengan huruf yang betul.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0060",
+      "type": "listen",
+      "code": "4.2.1",
+      "prompt": "Dengar suku kata ini. Pilih perkataan yang betul.",
+      "speak": "Suku kata ba, suku kata ju. Perkataan apa?",
+      "audio": null,
+      "choices": [
+        "Baju",
+        "Baja",
+        "Batu"
+      ],
+      "answer": "Baju",
+      "explain": "Suku kata 'ba' dan 'ju' jadi 'baju'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0061",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'ka' + 'ki' jadi apa?",
+      "speak": "Suku kata ka tambah suku kata ki jadi apa?",
+      "audio": null,
+      "answer": "kaki",
+      "explain": "Suku kata 'ka' dan 'ki' jadi 'kaki'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0062",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'ma' + 'ta' jadi apa?",
+      "speak": "Suku kata ma tambah suku kata ta jadi apa?",
+      "audio": null,
+      "answer": "mata",
+      "explain": "Suku kata 'ma' dan 'ta' jadi 'mata'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0063",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'bu' + 'ku' jadi apa?",
+      "speak": "Suku kata bu tambah suku kata ku jadi apa?",
+      "audio": null,
+      "answer": "buku",
+      "explain": "Suku kata 'bu' dan 'ku' jadi 'buku'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0064",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'ro' + 'ti' jadi apa?",
+      "speak": "Suku kata ro tambah suku kata ti jadi apa?",
+      "audio": null,
+      "answer": "roti",
+      "explain": "Suku kata 'ro' dan 'ti' jadi 'roti'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0065",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'ru' + 'mah' jadi apa?",
+      "speak": "Suku kata ru tambah suku kata mah jadi apa?",
+      "audio": null,
+      "answer": "rumah",
+      "explain": "Suku kata 'ru' dan 'mah' jadi 'rumah'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0066",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'i' + 'bu' jadi apa?",
+      "speak": "Suku kata i tambah suku kata bu jadi apa?",
+      "audio": null,
+      "answer": "ibu",
+      "explain": "Suku kata 'i' dan 'bu' jadi 'ibu'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0067",
+      "type": "type",
+      "code": "4.2.1",
+      "prompt": "Suku kata 'se' + 'ko' + 'lah' jadi apa?",
+      "speak": "Suku kata se, suku kata ko, suku kata lah. Jadi apa?",
+      "audio": null,
+      "answer": "sekolah",
+      "explain": "Suku kata 'se', 'ko' dan 'lah' jadi 'sekolah'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0068",
+      "type": "type",
+      "code": "4.2.2",
+      "prompt": "Lengkapkan ayat: 'Ibu ___ nasi di dapur.'",
+      "speak": "Lengkapkan ayat. Ibu ... nasi di dapur.",
+      "audio": null,
+      "answer": "masak",
+      "accept": [
+        "memasak"
+      ],
+      "explain": "Ibu masak nasi di dapur.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0069",
+      "type": "type",
+      "code": "4.2.2",
+      "prompt": "Lengkapkan ayat: 'Adik ___ susu.'",
+      "speak": "Lengkapkan ayat. Adik ... susu.",
+      "audio": null,
+      "answer": "minum",
+      "accept": [
+        "meminum"
+      ],
+      "explain": "Adik minum susu.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0070",
+      "type": "type",
+      "code": "4.2.2",
+      "prompt": "Lengkapkan ayat: 'Saya ___ ke sekolah.'",
+      "speak": "Lengkapkan ayat. Saya ... ke sekolah.",
+      "audio": null,
+      "answer": "pergi",
+      "accept": [
+        "berjalan"
+      ],
+      "explain": "Saya pergi ke sekolah.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0071",
+      "type": "type",
+      "code": "4.2.2",
+      "prompt": "Lengkapkan ayat: 'Kakak ___ buku.'",
+      "speak": "Lengkapkan ayat. Kakak ... buku.",
+      "audio": null,
+      "answer": "baca",
+      "accept": [
+        "membaca"
+      ],
+      "explain": "Kakak baca buku.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0072",
+      "type": "type",
+      "code": "4.2.2",
+      "prompt": "Lengkapkan ayat: 'Ali suka ___ bola.'",
+      "speak": "Lengkapkan ayat. Ali suka ... bola.",
+      "audio": null,
+      "answer": "main",
+      "accept": [
+        "bermain"
+      ],
+      "explain": "Ali suka main bola.",
+      "level": 1
+    }
+  ]
+}

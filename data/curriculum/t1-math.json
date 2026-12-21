@@ -1,0 +1,280 @@
+{
+  "year": 1,
+  "subject": "math",
+  "title": "Matematik",
+  "source": {
+    "document": "Dokumen Kurikulum Matematik Tahun 1 (KP2027)",
+    "text": "sources/kp2027/tahun-1/matematik-tahun-1.txt",
+    "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/524-matematik-tahun-1/file",
+    "sha256_text": "0ea8b4f90630b5035f2001ce0d81e8f1f567555dde2a73d8518f655ca9abf376"
+  },
+  "themes": [
+    {
+      "code": "1.0",
+      "title": "Nombor Bulat hingga 100",
+      "subthemes": [
+        {
+          "code": "1.1",
+          "title": "Nilai Nombor",
+          "standards": [
+            {
+              "code": "1.1.1",
+              "text": "Menamakan nombor hingga 100.",
+              "page": 22
+            },
+            {
+              "code": "1.1.2",
+              "text": "Membandingkan nilai nombor hingga 100.",
+              "page": 26
+            },
+            {
+              "code": "1.1.3",
+              "text": "Mengenal susunan nombor.",
+              "page": 28
+            },
+            {
+              "code": "1.1.4",
+              "text": "Mengenal pasti kedudukan nombor.",
+              "page": 31
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "title": "Ikatan Nombor",
+          "standards": [
+            {
+              "code": "1.2.1",
+              "text": "Menyatakan ikatan nombor satu digit.",
+              "page": 33
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.0",
+      "title": "Operasi Asas",
+      "subthemes": [
+        {
+          "code": "2.1",
+          "title": "Tambah hingga 30",
+          "standards": [
+            {
+              "code": "2.1.1",
+              "text": "Memahami operasi tambah.",
+              "page": 41
+            },
+            {
+              "code": "2.1.2",
+              "text": "Menambah dua nombor dan hasil tambah hingga 30.",
+              "page": 43
+            },
+            {
+              "code": "2.1.3",
+              "text": "Menyelesaikan masalah operasi tambah hingga 30.",
+              "page": 49
+            }
+          ]
+        },
+        {
+          "code": "2.2",
+          "title": "Tolak dalam Lingkungan 30",
+          "standards": [
+            {
+              "code": "2.2.1",
+              "text": "Memahami operasi tolak.",
+              "page": 52
+            },
+            {
+              "code": "2.2.2",
+              "text": "Menolak dua nombor dalam lingkungan 30.",
+              "page": 55
+            },
+            {
+              "code": "2.2.3",
+              "text": "Menyelesaikan masalah operasi tolak dalam lingkungan 30.",
+              "page": 61
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.0",
+      "title": "Wang",
+      "subthemes": [
+        {
+          "code": "3.1",
+          "title": "Wang Kertas dan Duit Syiling",
+          "standards": [
+            {
+              "code": "3.1.1",
+              "text": "Mengenal wang kertas dan duit syiling.",
+              "page": 67
+            }
+          ]
+        },
+        {
+          "code": "3.2",
+          "title": "Nilai Wang",
+          "standards": [
+            {
+              "code": "3.2.1",
+              "text": "Menentukan nilai: (i) wang kertas hingga RM10, (ii) duit syiling hingga RM1.",
+              "page": 70
+            },
+            {
+              "code": "3.2.2",
+              "text": "Menukar: (i) wang kertas hingga RM10; dan (ii) duit syiling hingga RM1.",
+              "page": 77
+            },
+            {
+              "code": "3.2.3",
+              "text": "Membandingkan nilai wang melibatkan: (i) wang kertas dengan wang kertas; dan (ii) duit syiling dengan duit syiling.",
+              "page": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "4.0",
+      "title": "Ruang",
+      "subthemes": [
+        {
+          "code": "4.1",
+          "title": "Bentuk Dua Dimensi",
+          "standards": [
+            {
+              "code": "4.1.1",
+              "text": "Mengenal bentuk segi empat sama, segi empat tepat, segi tiga dan bulatan serta ciri-cirinya.",
+              "page": 87
+            },
+            {
+              "code": "4.1.2",
+              "text": "Menyusun bentuk dua dimensi mengikut pola.",
+              "page": 89
+            },
+            {
+              "code": "4.1.3",
+              "text": "Mengenal pasti bentuk asas daripada gabungan bentuk.",
+              "page": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "5.0",
+      "title": "Masa",
+      "subthemes": [
+        {
+          "code": "5.1",
+          "title": "Masa dalam Sehari",
+          "standards": [
+            {
+              "code": "5.1.1",
+              "text": "Menyatakan masa dalam jam.",
+              "page": 95
+            },
+            {
+              "code": "5.1.2",
+              "text": "Mengenal pasti urutan masa dalam sehari.",
+              "page": 98
+            }
+          ]
+        },
+        {
+          "code": "5.2",
+          "title": "Tarikh, Hari, Minggu, Bulan dan Tahun",
+          "standards": [
+            {
+              "code": "5.2.1",
+              "text": "Membaca dan memahami maklumat dalam kalendar Masihi.",
+              "page": 101
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "6.0",
+      "title": "Ukuran Panjang",
+      "subthemes": [
+        {
+          "code": "6.1",
+          "title": "Unit Bukan Piawai",
+          "standards": [
+            {
+              "code": "6.1.1",
+              "text": "Mengukur panjang menggunakan unit bukan piawai dan objek bukan piawai.",
+              "page": 107
+            },
+            {
+              "code": "6.1.2",
+              "text": "Membanding ukuran panjang menggunakan objek bukan piawai.",
+              "page": 110
+            }
+          ]
+        },
+        {
+          "code": "6.2",
+          "title": "Unit Piawai",
+          "standards": [
+            {
+              "code": "6.2.1",
+              "text": "Mengenal unit panjang.",
+              "page": 112
+            },
+            {
+              "code": "6.2.2",
+              "text": "Mengukur unit panjang.",
+              "page": 114
+            },
+            {
+              "code": "6.2.3",
+              "text": "Membandingkan ukuran panjang hingga tiga objek.",
+              "page": 117
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "7.0",
+      "title": "Pengurusan Data",
+      "subthemes": [
+        {
+          "code": "7.1",
+          "title": "Piktograf",
+          "standards": [
+            {
+              "code": "7.1.1",
+              "text": "Mengumpul maklumat berdasarkan situasi harian.",
+              "page": 123
+            },
+            {
+              "code": "7.1.2",
+              "text": "Memahami piktograf.",
+              "page": 123
+            },
+            {
+              "code": "7.1.3",
+              "text": "Membaca dan mendapatkan maklumat daripada piktograf.",
+              "page": 125
+            },
+            {
+              "code": "7.1.4",
+              "text": "Menyelesaikan masalah yang melibatkan situasi harian.",
+              "page": 129
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All seven themes (1.0-7.0), twelve subthemes and thirty standard pembelajaran codes are in this map."
+  ]
+}

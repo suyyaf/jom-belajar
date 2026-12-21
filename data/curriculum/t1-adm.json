@@ -1,0 +1,515 @@
+{
+  "year": 1,
+  "subject": "adm",
+  "title": "Alam dan Manusia: Pembelajaran Bersepadu",
+  "source": {
+    "document": "Dokumen Kurikulum Alam dan Manusia: Pembelajaran Bersepadu Tahun 1 (KP2027)",
+    "text": "sources/kp2027/tahun-1/alam-dan-manusia-tahun-1.txt",
+    "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/525-alam-dan-manusia-pembelajaran-bersepadu-tahun-1/file",
+    "sha256_text": "8e76379f5fe1ef6eda7ea0e16e7ca69cd226a20599fb02ee6ecbf517dddfc687"
+  },
+  "themes": [
+    {
+      "code": "1.0",
+      "title": "Saya Unik dan Istimewa",
+      "subthemes": [
+        {
+          "code": "1.1",
+          "title": "Diri Saya dan Keluarga",
+          "standards": [
+            {
+              "code": "1.1.1",
+              "text": "Menyatakan bahagian tubuh manusia.",
+              "page": 18
+            },
+            {
+              "code": "1.1.2",
+              "text": "Menyanyikan lagu berkaitan bahagian tubuh manusia dengan sebutan yang betul mengikut tempo.",
+              "page": 18
+            },
+            {
+              "code": "1.1.3",
+              "text": "Memainkan corak irama melodi lagu berkaitan bahagian tubuh manusia menggunakan perkusi badan.",
+              "page": 18
+            },
+            {
+              "code": "1.1.4",
+              "text": "Mengenal pasti bahagian tubuh manusia yang berkaitan dengan deria.",
+              "page": 19
+            },
+            {
+              "code": "1.1.5",
+              "text": "Melukis bahagian tubuh yang berkaitan dengan deria.",
+              "page": 19
+            },
+            {
+              "code": "1.1.6",
+              "text": "Menggunakan pelbagai deria untuk membezakan objek berdasarkan ciri-ciri tertentu.",
+              "page": 19
+            },
+            {
+              "code": "1.1.7",
+              "text": "Mengenal pasti perubahan yang berlaku pada diri sejak dilahirkan.",
+              "page": 19
+            },
+            {
+              "code": "1.1.8",
+              "text": "Membandingkan dan membezakan tumbesaran dengan rakan dari segi saiz dan tinggi.",
+              "page": 19
+            },
+            {
+              "code": "1.1.9",
+              "text": "Menyanyikan lagu berkaitan keluarga dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 20
+            },
+            {
+              "code": "1.1.10",
+              "text": "Melakukan pergerakan berdasarkan lirik lagu.",
+              "page": 20
+            },
+            {
+              "code": "1.1.11",
+              "text": "Menyenaraikan ahli keluarga terdekat.",
+              "page": 20
+            },
+            {
+              "code": "1.1.12",
+              "text": "Mengenal pasti ciri-ciri yang diwarisi oleh anak daripada ibu, bapa, nenek dan datuk.",
+              "page": 20
+            },
+            {
+              "code": "1.1.13",
+              "text": "Menjelas melalui contoh ciri-ciri yang diwarisi oleh anak daripada ibu, bapa, nenek dan datuk.",
+              "page": 20
+            },
+            {
+              "code": "1.1.14",
+              "text": "Menyatakan cara menzahirkan perasaan kasih sayang kepada ahli keluarga.",
+              "page": 21
+            },
+            {
+              "code": "1.1.15",
+              "text": "Menghasilkan karya sebagai tanda penghargaan kepada ahli keluarga.",
+              "page": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.0",
+      "title": "Saya Sihat, Saya Gembira",
+      "subthemes": [
+        {
+          "code": "2.1",
+          "title": "Segar dan Ceria",
+          "standards": [
+            {
+              "code": "2.1.1",
+              "text": "Menyatakan cara menjaga kesihatan diri.",
+              "page": 26
+            },
+            {
+              "code": "2.1.2",
+              "text": "Menghubung kait cara menjaga kebersihan diri dan kepentingannya.",
+              "page": 26
+            },
+            {
+              "code": "2.1.3",
+              "text": "Menunjuk cara menjaga kebersihan diri.",
+              "page": 26
+            },
+            {
+              "code": "2.1.4",
+              "text": "Menyanyikan lagu berkaitan penjagaan dan kebersihan diri dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 26
+            },
+            {
+              "code": "2.1.5",
+              "text": "Melakukan pergerakan berdasarkan lirik lagu.",
+              "page": 27
+            },
+            {
+              "code": "2.1.6",
+              "text": "Menghasilkan karya tentang kebersihan diri.",
+              "page": 27
+            },
+            {
+              "code": "2.1.7",
+              "text": "Menyatakan hidangan makan utama dalam kehidupan harian.",
+              "page": 27
+            },
+            {
+              "code": "2.1.8",
+              "text": "Menyatakan kepentingan mengambil hidangan makan utama dalam kehidupan harian",
+              "page": 27
+            },
+            {
+              "code": "2.1.9",
+              "text": "Merancang menu harian berdasarkan hidangan makan utama.",
+              "page": 27
+            },
+            {
+              "code": "2.1.10",
+              "text": "Membentuk dan membina model makanan.",
+              "page": 28
+            },
+            {
+              "code": "2.1.11",
+              "text": "Menyanyikan lagu berkaitan kepentingan makanan dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 28
+            },
+            {
+              "code": "2.1.12",
+              "text": "Memainkan detik lagu berkaitan kepentingan makanan menggunakan alat perkusi.",
+              "page": 28
+            },
+            {
+              "code": "2.1.13",
+              "text": "Menunjuk cara postur yang betul dalam melakukan aktiviti harian.",
+              "page": 28
+            },
+            {
+              "code": "2.1.14",
+              "text": "Menyatakan kepentingan amalan tidur dan rehat yang cukup untuk kesihatan diri.",
+              "page": 29
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.0",
+      "title": "Kekal Selamat",
+      "subthemes": [
+        {
+          "code": "3.1",
+          "title": "Jaga Diri, Jaga Kita",
+          "standards": [
+            {
+              "code": "3.1.1",
+              "text": "Menyatakan situasi selamat dan situasi tidak selamat di persekitaran murid.",
+              "page": 34
+            },
+            {
+              "code": "3.1.2",
+              "text": "Mengenal pasti situasi selamat dan tidak selamat yang boleh berlaku di pelbagai tempat.",
+              "page": 34
+            },
+            {
+              "code": "3.1.3",
+              "text": "Mengenal pasti maklumat diri yang tidak boleh didedahkan kepada orang yang tidak dikenali.",
+              "page": 35
+            },
+            {
+              "code": "3.1.4",
+              "text": "Menyatakan sentuhan tidak selamat dan sentuhan tidak selesa.",
+              "page": 35
+            },
+            {
+              "code": "3.1.5",
+              "text": "Menyatakan situasi sentuhan tidak selamat dan sentuhan tidak selesa.",
+              "page": 35
+            },
+            {
+              "code": "3.1.6",
+              "text": "Menunjuk cara kemahiran berkata TIDAK kepada sentuhan tidak selamat dan sentuhan tidak selesa.",
+              "page": 36
+            },
+            {
+              "code": "3.1.7",
+              "text": "Menyatakan tindakan yang boleh diambil ketika menghadapi situasi tidak selamat.",
+              "page": 36
+            },
+            {
+              "code": "3.1.8",
+              "text": "Menyanyikan lagu berkaitan keselamatan dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 36
+            },
+            {
+              "code": "3.1.9",
+              "text": "Menghasilkan karya berkaitan dengan situasi tidak selamat.",
+              "page": 36
+            },
+            {
+              "code": "3.1.10",
+              "text": "Mengenal pasti pasukan keselamatan dan tugas mereka.",
+              "page": 37
+            },
+            {
+              "code": "3.1.11",
+              "text": "Menghasilkan karya berdasarkan gambar pasukan keselamatan.",
+              "page": 37
+            },
+            {
+              "code": "3.1.12",
+              "text": "Mempamerkan dan menerangkan hasil karya.",
+              "page": 37
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "4.0",
+      "title": "Indahnya Alam",
+      "subthemes": [
+        {
+          "code": "4.1",
+          "title": "Inspirasi Alam",
+          "standards": [
+            {
+              "code": "4.1.1",
+              "text": "Mengenal pasti benda hidup dan benda bukan hidup.",
+              "page": 42
+            },
+            {
+              "code": "4.1.2",
+              "text": "Membandingkan dan membezakan ciri benda hidup dan benda bukan hidup.",
+              "page": 42
+            },
+            {
+              "code": "4.1.3",
+              "text": "Mengenal pasti keperluan asas manusia, haiwan dan tumbuhan.",
+              "page": 42
+            },
+            {
+              "code": "4.1.4",
+              "text": "Menyanyikan lagu berkaitan manusia, tumbuhan dan haiwan dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 43
+            },
+            {
+              "code": "4.1.5",
+              "text": "Menghubung kait keperluan asas manusia, haiwan dan tumbuhan dengan kepentingannya.",
+              "page": 43
+            },
+            {
+              "code": "4.1.6",
+              "text": "Menerangkan keperluan makanan, air dan udara yang bersih kepada manusia.",
+              "page": 43
+            },
+            {
+              "code": "4.1.7",
+              "text": "Mengenal pasti kehendak dalam kehidupan.",
+              "page": 44
+            },
+            {
+              "code": "4.1.8",
+              "text": "Menyatakan perbezaan antara keperluan asas dan kehendak.",
+              "page": 44
+            },
+            {
+              "code": "4.1.9",
+              "text": "Menerangkan bunyi yang didengar di sekeliling.",
+              "page": 44
+            },
+            {
+              "code": "4.1.10",
+              "text": "Mengenal pasti cara bunyi dihasilkan.",
+              "page": 44
+            },
+            {
+              "code": "4.1.11",
+              "text": "Menghasilkan pelbagai bunyi menggunakan suara.",
+              "page": 44
+            },
+            {
+              "code": "4.1.12",
+              "text": "Meneroka gabungan bunyi daripada bahan bukan alat muzik.",
+              "page": 45
+            },
+            {
+              "code": "4.1.13",
+              "text": "Menyatakan bunyi yang berfaedah dan bunyi yang memudaratkan dalam pelbagai situasi.",
+              "page": 45
+            },
+            {
+              "code": "4.1.14",
+              "text": "Memerihalkan emosi kendiri yang dialami dalam kehidupan harian.",
+              "page": 45
+            },
+            {
+              "code": "4.1.15",
+              "text": "Mengenal pasti emosi yang dialami berdasarkan situasi.",
+              "page": 45
+            },
+            {
+              "code": "4.1.16",
+              "text": "Menjelaskan cara mengurus emosi dalam pelbagai situasi.",
+              "page": 46
+            },
+            {
+              "code": "4.1.17",
+              "text": "Menghasilkan lakaran bagi menunjukkan emosi yang dialami.",
+              "page": 46
+            },
+            {
+              "code": "4.1.18",
+              "text": "Menyanyikan lagu berkaitan emosi dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 46
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "5.0",
+      "title": "Jendela Dunia",
+      "subthemes": [
+        {
+          "code": "5.1",
+          "title": "Kraf Cahaya",
+          "standards": [
+            {
+              "code": "5.1.1",
+              "text": "Menyatakan sumber cahaya yang terdapat di sekeliling.",
+              "page": 52
+            },
+            {
+              "code": "5.1.2",
+              "text": "Menyatakan kepentingan cahaya.",
+              "page": 52
+            },
+            {
+              "code": "5.1.3",
+              "text": "Membanding beza aktiviti yang dijalankan dalam keadaan terang dan gelap.",
+              "page": 52
+            },
+            {
+              "code": "5.1.4",
+              "text": "Menyatakan kesan cahaya peranti digital kepada kesihatan mata.",
+              "page": 52
+            },
+            {
+              "code": "5.1.5",
+              "text": "Menyanyikan lagu berkaitan cahaya dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 53
+            },
+            {
+              "code": "5.1.6",
+              "text": "Melakukan pergerakan berdasarkan muzik yang didengar.",
+              "page": 53
+            },
+            {
+              "code": "5.1.7",
+              "text": "Meneroka pelbagai kraf yang menggunakan sumber cahaya di Malaysia dan luar negara.",
+              "page": 53
+            },
+            {
+              "code": "5.1.8",
+              "text": "Menghasilkan kraf berkaitan sumber cahaya.",
+              "page": 53
+            }
+          ]
+        },
+        {
+          "code": "5.2",
+          "title": "Mercu Tanda",
+          "standards": [
+            {
+              "code": "5.2.1",
+              "text": "Mengenal pasti mercu tanda setempat.",
+              "page": 54
+            },
+            {
+              "code": "5.2.2",
+              "text": "Mengenal pasti mercu tanda Malaysia.",
+              "page": 54
+            },
+            {
+              "code": "5.2.3",
+              "text": "Mengenal pasti mercu tanda di luar negara.",
+              "page": 54
+            },
+            {
+              "code": "5.2.4",
+              "text": "Menyanyikan lagu berkaitan mercu tanda di Malaysia dengan sebutan dan pic yang betul mengikut tempo.",
+              "page": 54
+            },
+            {
+              "code": "5.2.5",
+              "text": "Melukis rupa mercu tanda di Malaysia.",
+              "page": 55
+            },
+            {
+              "code": "5.2.6",
+              "text": "Membina model mercu tanda Malaysia.",
+              "page": 55
+            },
+            {
+              "code": "5.2.7",
+              "text": "Menyatakan langkah penghasilan model mercu tanda yang dibina.",
+              "page": 55
+            },
+            {
+              "code": "5.2.8",
+              "text": "Mempamerkan dan menerangkan model mercu tanda yang dibina.",
+              "page": 55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "6.0",
+      "title": "Adiwira Cilik",
+      "subthemes": [
+        {
+          "code": "6.1",
+          "title": "Pemikir Adiwira",
+          "standards": [
+            {
+              "code": "6.1.1",
+              "text": "Mengenal pasti masalah berkaitan diri, keluarga, persekitaran atau alam sekitar.",
+              "page": 61
+            },
+            {
+              "code": "6.1.2",
+              "text": "Menyatakan cara penyelesaian masalah yang dikenal pasti.",
+              "page": 61
+            },
+            {
+              "code": "6.1.3",
+              "text": "Merancang penyelesaian kepada masalah yang dikenal pasti.",
+              "page": 61
+            },
+            {
+              "code": "6.1.4",
+              "text": "Menghasilkan produk untuk masalah yang dikenal pasti.",
+              "page": 61
+            }
+          ]
+        },
+        {
+          "code": "6.2",
+          "title": "Pentas Adiwira",
+          "standards": [
+            {
+              "code": "6.2.1",
+              "text": "Mengenal pasti aktiviti untuk pembentangan produk yang dihasilkan.",
+              "page": 62
+            },
+            {
+              "code": "6.2.2",
+              "text": "Memilih aktiviti yang akan dilaksanakan untuk pembentangan produk yang dihasilkan.",
+              "page": 62
+            },
+            {
+              "code": "6.2.3",
+              "text": "Merancang aktiviti untuk persiapan pembentangan produk yang dihasilkan.",
+              "page": 62
+            },
+            {
+              "code": "6.2.4",
+              "text": "Melaksanakan pembentangan yang telah dirancang.",
+              "page": 62
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "All six themes (1.0-6.0), eight subthemes and eighty-three standard pembelajaran codes are in this map."
+  ]
+}

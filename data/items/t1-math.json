@@ -1,0 +1,1221 @@
+{
+  "year": 1,
+  "subject": "math",
+  "items": [
+    {
+      "id": "t1-math-0001",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 1.",
+      "speak": "Jejaki angka satu.",
+      "audio": null,
+      "answer": "1",
+      "explain": "Angka 1 ialah nombor satu.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0002",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 2.",
+      "speak": "Jejaki angka dua.",
+      "audio": null,
+      "answer": "2",
+      "explain": "Angka 2 ialah nombor dua.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0003",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 3.",
+      "speak": "Jejaki angka tiga.",
+      "audio": null,
+      "answer": "3",
+      "explain": "Angka 3 ialah nombor tiga.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0004",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 4.",
+      "speak": "Jejaki angka empat.",
+      "audio": null,
+      "answer": "4",
+      "explain": "Angka 4 ialah nombor empat.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0005",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 5.",
+      "speak": "Jejaki angka lima.",
+      "audio": null,
+      "answer": "5",
+      "explain": "Angka 5 ialah nombor lima.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0006",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 6.",
+      "speak": "Jejaki angka enam.",
+      "audio": null,
+      "answer": "6",
+      "explain": "Angka 6 ialah nombor enam.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0007",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 7.",
+      "speak": "Jejaki angka tujuh.",
+      "audio": null,
+      "answer": "7",
+      "explain": "Angka 7 ialah nombor tujuh.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0008",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 8.",
+      "speak": "Jejaki angka lapan.",
+      "audio": null,
+      "answer": "8",
+      "explain": "Angka 8 ialah nombor lapan.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0009",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 9.",
+      "speak": "Jejaki angka sembilan.",
+      "audio": null,
+      "answer": "9",
+      "explain": "Angka 9 ialah nombor sembilan.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0010",
+      "type": "trace",
+      "code": "1.1.1",
+      "prompt": "Jejaki angka 0.",
+      "speak": "Jejaki angka sifar.",
+      "audio": null,
+      "answer": "0",
+      "explain": "Sifar ialah 0, maksudnya kosong.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0011",
+      "type": "trace",
+      "code": "1.1.2",
+      "prompt": "Jejaki angka yang lebih besar antara 3 dan 7.",
+      "speak": "Jejaki angka yang lebih besar antara tiga dan tujuh.",
+      "audio": null,
+      "answer": "7",
+      "explain": "7 lebih besar daripada 3.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0012",
+      "type": "trace",
+      "code": "1.1.3",
+      "prompt": "Jejaki angka selepas 4.",
+      "speak": "Jejaki angka selepas empat.",
+      "audio": null,
+      "answer": "5",
+      "explain": "Selepas 4 ialah 5.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0013",
+      "type": "mcq",
+      "code": "1.1.1",
+      "prompt": "Berapa banyak epal?",
+      "speak": "Berapa banyak epal?",
+      "audio": null,
+      "emoji": "🍎🍎🍎🍎🍎🍎",
+      "choices": [
+        "6",
+        "5",
+        "7"
+      ],
+      "answer": "6",
+      "explain": "Ada 6 epal. Kira 1 hingga 6.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0014",
+      "type": "mcq",
+      "code": "1.1.1",
+      "prompt": "Yang manakah nombor dua puluh enam?",
+      "speak": "Yang manakah nombor dua puluh enam?",
+      "audio": null,
+      "choices": [
+        "16",
+        "26",
+        "62"
+      ],
+      "answer": "26",
+      "explain": "Dua puluh enam ditulis 26.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0015",
+      "type": "mcq",
+      "code": "1.1.2",
+      "prompt": "Yang manakah nombor terbesar?",
+      "speak": "Yang manakah nombor terbesar?",
+      "audio": null,
+      "choices": [
+        "34",
+        "38",
+        "43"
+      ],
+      "answer": "43",
+      "explain": "43 lebih besar daripada 38 dan 34.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0016",
+      "type": "mcq",
+      "code": "1.1.2",
+      "prompt": "Yang manakah nombor terkecil?",
+      "speak": "Yang manakah nombor terkecil?",
+      "audio": null,
+      "choices": [
+        "72",
+        "27",
+        "29"
+      ],
+      "answer": "27",
+      "explain": "27 lebih kecil daripada 29 dan 72.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0017",
+      "type": "mcq",
+      "code": "1.1.3",
+      "prompt": "Apakah nombor selepas 18?",
+      "speak": "Apakah nombor selepas lapan belas?",
+      "audio": null,
+      "choices": [
+        "19",
+        "17",
+        "28"
+      ],
+      "answer": "19",
+      "explain": "Selepas 18 ialah 19.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0018",
+      "type": "mcq",
+      "code": "1.1.3",
+      "prompt": "Teruskan corak: 5, 6, 7, ?",
+      "speak": "Teruskan corak: lima, enam, tujuh, berapa?",
+      "audio": null,
+      "choices": [
+        "9",
+        "4",
+        "8"
+      ],
+      "answer": "8",
+      "explain": "Corak bertambah satu, jadi selepas 7 ialah 8.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0019",
+      "type": "mcq",
+      "code": "1.1.4",
+      "prompt": "Dalam barisan 3, 5, 7, 9, apakah nombor di tempat ketiga?",
+      "speak": "Dalam barisan tiga, lima, tujuh, sembilan, apakah nombor di tempat ketiga?",
+      "audio": null,
+      "choices": [
+        "5",
+        "9",
+        "7"
+      ],
+      "answer": "7",
+      "explain": "Nombor ketiga dalam barisan itu ialah 7.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0020",
+      "type": "type",
+      "code": "1.1.1",
+      "prompt": "Taip nombor tiga puluh lapan dalam angka.",
+      "speak": "Taip nombor tiga puluh lapan dalam angka.",
+      "audio": null,
+      "answer": "38",
+      "accept": [
+        "038"
+      ],
+      "explain": "Tiga puluh lapan ditulis 38.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0021",
+      "type": "type",
+      "code": "1.1.3",
+      "prompt": "Taip nombor selepas 29.",
+      "speak": "Taip nombor selepas dua puluh sembilan.",
+      "audio": null,
+      "answer": "30",
+      "explain": "Selepas 29 ialah 30.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0022",
+      "type": "type",
+      "code": "1.2.1",
+      "prompt": "4 + ? = 9",
+      "speak": "Empat tambah berapa sama dengan sembilan?",
+      "audio": null,
+      "answer": "5",
+      "explain": "4 tambah 5 sama dengan 9.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0023",
+      "type": "listen",
+      "code": "1.1.1",
+      "prompt": "Dengar dan pilih nombor.",
+      "speak": "Nombor dua puluh tiga.",
+      "audio": null,
+      "choices": [
+        "23",
+        "32",
+        "28"
+      ],
+      "answer": "23",
+      "explain": "Dua puluh tiga ialah 23.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0024",
+      "type": "listen",
+      "code": "1.1.1",
+      "prompt": "Dengar sekali dan pilih nombor.",
+      "speak": "Nombor empat puluh tujuh.",
+      "audio": null,
+      "choices": [
+        "74",
+        "47",
+        "45"
+      ],
+      "answer": "47",
+      "explain": "Empat puluh tujuh ialah 47.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0025",
+      "type": "listen",
+      "code": "1.1.2",
+      "prompt": "Dengar, kemudian pilih nombor.",
+      "speak": "Nombor manakah lebih besar, lima puluh dua atau dua puluh lima?",
+      "audio": null,
+      "choices": [
+        "25",
+        "50",
+        "52"
+      ],
+      "answer": "52",
+      "explain": "52 lebih besar daripada 25.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0026",
+      "type": "listen",
+      "code": "1.2.1",
+      "prompt": "Dengar soalan dan pilih.",
+      "speak": "Lapan ialah lima tambah berapa?",
+      "audio": null,
+      "choices": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": "3",
+      "explain": "5 tambah 3 sama dengan 8.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0027",
+      "type": "mcq",
+      "code": "2.1.1",
+      "prompt": "5 + 3 = ?",
+      "speak": "Lima tambah tiga sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "7",
+        "8",
+        "9"
+      ],
+      "answer": "8",
+      "explain": "5 tambah 3 sama dengan 8.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0028",
+      "type": "mcq",
+      "code": "2.1.2",
+      "prompt": "8 + 6 = ?",
+      "speak": "Lapan tambah enam sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "14",
+        "13",
+        "15"
+      ],
+      "answer": "14",
+      "explain": "8 tambah 6 sama dengan 14.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0029",
+      "type": "mcq",
+      "code": "2.1.2",
+      "prompt": "12 + 9 = ?",
+      "speak": "Dua belas tambah sembilan sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "21",
+        "20",
+        "22"
+      ],
+      "answer": "21",
+      "explain": "12 tambah 9 sama dengan 21.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0030",
+      "type": "mcq",
+      "code": "1.2.1",
+      "prompt": "9 = 4 + ?",
+      "speak": "Sembilan sama dengan empat tambah berapa?",
+      "audio": null,
+      "choices": [
+        "4",
+        "6",
+        "5"
+      ],
+      "answer": "5",
+      "explain": "4 tambah 5 sama dengan 9.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0031",
+      "type": "mcq",
+      "code": "2.2.1",
+      "prompt": "9 - 4 = ?",
+      "speak": "Sembilan tolak empat sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": "5",
+      "explain": "9 tolak 4 sama dengan 5.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0032",
+      "type": "mcq",
+      "code": "2.2.2",
+      "prompt": "15 - 7 = ?",
+      "speak": "Lima belas tolak tujuh sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "8",
+        "7",
+        "9"
+      ],
+      "answer": "8",
+      "explain": "15 tolak 7 sama dengan 8.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0033",
+      "type": "mcq",
+      "code": "2.2.2",
+      "prompt": "24 - 6 = ?",
+      "speak": "Dua puluh empat tolak enam sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "17",
+        "18",
+        "20"
+      ],
+      "answer": "18",
+      "explain": "24 tolak 6 sama dengan 18.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0034",
+      "type": "mcq",
+      "code": "2.1.3",
+      "prompt": "Aina ada 9 guli. Adam beri 6 guli lagi. Berapa guli Aina sekarang?",
+      "speak": "Aina ada sembilan guli. Adam beri enam guli lagi. Berapa guli Aina sekarang?",
+      "audio": null,
+      "choices": [
+        "14",
+        "3",
+        "15"
+      ],
+      "answer": "15",
+      "explain": "9 tambah 6 sama dengan 15.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0035",
+      "type": "mcq",
+      "code": "2.2.3",
+      "prompt": "Siti ada 18 buku. Dia beri 5 buku kepada Firdaus. Berapa buku Siti tinggal?",
+      "speak": "Siti ada lapan belas buku. Dia beri lima buku kepada Firdaus. Berapa buku Siti tinggal?",
+      "audio": null,
+      "choices": [
+        "23",
+        "13",
+        "12"
+      ],
+      "answer": "13",
+      "explain": "18 tolak 5 sama dengan 13.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0036",
+      "type": "type",
+      "code": "2.1.2",
+      "prompt": "16 + 7 = ?",
+      "speak": "Enam belas tambah tujuh sama dengan berapa?",
+      "audio": null,
+      "answer": "23",
+      "explain": "16 tambah 7 sama dengan 23.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0037",
+      "type": "type",
+      "code": "2.1.2",
+      "prompt": "17 + 8 = ?",
+      "speak": "Tujuh belas tambah lapan sama dengan berapa?",
+      "audio": null,
+      "answer": "25",
+      "explain": "17 tambah 8 sama dengan 25.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0038",
+      "type": "type",
+      "code": "2.1.2",
+      "prompt": "9 + 9 = ?",
+      "speak": "Sembilan tambah sembilan sama dengan berapa?",
+      "audio": null,
+      "answer": "18",
+      "explain": "9 tambah 9 sama dengan 18.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0039",
+      "type": "type",
+      "code": "2.2.2",
+      "prompt": "20 - 8 = ?",
+      "speak": "Dua puluh tolak lapan sama dengan berapa?",
+      "audio": null,
+      "answer": "12",
+      "explain": "20 tolak 8 sama dengan 12.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0040",
+      "type": "type",
+      "code": "2.2.2",
+      "prompt": "26 - 9 = ?",
+      "speak": "Dua puluh enam tolak sembilan sama dengan berapa?",
+      "audio": null,
+      "answer": "17",
+      "explain": "26 tolak 9 sama dengan 17.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0041",
+      "type": "type",
+      "code": "2.2.2",
+      "prompt": "30 - 6 = ?",
+      "speak": "Tiga puluh tolak enam sama dengan berapa?",
+      "audio": null,
+      "answer": "24",
+      "explain": "30 tolak 6 sama dengan 24.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0042",
+      "type": "type",
+      "code": "2.1.3",
+      "prompt": "Firdaus ada 12 epal. Dia beli 7 epal lagi. Berapa epal Firdaus ada?",
+      "speak": "Firdaus ada dua belas epal. Dia beli tujuh epal lagi. Berapa epal Firdaus ada?",
+      "audio": null,
+      "answer": "19",
+      "explain": "12 tambah 7 sama dengan 19.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0043",
+      "type": "type",
+      "code": "2.2.3",
+      "prompt": "Ada 25 ekor ayam di dalam reban. 9 ekor ayam lari keluar. Berapa ekor ayam yang tinggal?",
+      "speak": "Ada dua puluh lima ekor ayam di dalam reban. Sembilan ekor ayam lari keluar. Berapa ekor ayam yang tinggal?",
+      "audio": null,
+      "answer": "16",
+      "explain": "25 tolak 9 sama dengan 16.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0044",
+      "type": "listen",
+      "code": "2.1.2",
+      "prompt": "Dengar dan pilih jawapan.",
+      "speak": "Tujuh tambah empat sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "10",
+        "12",
+        "11"
+      ],
+      "answer": "11",
+      "explain": "7 tambah 4 sama dengan 11.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0045",
+      "type": "listen",
+      "code": "2.1.2",
+      "prompt": "Dengar, pilih jawapan.",
+      "speak": "Sembilan tambah lapan sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "17",
+        "16",
+        "18"
+      ],
+      "answer": "17",
+      "explain": "9 tambah 8 sama dengan 17.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0046",
+      "type": "listen",
+      "code": "2.2.2",
+      "prompt": "Dengarkan dan pilih jawapan.",
+      "speak": "Empat belas tolak lima sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "8",
+        "10",
+        "9"
+      ],
+      "answer": "9",
+      "explain": "14 tolak 5 sama dengan 9.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0047",
+      "type": "listen",
+      "code": "2.2.2",
+      "prompt": "Dengar dan pilih hasil tolak.",
+      "speak": "Dua puluh tiga tolak tujuh sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "16",
+        "15",
+        "17"
+      ],
+      "answer": "16",
+      "explain": "23 tolak 7 sama dengan 16.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0048",
+      "type": "listen",
+      "code": "2.1.3",
+      "prompt": "Dengar secara teliti, pilih jawapan.",
+      "speak": "Adam ada lapan guli. Dia dapat lima guli lagi. Berapa guli Adam sekarang?",
+      "audio": null,
+      "choices": [
+        "3",
+        "13",
+        "12"
+      ],
+      "answer": "13",
+      "explain": "8 tambah 5 sama dengan 13.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0049",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Wang kertas manakah nilainya paling besar?",
+      "speak": "Wang kertas manakah nilainya paling besar?",
+      "audio": null,
+      "choices": [
+        "RM10",
+        "RM1",
+        "RM5"
+      ],
+      "answer": "RM10",
+      "explain": "RM10 bernilai sepuluh ringgit, paling besar.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0050",
+      "type": "mcq",
+      "code": "3.2.1",
+      "prompt": "Duit syiling manakah yang paling bernilai?",
+      "speak": "Duit syiling manakah yang paling bernilai?",
+      "audio": null,
+      "choices": [
+        "10 sen",
+        "20 sen",
+        "50 sen"
+      ],
+      "answer": "50 sen",
+      "explain": "50 sen lebih bernilai daripada 20 sen dan 10 sen.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0051",
+      "type": "mcq",
+      "code": "3.2.3",
+      "prompt": "Yang manakah lebih banyak, RM6 atau RM4?",
+      "speak": "Yang manakah lebih banyak, enam ringgit atau empat ringgit?",
+      "audio": null,
+      "choices": [
+        "RM4",
+        "RM5",
+        "RM6"
+      ],
+      "answer": "RM6",
+      "explain": "RM6 lebih banyak daripada RM4.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0052",
+      "type": "mcq",
+      "code": "3.2.2",
+      "prompt": "Satu keping RM5 sama nilainya dengan berapa keping RM1?",
+      "speak": "Satu keping lima ringgit sama nilainya dengan berapa keping satu ringgit?",
+      "audio": null,
+      "choices": [
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": "5",
+      "explain": "Lima keping RM1 sama dengan RM5.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0053",
+      "type": "type",
+      "code": "3.2.1",
+      "prompt": "Taip nilai wang sepuluh ringgit.",
+      "speak": "Taip nilai wang sepuluh ringgit.",
+      "audio": null,
+      "answer": "RM10",
+      "accept": [
+        "RM 10"
+      ],
+      "explain": "Sepuluh ringgit ditulis RM10.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0054",
+      "type": "type",
+      "code": "3.2.2",
+      "prompt": "RM2 sama dengan berapa keping RM1?",
+      "speak": "Dua ringgit sama dengan berapa keping satu ringgit?",
+      "audio": null,
+      "answer": "2",
+      "explain": "Dua keping RM1 sama dengan RM2.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0055",
+      "type": "type",
+      "code": "3.2.3",
+      "prompt": "Yang mana lebih besar, RM7 atau RM4? Taip jawapan.",
+      "speak": "Yang mana lebih besar, tujuh ringgit atau empat ringgit? Taip jawapan.",
+      "audio": null,
+      "answer": "RM7",
+      "accept": [
+        "RM 7"
+      ],
+      "explain": "RM7 lebih besar daripada RM4.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0056",
+      "type": "type",
+      "code": "3.2.2",
+      "prompt": "RM10 sama dengan berapa keping RM5?",
+      "speak": "Sepuluh ringgit sama dengan berapa keping lima ringgit?",
+      "audio": null,
+      "answer": "2",
+      "explain": "Dua keping RM5 sama dengan RM10.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0057",
+      "type": "listen",
+      "code": "3.2.1",
+      "prompt": "Dengar dan pilih wang.",
+      "speak": "Dua ringgit.",
+      "audio": null,
+      "choices": [
+        "RM2",
+        "RM20",
+        "RM5"
+      ],
+      "answer": "RM2",
+      "explain": "Dua ringgit ditulis RM2.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0058",
+      "type": "listen",
+      "code": "3.2.3",
+      "prompt": "Dengar dan pilih jumlah wang.",
+      "speak": "Yang mana lebih bernilai, tiga ringgit atau lapan ringgit?",
+      "audio": null,
+      "choices": [
+        "RM3",
+        "RM8",
+        "RM38"
+      ],
+      "answer": "RM8",
+      "explain": "RM8 lebih bernilai daripada RM3.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0059",
+      "type": "mcq",
+      "code": "4.1.1",
+      "prompt": "Apakah bentuk ini?",
+      "speak": "Apakah bentuk ini?",
+      "audio": null,
+      "emoji": "🔺",
+      "choices": [
+        "Segi tiga",
+        "Segi empat sama",
+        "Bulatan"
+      ],
+      "answer": "Segi tiga",
+      "explain": "Bentuk ini segi tiga, ada tiga sisi.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0060",
+      "type": "mcq",
+      "code": "4.1.1",
+      "prompt": "Nama bentuk ini apa?",
+      "speak": "Nama bentuk ini apa?",
+      "audio": null,
+      "emoji": "🟦",
+      "choices": [
+        "Segi empat sama",
+        "Segi tiga",
+        "Bulatan"
+      ],
+      "answer": "Segi empat sama",
+      "explain": "Segi empat sama ada empat sisi yang sama panjang.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0061",
+      "type": "mcq",
+      "code": "4.1.1",
+      "prompt": "Berapa banyak sisi segi empat tepat?",
+      "speak": "Berapa banyak sisi segi empat tepat?",
+      "audio": null,
+      "choices": [
+        "3",
+        "5",
+        "4"
+      ],
+      "answer": "4",
+      "explain": "Segi empat tepat ada empat sisi.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0062",
+      "type": "mcq",
+      "code": "4.1.3",
+      "prompt": "Bumbung sebuah rumah berbentuk segi tiga. Badannya berbentuk segi empat sama. Bahagian manakah yang berbentuk segi tiga?",
+      "speak": "Bumbung sebuah rumah berbentuk segi tiga. Badannya berbentuk segi empat sama. Bahagian manakah yang berbentuk segi tiga?",
+      "audio": null,
+      "emoji": "🏠",
+      "choices": [
+        "Badan",
+        "Bumbung",
+        "Pintu"
+      ],
+      "answer": "Bumbung",
+      "explain": "Bumbung rumah itu berbentuk segi tiga.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0063",
+      "type": "mcq",
+      "code": "4.1.2",
+      "prompt": "Apakah bentuk seterusnya dalam pola ini?",
+      "speak": "Apakah bentuk seterusnya dalam pola ini?",
+      "audio": null,
+      "emoji": "🔵🔺🔵🔺🔵",
+      "choices": [
+        "Segi tiga",
+        "Bulatan",
+        "Segi empat sama"
+      ],
+      "answer": "Segi tiga",
+      "explain": "Pola berselang-seli, selepas bulatan ialah segi tiga.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0064",
+      "type": "type",
+      "code": "4.1.1",
+      "prompt": "Berapa sisi segi tiga? Taip jawapan.",
+      "speak": "Berapa sisi segi tiga? Taip jawapan.",
+      "audio": null,
+      "answer": "3",
+      "explain": "Segi tiga ada tiga sisi.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0065",
+      "type": "listen",
+      "code": "4.1.1",
+      "prompt": "Dengar dan pilih bentuk.",
+      "speak": "Bentuk ini ada tiga sisi. Apakah bentuknya?",
+      "audio": null,
+      "choices": [
+        "Segi empat tepat",
+        "Bulatan",
+        "Segi tiga"
+      ],
+      "answer": "Segi tiga",
+      "explain": "Bentuk dengan tiga sisi ialah segi tiga.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0066",
+      "type": "listen",
+      "code": "4.1.1",
+      "prompt": "Dengar dan pilih bentuk yang betul.",
+      "speak": "Bentuk ini ada empat sisi yang sama panjang. Apakah bentuknya?",
+      "audio": null,
+      "choices": [
+        "Segi empat sama",
+        "Segi tiga",
+        "Bulatan"
+      ],
+      "answer": "Segi empat sama",
+      "explain": "Bentuk dengan empat sisi sama panjang ialah segi empat sama.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0067",
+      "type": "mcq",
+      "code": "5.1.1",
+      "prompt": "Pukul berapa jam ini menunjukkan?",
+      "speak": "Pukul berapa jam ini menunjukkan?",
+      "audio": null,
+      "emoji": "🕒",
+      "choices": [
+        "Pukul 2",
+        "Pukul 3",
+        "Pukul 4"
+      ],
+      "answer": "Pukul 3",
+      "explain": "Jarum pendek di 3, jadi pukul 3.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0068",
+      "type": "mcq",
+      "code": "5.1.1",
+      "prompt": "Jam di dinding menunjukkan waktu ini. Pukul berapa?",
+      "speak": "Jam di dinding menunjukkan waktu ini. Pukul berapa?",
+      "audio": null,
+      "emoji": "🕗",
+      "choices": [
+        "Pukul 6",
+        "Pukul 9",
+        "Pukul 8"
+      ],
+      "answer": "Pukul 8",
+      "explain": "Jarum pendek di 8, jadi pukul 8.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0069",
+      "type": "mcq",
+      "code": "5.1.2",
+      "prompt": "Yang manakah urutan masa yang betul dalam sehari?",
+      "speak": "Yang manakah urutan masa yang betul dalam sehari?",
+      "audio": null,
+      "choices": [
+        "Malam, pagi, petang",
+        "Pagi, petang, malam",
+        "Petang, malam, pagi"
+      ],
+      "answer": "Pagi, petang, malam",
+      "explain": "Masa bermula pagi, kemudian petang, kemudian malam.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0070",
+      "type": "type",
+      "code": "5.1.1",
+      "prompt": "Taip pukul berapa jam ini menunjukkan (angka sahaja).",
+      "speak": "Taip pukul berapa jam ini menunjukkan.",
+      "audio": null,
+      "emoji": "🕙",
+      "answer": "10",
+      "accept": [
+        "pukul 10",
+        "10:00"
+      ],
+      "explain": "Jam menunjukkan pukul 10.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0071",
+      "type": "type",
+      "code": "5.2.1",
+      "prompt": "Hari ini hari Khamis. Esok hari apa? Taip nama hari.",
+      "speak": "Hari ini hari Khamis. Esok hari apa?",
+      "audio": null,
+      "answer": "Jumaat",
+      "accept": [
+        "hari jumaat"
+      ],
+      "explain": "Selepas Khamis ialah Jumaat.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0072",
+      "type": "listen",
+      "code": "5.1.1",
+      "prompt": "Dengar dan pilih waktu.",
+      "speak": "Sekarang pukul sembilan pagi.",
+      "audio": null,
+      "choices": [
+        "Pukul 6",
+        "Pukul 9",
+        "Pukul 11"
+      ],
+      "answer": "Pukul 9",
+      "explain": "Sembilan pagi ialah pukul 9.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0073",
+      "type": "mcq",
+      "code": "6.1.1",
+      "prompt": "Panjang pensel ini diukur dengan klip kertas. Berapa klip kertas panjangnya?",
+      "speak": "Panjang pensel ini diukur dengan klip kertas. Berapa klip kertas panjangnya?",
+      "audio": null,
+      "emoji": "📎📎📎📎📎📎",
+      "choices": [
+        "6",
+        "5",
+        "7"
+      ],
+      "answer": "6",
+      "explain": "Pensel ini panjangnya enam klip kertas.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0074",
+      "type": "mcq",
+      "code": "6.1.2",
+      "prompt": "Tali Aina panjangnya 4 jengkal. Tali Adam panjangnya 3 jengkal. Tali siapa lebih panjang?",
+      "speak": "Tali Aina panjangnya empat jengkal. Tali Adam panjangnya tiga jengkal. Tali siapa lebih panjang?",
+      "audio": null,
+      "choices": [
+        "Tali Adam",
+        "Sama panjang",
+        "Tali Aina"
+      ],
+      "answer": "Tali Aina",
+      "explain": "4 jengkal lebih panjang daripada 3 jengkal.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0075",
+      "type": "mcq",
+      "code": "6.2.1",
+      "prompt": "Apakah unit yang sesuai untuk mengukur panjang buku?",
+      "speak": "Apakah unit yang sesuai untuk mengukur panjang buku?",
+      "audio": null,
+      "choices": [
+        "Meter",
+        "Kilogram",
+        "Sentimeter"
+      ],
+      "answer": "Sentimeter",
+      "explain": "Panjang buku diukur dalam sentimeter.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0076",
+      "type": "mcq",
+      "code": "6.2.3",
+      "prompt": "Tali A 12 cm, tali B 8 cm, tali C 20 cm. Tali manakah paling pendek?",
+      "speak": "Tali A dua belas sentimeter, tali B lapan sentimeter, tali C dua puluh sentimeter. Tali manakah paling pendek?",
+      "audio": null,
+      "choices": [
+        "Tali A",
+        "Tali B",
+        "Tali C"
+      ],
+      "answer": "Tali B",
+      "explain": "8 cm paling pendek antara 12 cm, 8 cm dan 20 cm.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0077",
+      "type": "type",
+      "code": "6.2.2",
+      "prompt": "Pensel Aina bermula di 0 cm dan berakhir di 12 cm pada pembaris. Berapa panjang pensel?",
+      "speak": "Pensel Aina bermula di sifar sentimeter dan berakhir di dua belas sentimeter pada pembaris. Berapa panjang pensel?",
+      "audio": null,
+      "emoji": "📏",
+      "answer": "12",
+      "accept": [
+        "12 cm",
+        "12cm"
+      ],
+      "explain": "Hujung pensel pada 12 cm, jadi panjangnya 12 cm.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0078",
+      "type": "type",
+      "code": "6.2.1",
+      "prompt": "Taip unit yang sesuai untuk mengukur panjang padang: cm atau m.",
+      "speak": "Taip unit yang sesuai untuk mengukur panjang padang: sentimeter atau meter.",
+      "audio": null,
+      "answer": "m",
+      "accept": [
+        "meter"
+      ],
+      "explain": "Panjang padang diukur dalam m.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0079",
+      "type": "type",
+      "code": "6.2.3",
+      "prompt": "Tali A 15 cm, tali B 20 cm, tali C 10 cm. Taip panjang tali yang paling panjang (angka sahaja).",
+      "speak": "Tali A lima belas sentimeter, tali B dua puluh sentimeter, tali C sepuluh sentimeter. Taip panjang tali yang paling panjang.",
+      "audio": null,
+      "answer": "20",
+      "accept": [
+        "20 cm",
+        "20cm"
+      ],
+      "explain": "20 cm paling panjang antara 15 cm, 20 cm dan 10 cm.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0080",
+      "type": "mcq",
+      "code": "7.1.2",
+      "prompt": "Setiap ⭐ mewakili 1 murid. Berapa murid dalam piktograf ini?",
+      "speak": "Setiap bintang mewakili satu murid. Berapa murid dalam piktograf ini?",
+      "audio": null,
+      "emoji": "⭐⭐⭐⭐⭐⭐",
+      "choices": [
+        "6",
+        "5",
+        "7"
+      ],
+      "answer": "6",
+      "explain": "Enam bintang mewakili 6 murid.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0081",
+      "type": "mcq",
+      "code": "7.1.3",
+      "prompt": "Piktograf menunjukkan ikan di akuarium. Setiap 🐟 mewakili 1 ekor ikan. Berapa ekor ikan?",
+      "speak": "Piktograf menunjukkan ikan di akuarium. Setiap ikan mewakili satu ekor ikan. Berapa ekor ikan?",
+      "audio": null,
+      "emoji": "🐟🐟🐟🐟🐟🐟🐟🐟🐟",
+      "choices": [
+        "9",
+        "8",
+        "10"
+      ],
+      "answer": "9",
+      "explain": "Ada 9 ikan dalam piktograf.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0082",
+      "type": "mcq",
+      "code": "7.1.4",
+      "prompt": "Piktograf menunjukkan 8 ekor rama-rama dalam taman. 5 ekor terbang. Berapa ekor rama-rama tinggal?",
+      "speak": "Piktograf menunjukkan lapan ekor rama-rama dalam taman. Lima ekor terbang. Berapa ekor rama-rama tinggal?",
+      "audio": null,
+      "emoji": "🦋🦋🦋🦋🦋🦋🦋🦋",
+      "choices": [
+        "2",
+        "4",
+        "3"
+      ],
+      "answer": "3",
+      "explain": "8 tolak 5 sama dengan 3.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0083",
+      "type": "mcq",
+      "code": "7.1.1",
+      "prompt": "Aina bertanya kepada kawan-kawannya dan mencatat jawapan mereka. Apakah yang Aina lakukan?",
+      "speak": "Aina bertanya kepada kawan-kawannya dan mencatat jawapan mereka. Apakah yang Aina lakukan?",
+      "audio": null,
+      "choices": [
+        "Mengukur panjang",
+        "Mengumpul maklumat",
+        "Membaca waktu"
+      ],
+      "answer": "Mengumpul maklumat",
+      "explain": "Aina mengumpul maklumat, kemudian dia catat.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0084",
+      "type": "type",
+      "code": "7.1.3",
+      "prompt": "Setiap ⚽ mewakili 1 bola. Berapa bola dalam piktograf ini?",
+      "speak": "Setiap gambar bola mewakili satu bola. Berapa bola dalam piktograf ini?",
+      "audio": null,
+      "emoji": "⚽⚽⚽⚽⚽⚽⚽⚽⚽⚽",
+      "answer": "10",
+      "explain": "Ada 10 bola dalam piktograf.",
+      "level": 1
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "captured": "2026-12-21",
+  "source_portal": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1",
+  "announcement": "https://www.moe.gov.my/dokumen-kurikulum-persekolahan-2027",
+  "note": "Extracted text of the official KP2027 Tahun 1 curriculum documents (BPK, KPM). PDFs are not committed (16 MB); the URL + sha256 below identify the exact file each .txt came from.",
+  "documents": [
+    {
+      "subject": "bm",
+      "title": "Dokumen Kurikulum Bahasa Melayu Sekolah Kebangsaan Tahun 1",
+      "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/522-bahasa-melayu-sk-tahun-1/file",
+      "sha256_pdf": "031dfb927fe305dade2cd1215dd0dccb109085dfd0d5b5ad039256808e19eefd",
+      "pages": 68,
+      "text": "sources/kp2027/tahun-1/bahasa-melayu-tahun-1.txt",
+      "sha256_text": "23d4745a20909ae23f644f663a4cd26edd68c6272ab39d8942e7cceed11d1997"
+    },
+    {
+      "subject": "math",
+      "title": "Dokumen Kurikulum Matematik Tahun 1",
+      "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/524-matematik-tahun-1/file",
+      "sha256_pdf": "9552e86cdec70ff8f199b939aabccd8c840e34a88ef558f757ddf97289bd749d",
+      "pages": 147,
+      "text": "sources/kp2027/tahun-1/matematik-tahun-1.txt",
+      "sha256_text": "0ea8b4f90630b5035f2001ce0d81e8f1f567555dde2a73d8518f655ca9abf376"
+    },
+    {
+      "subject": "adm",
+      "title": "Dokumen Kurikulum Alam dan Manusia: Pembelajaran Bersepadu Tahun 1",
+      "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/525-alam-dan-manusia-pembelajaran-bersepadu-tahun-1/file",
+      "sha256_pdf": "603cfb30bf04aea114a4ee9e81d72bd75cb94719a686cfb304b3ed6a51c338b3",
+      "pages": 84,
+      "text": "sources/kp2027/tahun-1/alam-dan-manusia-tahun-1.txt",
+      "sha256_text": "8e76379f5fe1ef6eda7ea0e16e7ca69cd226a20599fb02ee6ecbf517dddfc687"
+    },
+    {
+      "subject": "bi",
+      "title": "Dokumen Kurikulum Bahasa Inggeris Sekolah Kebangsaan Tahun 1",
+      "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/527-bahasa-inggeris-sk-tahun-1/file",
+      "sha256_pdf": "c15b2c62ed1d4c1f8767acc61c8ba0580432ce4fbe013a76fae3597c930c2986",
+      "pages": 66,
+      "text": "sources/kp2027/tahun-1/bahasa-inggeris-tahun-1.txt",
+      "sha256_text": "cc93d25dcc4f6d29baad5d5e792209660b0b8d19747e7baa047ef1b78916b3fa"
+    }
+  ],
+  "not_published": {
+    "checked": "2026-12-21",
+    "tahun-2": "HTTP 404 at https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-2",
+    "tahun-3": "HTTP 404 at https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-3",
+    "note": "Only tahun-1 exists under sekolah-rendah on the BPK portal as of the checked date. MOE announcement: documents are uploaded in stages."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Jom Belajar — Tahun 1",
+  "short_name": "Jom Belajar",
+  "description": "Belajar membaca, mengira dan mengenal dunia. Ikut Dokumen Kurikulum KP2027 Tahun 1.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FFF8EC",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

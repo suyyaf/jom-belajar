@@ -1,0 +1,17 @@
+{
+  "name": "jom-belajar",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "description": "Jom Belajar — Tahun 1 learning app aligned to the KPM KP2027 curriculum documents.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/validate-topics.mjs data/curriculum && node scripts/validate-items.mjs data/items && node scripts/audit.mjs",
+    "test:unit": "node --test tests/unit.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test": "npm run check && npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "playwright": "^1.64.0"
+  }
+}

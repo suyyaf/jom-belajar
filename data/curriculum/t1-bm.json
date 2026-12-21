@@ -1,0 +1,226 @@
+{
+  "year": 1,
+  "subject": "bm",
+  "title": "Bahasa Melayu",
+  "source": {
+    "document": "Dokumen Kurikulum Bahasa Melayu Sekolah Kebangsaan Tahun 1",
+    "text": "sources/kp2027/tahun-1/bahasa-melayu-tahun-1.txt",
+    "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/522-bahasa-melayu-sk-tahun-1/file",
+    "sha256_text": "23d4745a20909ae23f644f663a4cd26edd68c6272ab39d8942e7cceed11d1997"
+  },
+  "themes": [
+    {
+      "code": "1.0",
+      "title": "Kemahiran Mendengar",
+      "subthemes": [
+        {
+          "code": "1.1",
+          "title": "Mendengar dan memahami maklumat penting dengan telitinya",
+          "standards": [
+            {
+              "code": "1.1.1",
+              "text": "Mendengar untuk mengecam nama pelbagai bunyi persekitaran melalui lagu dan permainan bahasa.",
+              "page": 22
+            },
+            {
+              "code": "1.1.2",
+              "text": "Mendengar untuk mengecam nama abjad dan bunyi suku kata melalui lagu yang berirama lagu kanak-kanak dan permainan bahasa.",
+              "page": 22
+            },
+            {
+              "code": "1.1.3",
+              "text": "Mendengar untuk mengecam sebutan perkataan, frasa dan ujaran dengan intonasi yang sesuai.",
+              "page": 22
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "title": "Mendengar dan memberikan respons terhadap maklumat yang disaring secara sopan",
+          "standards": [
+            {
+              "code": "1.2.1",
+              "text": "Mendengar untuk memberikan respons terhadap ujaran yang disampaikan secara sopan.",
+              "page": 23
+            },
+            {
+              "code": "1.2.2",
+              "text": "Mendengar untuk memberikan respons terhadap ucapan yang sopan mengikut situasi; i. ucapan selamat, ii. ucapan penghargaan, iii. permohonan maaf.",
+              "page": 23
+            },
+            {
+              "code": "1.2.3",
+              "text": "Mendengar untuk memberikan respons terhadap arahan secara sopan mengikut situasi di rumah dan di sekolah.",
+              "page": 24
+            },
+            {
+              "code": "1.2.4",
+              "text": "Mendengar untuk memberikan respons terhadap pertanyaan secara sopan mengikut situasi di rumah dan di sekolah.",
+              "page": 24
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.0",
+      "title": "Kemahiran Bertutur",
+      "subthemes": [
+        {
+          "code": "2.1",
+          "title": "Bertutur berdasarkan maklumat penting secara sopan dalam pelbagai situasi",
+          "standards": [
+            {
+              "code": "2.1.1",
+              "text": "Mengajuk bunyi persekitaran melalui lagu dan permainan bahasa.",
+              "page": 30
+            },
+            {
+              "code": "2.1.2",
+              "text": "Menyebut abjad dan bunyi suku kata dengan sebutan yang betul melalui lagu dan permainan bahasa.",
+              "page": 30
+            },
+            {
+              "code": "2.1.3",
+              "text": "Menyebut perkataan, frasa, dan ujaran yang didengar dengan sebutan yang betul dan intonasi yang sesuai.",
+              "page": 30
+            }
+          ]
+        },
+        {
+          "code": "2.2",
+          "title": "Bertutur dan memberikan respons terhadap maklumat yang disaring secara berhemah",
+          "standards": [
+            {
+              "code": "2.2.1",
+              "text": "Menyebut dan menggunakan ujaran secara sopan mengikut situasi di rumah dan di sekolah.",
+              "page": 31
+            },
+            {
+              "code": "2.2.2",
+              "text": "Menyebut dan menggunakan ujaran secara sopan berdasarkan konteks.",
+              "page": 31
+            }
+          ]
+        },
+        {
+          "code": "2.3",
+          "title": "Bertutur dan menyampaikan pelbagai maklumat secara berhemah",
+          "standards": [
+            {
+              "code": "2.3.1",
+              "text": "Bertutur tentang perihal diri dan keluarga dengan menggunakan perkataan, frasa dan ayat secara spontan dan sopan berdasarkan konteks.",
+              "page": 31
+            },
+            {
+              "code": "2.3.2",
+              "text": "Bercerita tentang cerita yang mengandungi nilai-nilai murni berdasarkan bahan.",
+              "page": 32
+            },
+            {
+              "code": "2.3.3",
+              "text": "Berlakon tentang cerita yang mengandungi nilai-nilai murni berdasarkan konteks.",
+              "page": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.0",
+      "title": "Kemahiran Membaca",
+      "subthemes": [
+        {
+          "code": "3.1",
+          "title": "Membaca pelbagai bahan dan mendapatkan maklumat penting",
+          "standards": [
+            {
+              "code": "3.1.1",
+              "text": "Membaca untuk mengenal, mengecam simbol dan abjad melalui lagu dan permainan bahasa.",
+              "page": 38
+            },
+            {
+              "code": "3.1.2",
+              "text": "Membaca suku kata dan perkataan melalui lagu dan permainan bahasa.",
+              "page": 38
+            },
+            {
+              "code": "3.1.3",
+              "text": "Membaca perkataan, frasa dan ayat dengan sebutan yang betul.",
+              "page": 38
+            }
+          ]
+        },
+        {
+          "code": "3.2",
+          "title": "Membaca dan memahami pelbagai maklumat penting secara jelas dan tepat",
+          "standards": [
+            {
+              "code": "3.2.1",
+              "text": "Membaca ayat dengan sebutan yang betul dan intonasi yang sesuai untuk memahami konteks.",
+              "page": 39
+            },
+            {
+              "code": "3.2.2",
+              "text": "Membaca untuk memahami maklumat daripada bahan berdasarkan konteks.",
+              "page": 39
+            },
+            {
+              "code": "3.2.3",
+              "text": "Membaca untuk memberikan respons berdasarkan konteks secara sopan.",
+              "page": 39
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "4.0",
+      "title": "Kemahiran Menulis",
+      "subthemes": [
+        {
+          "code": "4.1",
+          "title": "Menulis ayat secara mekanis dengan betulnya dan kemasnya",
+          "standards": [
+            {
+              "code": "4.1.1",
+              "text": "Melakar pelbagai bentuk atau corak yang sesuai.",
+              "page": 44
+            },
+            {
+              "code": "4.1.2",
+              "text": "Membentuk dan menekap abjad dengan betulnya.",
+              "page": 44
+            },
+            {
+              "code": "4.1.3",
+              "text": "Menyalin abjad, suku kata, perkataan, frasa dan ayat.",
+              "page": 44
+            }
+          ]
+        },
+        {
+          "code": "4.2",
+          "title": "Membina dan menulis ayat yang bermakna",
+          "standards": [
+            {
+              "code": "4.2.1",
+              "text": "Menggabungkan dan membentuk suku kata, perkataan dan frasa.",
+              "page": 44
+            },
+            {
+              "code": "4.2.2",
+              "text": "Membina dan menulis ayat dengan binaan ayat yang betul.",
+              "page": 44
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Covers the four coded skills only (1.0 Kemahiran Mendengar, 2.0 Kemahiran Bertutur, 3.0 Kemahiran Membaca, 4.0 Kemahiran Menulis).",
+    "The document has an uncoded ASPEK SENI BAHASA section (p.47) — a table of aspects, not numbered standards — so it is not in this map.",
+    "The document also lists six suggested teaching themes (Kekeluargaan, Kemasyarakatan, Kesihatan dan Kebersihan, Keselamatan, Perpaduan, Kebudayaan, Kesenian dan Estetika). They are not learning standards and are not in this map."
+  ]
+}

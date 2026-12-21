@@ -1,0 +1,777 @@
+// Jom Belajar — Tahun 1 learning app (KP2027). Vanilla ES modules, no build step.
+import * as store from './store.js';
+import {
+  pickSet, applyAnswer, updateStreak, nextSticker, todayStr, addDays,
+  mulberry32, hashSeed, DEFAULT_WEIGHTS, STICKERS,
+} from './scheduler.js';
+import { isCorrect, orderedChoices } from './quiz.js';
+import { mountTrace } from './trace.js';
+import { initSpeech, sayItem, stopSpeaking, voiceLabel, available as speechAvailable } from './speech.js';
+
+const SUBJECTS = [
+  { id: 'bm', name: 'Bahasa Melayu', emoji: '📖' },
+  { id: 'math', name: 'Matematik', emoji: '🔢' },
+  { id: 'bi', name: 'English', emoji: '🔤' },
+  { id: 'adm', name: 'Alam dan Manusia', emoji: '🌱' },
+];
+const SUBJECT_BY_ID = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
+const AVATARS = ['🦊', '🐼', '🐨', '🦁', '🐱', '🐰', '🐸', '🐧', '🦄', '🐙'];
+const PRACTICE_SIZE = 8;
+
+const state = {
+  db: null,
+  items: [],
+  byId: new Map(),
+  view: 'home',
+  session: null,
+  gate: null,
+  bootError: null,
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byId = (sel, el = document) => el.querySelector(sel);
+const byIdAll = (sel, el = document) => [...el.querySelectorAll(sel)];
+
+function persist() {
+  store.save(state.db, window.localStorage);
+}
+
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function active() {
+  return store.activeProfile(state.db);
+}
+
+function profileOrWelcome() {
+  const p = active();
+  if (!p) { state.view = 'welcome'; render(); return null; }
+  return p;
+}
+
+// ---------------------------------------------------------------- boot
+
+async function boot() {
+  initSpeech();
+  state.db = store.load(window.localStorage);
+  try {
+    const banks = await Promise.all(
+      SUBJECTS.map(async (s) => {
+        const r = await fetch(`./data/items/t1-${s.id}.json`, { cache: 'no-cache' });
+        if (!r.ok) throw new Error(`data t1-${s.id}.json: ${r.status}`);
+        return r.json();
+      }),
+    );
+    for (const bank of banks) {
+      for (const it of bank.items) {
+        it.subject = bank.subject;
+        state.byId.set(it.id, it);
+      }
+    }
+    state.items = [...state.byId.values()];
+  } catch (err) {
+    state.bootError = String(err && err.message ? err.message : err);
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  state.view = active() ? 'home' : 'welcome';
+  render();
+}
+
+// ---------------------------------------------------------------- render
+
+function render() {
+  const root = document.getElementById('app');
+  if (!root) return;
+  stopSpeaking();
+
+  if (state.bootError) {
+    root.innerHTML = `<div class="screen"><div class="card"><h2>Data tidak dapat dimuat</h2>
+      <p class="note">${esc(state.bootError)}</p></div></div>`;
+    return;
+  }
+
+  if (state.view === 'welcome' || !active()) {
+    renderWelcome(root);
+  } else if (state.view === 'session' && state.session) {
+    renderSession(root);
+  } else if (state.view === 'album') {
+    renderAlbum(root, active());
+  } else if (state.view === 'parent') {
+    renderParent(root, active());
+  } else {
+    renderHome(root, active());
+  }
+
+  if (state.gate) renderGate(root);
+}
+
+// ---------------------------------------------------------------- welcome
+
+function renderWelcome(root) {
+  root.innerHTML = `
+  <div class="screen welcome">
+    <header class="welcome-head">
+      <div class="logo" aria-hidden="true">📚</div>
+      <h1>Jom Belajar!</h1>
+      <p class="lede">Membaca, mengira dan mengenal dunia — ikut sukatan Tahun 1 KPM.</p>
+    </header>
+    <form class="card form" id="profileForm" novalidate>
+      <label class="field">
+        <span>Siapa nama awak?</span>
+        <input class="input" id="nameInput" name="name" maxlength="20" placeholder="Taip nama" autocomplete="off">
+      </label>
+      <fieldset class="field">
+        <legend>Pilih wakil</legend>
+        <div class="avatar-grid" id="avatarGrid">
+          ${AVATARS.map((a, i) => `<button type="button" class="avatar-chip" data-avatar="${a}" aria-pressed="${i === 0}" aria-label="Wakil ${a}">${a}</button>`).join('')}
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Tahun</legend>
+        <div class="years">
+          <button type="button" class="chip is-on" data-year="1" aria-pressed="true">Tahun 1</button>
+          <button type="button" class="chip" disabled>Tahun 2 · akan datang</button>
+          <button type="button" class="chip" disabled>Tahun 3 · akan datang</button>
+        </div>
+      </fieldset>
+      <button class="btn btn-primary btn-lg" type="submit">Mula!</button>
+    </form>
+  </div>`;
+
+  let avatar = AVATARS[0];
+  byIdAll('#avatarGrid .avatar-chip', root).forEach((b) => {
+    b.addEventListener('click', () => {
+      avatar = b.dataset.avatar;
+      byIdAll('#avatarGrid .avatar-chip', root).forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    });
+  });
+
+  byId('#profileForm', root).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = byId('#nameInput', root).value.trim();
+    store.createProfile(state.db, { name, avatar, year: 1 });
+    persist();
+    state.view = 'home';
+    render();
+  });
+}
+
+// ---------------------------------------------------------------- home
+
+function renderHome(root, profile) {
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  const day = data.days[today];
+  const size = profile.settings?.dailySize || 10;
+  const answered = day ? Object.keys(day.answers || {}).length : 0;
+  const done = !!(day && day.done);
+  const started = !!(day && answered > 0 && !done);
+  const extra = (data.extraRounds || {})[today] || 0;
+  const streak = data.streak || { count: 0, lastDone: null };
+  const streakLive = streak.lastDone === today || streak.lastDone === addDays(today, -1);
+  const streakText = streakLive && streak.count > 0
+    ? `🔥 ${streak.count} hari berturut-turut`
+    : '🔥 Mula hari ini!';
+
+  const subjCount = (id) => state.items.filter((i) => i.subject === id).length;
+
+  let daily;
+  if (done) {
+    daily = `
+      <section class="card daily is-done" aria-labelledby="dailyTitle">
+        <div class="daily-top">
+          <div class="daily-emoji" aria-hidden="true">🎉</div>
+          <div>
+            <h2 id="dailyTitle">Siap untuk hari ini!</h2>
+            <p>Awak jawab ${answered} soalan. Jumpa lagi esok!</p>
+          </div>
+        </div>
+        <div class="sticker-card" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:22px;background:#FFF6DF;border:2px solid #FFE1A3">
+          <span style="font-size:44px;line-height:1">${esc(day.sticker || '🌟')}</span>
+          <span class="tiny" style="color:#8A5A00;font-weight:700">Pelekat hari ini</span>
+        </div>
+        ${extra > 0 ? `<button class="btn btn-soft" id="extraBtn">Main satu pusingan lagi (${extra})</button>` : '<p class="tiny muted">Ibu bapa boleh buka pusingan tambahan di ⚙️.</p>'}
+      </section>`;
+  } else if (started) {
+    daily = `
+      <section class="card daily" aria-labelledby="dailyTitle">
+        <div class="daily-top">
+          <div class="daily-emoji" aria-hidden="true">⭐</div>
+          <div>
+            <h2 id="dailyTitle">Sambung tugasan</h2>
+            <p>${answered} daripada ${day.ids.length} soalan sudah dijawab.</p>
+          </div>
+        </div>
+        <div class="bar"><i style="width:${Math.round((answered / Math.max(1, day.ids.length)) * 100)}%"></i></div>
+        <button class="btn btn-primary btn-lg" id="dailyBtn">Sambung</button>
+      </section>`;
+  } else {
+    daily = `
+      <section class="card daily" aria-labelledby="dailyTitle">
+        <div class="daily-top">
+          <div class="daily-emoji" aria-hidden="true">🌟</div>
+          <div>
+            <h2 id="dailyTitle">Tugasan Hari Ini</h2>
+            <p>${size} soalan · lebih kurang 10 minit</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" id="dailyBtn">Mula</button>
+      </section>`;
+  }
+
+  root.innerHTML = `
+  <div class="screen home">
+    <header class="topbar">
+      <button class="avatar-btn" id="profileBtn" aria-label="Tukar profil">${esc(profile.avatar)}</button>
+      <div class="hello">
+        <h1>Hai, ${esc(profile.name)}! 👋</h1>
+        <p>${esc(streakText)} · Tahun ${esc(profile.year)}</p>
+      </div>
+      <button class="icon-btn" id="parentBtn" aria-label="Untuk ibu bapa">⚙️</button>
+    </header>
+
+    ${daily}
+
+    <h2 class="section-title">Latihan bebas</h2>
+    <div class="subjects">
+      ${SUBJECTS.map((s) => `
+        <button class="subject" data-subject="${s.id}" data-testid="subject-${s.id}">
+          <span class="emoji" aria-hidden="true">${s.emoji}</span>
+          <span class="name">${esc(s.name)}</span>
+          <span class="count">${subjCount(s.id)} soalan</span>
+        </button>`).join('')}
+    </div>
+
+    <button class="album-link" id="albumBtn">
+      <span aria-hidden="true">🏅</span>
+      <span class="grow">Album Pelekat</span>
+      <span class="pill">${data.stickers.length} / ${STICKERS.length}</span>
+    </button>
+  </div>`;
+
+  byId('#profileBtn', root)?.addEventListener('click', openProfiles);
+  byId('#parentBtn', root)?.addEventListener('click', openGate);
+  byId('#albumBtn', root)?.addEventListener('click', () => { state.view = 'album'; render(); });
+  byId('#dailyBtn', root)?.addEventListener('click', startDaily);
+  byId('#extraBtn', root)?.addEventListener('click', startExtra);
+  byIdAll('.subject', root).forEach((b) => b.addEventListener('click', () => startPractice(b.dataset.subject)));
+}
+
+// ---------------------------------------------------------------- profiles modal
+
+function openProfiles() {
+  const list = state.db.profiles;
+  const wrap = document.createElement('div');
+  wrap.className = 'scrim';
+  wrap.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profTitle">
+      <h2 id="profTitle">Siapa yang belajar?</h2>
+      <div class="parent-list">
+        ${list.map((p) => `<button class="btn ${p.id === state.db.activeId ? 'btn-soft' : ''}" data-id="${esc(p.id)}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="profCancel" type="button">Tutup</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+  byId('#profCancel', wrap).addEventListener('click', () => wrap.remove());
+  byIdAll('[data-id]', wrap).forEach((b) => b.addEventListener('click', () => {
+    store.setActive(state.db, b.dataset.id);
+    persist();
+    wrap.remove();
+    state.view = 'home';
+    render();
+  }));
+}
+
+// ---------------------------------------------------------------- gate
+
+function openGate() {
+  const a = 3 + Math.floor(Math.random() * 6);
+  const b = 3 + Math.floor(Math.random() * 6);
+  state.gate = { a, b, answer: a * b };
+  render();
+}
+
+function renderGate(root) {
+  const g = state.gate;
+  const wrap = document.createElement('div');
+  wrap.className = 'scrim';
+  wrap.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+      <h2 id="gateTitle">Untuk ibu bapa</h2>
+      <p>Kira dulu, ya.</p>
+      <div class="gate-q">${g.a} × ${g.b} = ?</div>
+      <input class="input" id="gateInput" inputmode="numeric" autocomplete="off" aria-label="Jawapan">
+      <div class="modal-actions">
+        <button class="btn" id="gateCancel" type="button">Tutup</button>
+        <button class="btn btn-primary" id="gateOk" type="button">Buka</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+
+  const close = () => { state.gate = null; wrap.remove(); };
+  const submit = () => {
+    const v = Number(byId('#gateInput', wrap).value.trim());
+    if (v === g.answer) {
+      close();
+      state.view = 'parent';
+      render();
+    } else {
+      toast('Bukan itu. Cuba kira lagi.');
+      byId('#gateInput', wrap).value = '';
+      byId('#gateInput', wrap).focus();
+    }
+  };
+  byId('#gateCancel', wrap).addEventListener('click', close);
+  byId('#gateOk', wrap).addEventListener('click', submit);
+  byId('#gateInput', wrap).addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  setTimeout(() => byId('#gateInput', wrap)?.focus(), 30);
+}
+
+// ---------------------------------------------------------------- session start
+
+function beginSession({ mode, ids, subject = null, dayRef = null }) {
+  if (!ids.length) { toast('Tiada soalan untuk pusingan ini.'); return; }
+  state.session = {
+    mode, subject, ids, queue: ids.slice(), dayRef,
+    currentId: ids[0], requeueNext: false,
+    phase: 'ask', requeued: new Set(), firstAnswers: {}, sticker: null, streak: null,
+  };
+  state.view = 'session';
+  persist();
+  render();
+}
+
+function startDaily() {
+  const profile = active();
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  let day = data.days[today];
+  if (!day) {
+    day = {
+      ids: pickSet({
+        items: state.items,
+        progress: data.items,
+        date: today,
+        profileId: profile.id,
+        size: profile.settings?.dailySize || 10,
+        weights: DEFAULT_WEIGHTS,
+      }),
+      answers: {},
+      done: false,
+      sticker: null,
+    };
+    data.days[today] = day;
+  }
+  const queue = day.ids.filter((id) => !(id in day.answers));
+  if (!queue.length) {
+    // Everything answered but the session never reached its end (the child closed
+    // the tab on the final feedback). Finish the day exactly as finishSession does:
+    // mint the sticker, bump the streak, show the summary.
+    const done = completeDaily(day, data, profile, today);
+    state.session = {
+      mode: 'daily', subject: null, ids: day.ids, queue: [], dayRef: day,
+      currentId: null, requeueNext: false, phase: 'summary', requeued: new Set(),
+      firstAnswers: {}, sticker: done.sticker, streak: done.streak,
+    };
+    state.view = 'session';
+    persist();
+    render();
+    return;
+  }
+  beginSession({ mode: 'daily', ids: queue, dayRef: day });
+}
+
+// The one place a finished daily set pays out: sticker (minted once per day, pushed
+// to the album) and the streak. Idempotent, so reaching it twice on the same day is safe.
+function completeDaily(dayRef, data, profile, today) {
+  dayRef.done = true;
+  if (!dayRef.sticker) {
+    const rand = mulberry32(hashSeed(`${profile.id}|${today}|sticker`));
+    const st = nextSticker(data.stickers, rand);
+    data.stickers.push(st);
+    dayRef.sticker = st;
+  }
+  data.streak = updateStreak(data.streak, today);
+  return { sticker: dayRef.sticker, streak: data.streak.count };
+}
+
+function startPractice(subjectId) {
+  const profile = active();
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  data.practiceCount = (data.practiceCount || 0) + 1;
+  const pool = state.items.filter((i) => i.subject === subjectId);
+  const ids = pickSet({
+    items: pool,
+    progress: data.items,
+    date: today,
+    profileId: `${profile.id}#p${data.practiceCount}`,
+    size: Math.min(PRACTICE_SIZE, pool.length),
+    weights: { [subjectId]: 1 },
+  });
+  beginSession({ mode: 'practice', ids, subject: subjectId });
+}
+
+function startExtra() {
+  const profile = active();
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  const rounds = (data.extraRounds || {})[today] || 0;
+  if (rounds <= 0) { toast('Pusingan tambahan belum dibuka.'); return; }
+  data.extraRounds[today] = rounds - 1;
+  const ids = pickSet({
+    items: state.items,
+    progress: data.items,
+    date: `${today}:x${rounds}`,
+    profileId: profile.id,
+    size: profile.settings?.dailySize || 10,
+    weights: DEFAULT_WEIGHTS,
+  });
+  beginSession({ mode: 'extra', ids });
+}
+
+// ---------------------------------------------------------------- session render
+
+function currentItem() {
+  return state.byId.get(state.session.currentId);
+}
+
+function renderSession(root) {
+  const s = state.session;
+  if (s.phase === 'summary') return renderSummary(root);
+  if (s.phase === 'ask' && !s.queue.length) return finishSession();
+
+  const item = currentItem();
+  if (!item) return finishSession();
+
+  const subj = SUBJECT_BY_ID[item.subject] || { name: item.subject, emoji: '❓' };
+  // Progress counts first attempts from the day record (daily) or the session (practice/extra).
+  // While asking an unanswered item it shows the 1-based question number; a retry is already
+  // counted, so the bar never steps backwards.
+  const total = s.dayRef ? s.dayRef.ids.length : s.ids.length;
+  const answers = s.dayRef ? s.dayRef.answers : s.firstAnswers;
+  const answered = Object.keys(answers).length;
+  const step = Math.min(total, answered + (s.phase === 'ask' && !(s.currentId in answers) ? 1 : 0));
+  const pct = Math.round((step / Math.max(1, total)) * 100);
+  const fb = s.phase === 'feedback';
+
+  let body = '';
+  if (item.type === 'mcq' || item.type === 'listen') {
+    const choices = orderedChoices(item);
+    body = `<div class="answers ${choices.length === 4 ? '' : 'is-row'}" id="answers">
+      ${choices.map((c) => {
+        const cls = !fb ? '' : c === item.answer ? ' is-right' : c === s.given ? ' is-wrong' : ' is-dim';
+        return `<button class="opt${cls}" data-choice="${esc(c)}" ${fb ? 'disabled' : ''}>${esc(c)}</button>`;
+      }).join('')}
+    </div>`;
+  } else if (item.type === 'type') {
+    body = `<form class="type-row" id="typeForm">
+      <input class="input" id="typeInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawapan" ${fb ? 'disabled' : ''}>
+      <button class="btn btn-primary" type="submit" ${fb ? 'disabled' : ''}>Semak</button>
+    </form>`;
+  } else {
+    body = `<div class="trace-wrap">
+      <canvas class="trace-canvas" id="traceCanvas" data-glyph="${esc(item.answer)}" aria-label="Surih ${esc(item.answer)}"></canvas>
+      <div class="trace-actions">
+        <button class="btn" id="traceClear" type="button">Padam</button>
+        <button class="btn btn-primary" id="traceDone" type="button">Siap!</button>
+      </div>
+    </div>`;
+  }
+
+  const answerShown = fb && !s.ok
+    ? `<p>Cuba lagi nanti. Jawapan: <span class="ans">${esc(item.answer)}</span></p>`
+    : (item.explain ? `<p>${esc(item.explain)}</p>` : '');
+
+  root.innerHTML = `
+  <div class="screen session">
+    <div class="session-top">
+      <button class="icon-btn" id="quitBtn" aria-label="Keluar">✕</button>
+      <span class="subject-chip">${subj.emoji} ${esc(subj.name)}</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="sayBtn" aria-label="Dengar">🔊</button>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Kemajuan"><i style="width:${pct}%"></i></div>
+
+    <main class="card q">
+      <div class="q-head">
+        <p class="q-prompt" id="prompt">${esc(item.prompt)}</p>
+        ${item.emoji ? `<div class="q-art" aria-hidden="true">${esc(item.emoji)}</div>` : ''}
+      </div>
+      ${body}
+    </main>
+
+    ${fb ? `<div class="sheet ${s.ok ? 'ok' : 'try'}" role="status" data-result="${s.ok ? 'ok' : 'try'}">
+      <div class="sheet-head">${s.ok ? '✅ Betul!' : '💛 Belum tepat'}</div>
+      ${answerShown}
+      <button class="btn btn-primary btn-lg" id="nextBtn">Teruskan</button>
+    </div>` : ''}
+  </div>`;
+
+  // wiring
+  byId('#quitBtn', root)?.addEventListener('click', () => { state.session = null; state.view = 'home'; render(); });
+  byId('#sayBtn', root)?.addEventListener('click', () => sayItem(item, document.getElementById('clip')));
+
+  if (!fb) {
+    if (item.type === 'mcq' || item.type === 'listen') {
+      byIdAll('#answers .opt', root).forEach((b) => b.addEventListener('click', () => answer(b.dataset.choice)));
+    } else if (item.type === 'type') {
+      byId('#typeForm', root)?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = byId('#typeInput', root).value;
+        if (v.trim()) answer(v);
+      });
+      setTimeout(() => byId('#typeInput', root)?.focus(), 30);
+    } else {
+      s.trace = mountTrace(byId('#traceCanvas', root), item.answer, { size: 320 });
+      byId('#traceClear', root)?.addEventListener('click', () => s.trace.clear());
+      byId('#traceDone', root)?.addEventListener('click', () => {
+        if (s.trace.empty) { toast('Surih dulu ya!'); return; }
+        answer(s.trace.score().pass);
+      });
+    }
+    if (active()?.settings?.autoSpeak !== false) sayItem(item, document.getElementById('clip'));
+  } else {
+    byId('#nextBtn', root)?.addEventListener('click', nextQuestion);
+    byId('#nextBtn', root)?.focus();
+  }
+}
+
+function answer(value) {
+  const s = state.session;
+  if (!s || s.phase !== 'ask') return;
+  const item = currentItem();
+  const ok = isCorrect(item, value);
+  s.phase = 'feedback';
+  s.ok = ok;
+  s.given = typeof value === 'string' ? value : '';
+
+  // Score the first attempt: a retry at the end of the session never rewrites it.
+  if (!(item.id in s.firstAnswers)) s.firstAnswers[item.id] = ok;
+
+  const profile = active();
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  data.items = applyAnswer(data.items, item.id, ok, today);
+  if (s.dayRef && !(item.id in s.dayRef.answers)) s.dayRef.answers[item.id] = ok;
+
+  s.requeueNext = false;
+  if (!ok && !s.requeued.has(item.id)) {
+    s.requeued.add(item.id);
+    s.requeueNext = true;   // same item comes back at the end of this session
+  }
+  persist();
+  render();
+}
+
+function nextQuestion() {
+  const s = state.session;
+  if (!s) return;
+  if (s.requeueNext) s.queue.push(s.queue.shift());
+  else s.queue.shift();
+  s.requeueNext = false;
+  if (!s.queue.length) return finishSession();
+  s.currentId = s.queue[0];
+  s.phase = 'ask';
+  s.ok = null;
+  s.given = null;
+  render();
+}
+
+function finishSession() {
+  const s = state.session;
+  if (!s) return;
+  const profile = active();
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  if (s.mode === 'daily' && s.dayRef) {
+    const done = completeDaily(s.dayRef, data, profile, today);
+    s.sticker = done.sticker;
+    s.streak = done.streak;
+  }
+  s.phase = 'summary';
+  persist();
+  render();
+}
+
+function renderSummary(root) {
+  const s = state.session;
+  const ids = s.dayRef ? s.dayRef.ids : s.ids;
+  const answers = s.dayRef ? s.dayRef.answers : s.firstAnswers;
+  const total = ids.length;
+  const correct = ids.filter((id) => answers[id] === true).length;
+  const missed = total - correct;
+  const allRight = total > 0 && correct === total;
+
+  root.innerHTML = `
+  <div class="screen summary">
+    <div class="big" aria-hidden="true">${allRight ? '🏆' : '🎉'}</div>
+    <h1>${allRight ? 'Semua betul!' : 'Hebat!'}</h1>
+    <p class="score">${correct} daripada ${total} betul</p>
+    ${missed ? `<p class="muted">${missed} soalan diulang</p>` : ''}
+    ${s.sticker ? `<div class="sticker-card">
+        <span style="font-size:52px;line-height:1" aria-hidden="true">${esc(s.sticker)}</span>
+        <span>Pelekat baharu!</span>
+      </div>` : ''}
+    ${s.streak ? `<p class="muted">🔥 ${s.streak} hari berturut-turut</p>` : ''}
+    <div class="actions">
+      <button class="btn btn-primary btn-lg" id="homeBtn">Balik ke rumah</button>
+    </div>
+  </div>`;
+
+  byId('#homeBtn', root)?.addEventListener('click', () => {
+    state.session = null;
+    state.view = 'home';
+    render();
+  });
+}
+
+// ---------------------------------------------------------------- album
+
+function renderAlbum(root, profile) {
+  const data = store.profileData(state.db, profile.id);
+  const owned = data.stickers || [];
+  root.innerHTML = `
+  <div class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Balik">←</button>
+      <div class="hello"><h1>Album Pelekat</h1><p>${owned.length} daripada ${STICKERS.length} dikumpul</p></div>
+    </header>
+    <div class="card">
+      <div class="album-grid">
+        ${STICKERS.map((st) => owned.includes(st)
+          ? `<div class="album-cell owned" title="${esc(st)}">${esc(st)}</div>`
+          : `<div class="album-cell empty" aria-label="belum ada">?</div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  byId('#backBtn', root)?.addEventListener('click', () => { state.view = 'home'; render(); });
+}
+
+// ---------------------------------------------------------------- parent
+
+function renderParent(root, profile) {
+  const data = store.profileData(state.db, profile.id);
+  const today = todayStr();
+  const day = data.days[today];
+  const size = profile.settings?.dailySize || 10;
+  const autoSpeak = profile.settings?.autoSpeak !== false;
+  const extra = (data.extraRounds || {})[today] || 0;
+
+  root.innerHTML = `
+  <div class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Balik">←</button>
+      <div class="hello"><h1>Untuk ibu bapa</h1><p>${esc(profile.name)} · Tahun ${esc(profile.year)}</p></div>
+    </header>
+
+    <section class="card parent-list">
+      <h2 class="section-title">Kemajuan ${esc(profile.name)}</h2>
+      ${SUBJECTS.map((sub) => {
+        const pool = state.items.filter((i) => i.subject === sub.id);
+        const seen = pool.filter((i) => data.items[i.id]).length;
+        const pct = pool.length ? Math.round((seen / pool.length) * 100) : 0;
+        return `<div class="stat-row">
+          <span>${sub.emoji} ${esc(sub.name)}</span>
+          <span class="bar"><i style="width:${pct}%"></i></span>
+          <span class="n">${seen}/${pool.length}</span>
+        </div>`;
+      }).join('')}
+    </section>
+
+    <section class="card parent-list">
+      <h2 class="section-title">Tetapan</h2>
+      <div class="field">
+        <span>Bilangan soalan sehari</span>
+        <div class="years">
+          ${[6, 10, 14].map((n) => `<button class="chip ${size === n ? 'is-on' : ''}" data-size="${n}">${n} soalan</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <span>Suara</span>
+        <button class="chip ${autoSpeak ? 'is-on' : ''}" id="speakToggle">${autoSpeak ? '🔊 Baca soalan automatik' : '🔇 Senyap'}</button>
+      </div>
+      <div class="field">
+        <span>Tugasan hari ini</span>
+        <button class="chip" id="extraBtn" ${day && day.done ? '' : 'disabled'}>
+          ${day && day.done ? `Buka pusingan tambahan${extra > 0 ? ` · ${extra} belum dimainkan` : ''}` : 'Siapkan tugasan harian dulu'}
+        </button>
+      </div>
+    </section>
+
+    <section class="card parent-list">
+      <h2 class="section-title">Suara &amp; sumber</h2>
+      <p class="note">Suara: ${esc(speechAvailable() ? voiceLabel() : 'pelayar ini tiada suara')}.</p>
+      <p class="note">Soalan ikut Dokumen Kurikulum KP2027 Tahun 1 (BPK, Kementerian Pendidikan Malaysia) — ${state.items.length} soalan.</p>
+      <p class="note">Tahun 2 dan 3 belum diterbitkan oleh KPM.</p>
+    </section>
+
+    <section class="card parent-list">
+      <h2 class="section-title">Profil</h2>
+      <button class="btn ${state.confirmDelete === profile.id ? 'btn-soft' : ''}" id="deleteBtn">${state.confirmDelete === profile.id ? 'Tekan sekali lagi untuk padam' : `Padam profil ${esc(profile.name)}`}</button>
+    </section>
+  </div>`;
+
+  byId('#backBtn', root)?.addEventListener('click', () => { state.view = 'home'; render(); });
+
+  byIdAll('[data-size]', root).forEach((b) => b.addEventListener('click', () => {
+    profile.settings = { ...(profile.settings || {}), dailySize: Number(b.dataset.size) };
+    persist();
+    render();
+  }));
+
+  byId('#speakToggle', root)?.addEventListener('click', () => {
+    profile.settings = { ...(profile.settings || {}), autoSpeak: !autoSpeak };
+    persist();
+    render();
+  });
+
+  byId('#extraBtn', root)?.addEventListener('click', () => {
+    data.extraRounds = data.extraRounds || {};
+    data.extraRounds[today] = (data.extraRounds[today] || 0) + 1;
+    persist();
+    render();
+  });
+
+  byId('#deleteBtn', root)?.addEventListener('click', () => {
+    if (state.confirmDelete !== profile.id) {
+      state.confirmDelete = profile.id;
+      render();
+      return;
+    }
+    state.confirmDelete = null;
+    store.deleteProfile(state.db, profile.id);
+    persist();
+    state.view = 'home';
+    render();
+  });
+}
+
+// ---------------------------------------------------------------- go
+
+boot();
+
+// Small read-only probe for the e2e suite.
+window.__jb = {
+  get view() { return state.view; },
+  get session() { return state.session; },
+  get items() { return state.items.length; },
+};

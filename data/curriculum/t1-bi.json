@@ -1,0 +1,255 @@
+{
+  "year": 1,
+  "subject": "bi",
+  "title": "Bahasa Inggeris",
+  "source": {
+    "document": "Dokumen Kurikulum Bahasa Inggeris Sekolah Kebangsaan Tahun 1",
+    "text": "sources/kp2027/tahun-1/bahasa-inggeris-tahun-1.txt",
+    "url": "https://bpk.moe.gov.my/kurikulum/kp2027/dokumen-kurikulum/sekolah-rendah/tahun-1/527-bahasa-inggeris-sk-tahun-1/file",
+    "sha256_text": "cc93d25dcc4f6d29baad5d5e792209660b0b8d19747e7baa047ef1b78916b3fa"
+  },
+  "themes": [
+    {
+      "code": "1.0",
+      "title": "LISTENING SKILL",
+      "subthemes": [
+        {
+          "code": "1.1",
+          "title": "Recognise target language sounds",
+          "standards": [
+            {
+              "code": "1.1.1",
+              "text": "Recognise a limited range of high-frequency target language phonemes.",
+              "page": 21
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "title": "Understand meaning in a variety of contexts",
+          "standards": [
+            {
+              "code": "1.2.1",
+              "text": "Recognise words, names and numbers that they already know in short, simple recordings, delivered very slowly and clearly.",
+              "page": 21
+            },
+            {
+              "code": "1.2.2",
+              "text": "Understand short, simple instructions for actions, delivered slowly and clearly, and accompanied by visuals or gestures, to be repeated if necessary.",
+              "page": 21
+            },
+            {
+              "code": "1.2.3",
+              "text": "Understand short, very simple questions and statements delivered slowly and clearly, and accompanied by visuals or gestures, to be repeated if necessary.",
+              "page": 21
+            }
+          ]
+        },
+        {
+          "code": "1.3",
+          "title": "Use appropriate listening strategies",
+          "standards": [
+            {
+              "code": "1.3.1",
+              "text": "Deduce the meaning of a word they hear, accompanied by a picture or an icon.",
+              "page": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "2.0",
+      "title": "SPEAKING SKILL",
+      "subthemes": [
+        {
+          "code": "2.1",
+          "title": "Describe experiences in monologue",
+          "standards": [
+            {
+              "code": "2.1.1",
+              "text": "Describe themselves using simple words and short phrases provided they can prepare in advance.",
+              "page": 27
+            }
+          ]
+        },
+        {
+          "code": "2.2",
+          "title": "Engage in conversation and informal discussion",
+          "standards": [
+            {
+              "code": "2.2.1",
+              "text": "Understand and use basic, formulaic expressions to greet, express thanks, apologise and take leave.",
+              "page": 27
+            },
+            {
+              "code": "2.2.2",
+              "text": "Ask and answer simple questions about themselves and daily routines, using short, formulaic expressions and relying on gestures to reinforce the information.",
+              "page": 27
+            }
+          ]
+        },
+        {
+          "code": "2.3",
+          "title": "Address audiences",
+          "standards": [
+            {
+              "code": "2.3.1",
+              "text": "No Learning Standard.",
+              "page": 27
+            }
+          ]
+        },
+        {
+          "code": "2.4",
+          "title": "Use appropriate speaking strategies",
+          "standards": [
+            {
+              "code": "2.4.1",
+              "text": "Indicate with simple words or gestures that they do not understand.",
+              "page": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "3.0",
+      "title": "READING SKILL",
+      "subthemes": [
+        {
+          "code": "3.1",
+          "title": "Recognise words by using knowledge of the sounds of letters",
+          "standards": [
+            {
+              "code": "3.1.1",
+              "text": "Recognise the shapes of the letters in the alphabet.",
+              "page": 31
+            },
+            {
+              "code": "3.1.2",
+              "text": "Recognise and sound out with support initial, medial and final sounds in a word.",
+              "page": 31
+            },
+            {
+              "code": "3.1.3",
+              "text": "Blend phonemes (CVC, CCVC).",
+              "page": 31
+            },
+            {
+              "code": "3.1.4",
+              "text": "Segment phonemes (CVC, CCVC).",
+              "page": 31
+            }
+          ]
+        },
+        {
+          "code": "3.2",
+          "title": "Reading for orientation and for information, and reading correspondence",
+          "standards": [
+            {
+              "code": "3.2.1",
+              "text": "Find information about places, times and prices on posters, flyers and notices.",
+              "page": 31
+            },
+            {
+              "code": "3.2.2",
+              "text": "Understand the simplest informational material with illustrations.",
+              "page": 31
+            },
+            {
+              "code": "3.2.3",
+              "text": "Understand from a letter, card or email the event to which they are being invited and the information given about day, time and location.",
+              "page": 31
+            }
+          ]
+        },
+        {
+          "code": "3.3",
+          "title": "Use appropriate reading strategies",
+          "standards": [
+            {
+              "code": "3.3.1",
+              "text": "Deduce the meaning of a word from an accompanying picture or icon.",
+              "page": 32
+            },
+            {
+              "code": "3.3.2",
+              "text": "Use a simple picture dictionary to find, list and categorise words.",
+              "page": 32
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "4.0",
+      "title": "WRITING SKILL",
+      "subthemes": [
+        {
+          "code": "4.1",
+          "title": "Form letters and words in neat legible print",
+          "standards": [
+            {
+              "code": "4.1.1",
+              "text": "Prewriting skill: Demonstrate fine motor control with appropriate posture and pencil hold grip while drawing lines and patterns.",
+              "page": 37
+            },
+            {
+              "code": "4.1.2",
+              "text": "Early writing skills: (i) Form upper and lower case letters using regular shape and size. (ii) Write letters and words in a straight line from left to right with regular spaces between words. (iii) Copy letters and familiar high-frequency words correctly.",
+              "page": 37
+            }
+          ]
+        },
+        {
+          "code": "4.2",
+          "title": "Demonstrate orthographic control, the use of vocabulary and language forms, and text organisation",
+          "standards": [
+            {
+              "code": "4.2.1",
+              "text": "Use capital letters in personal and place names.",
+              "page": 37
+            },
+            {
+              "code": "4.2.2",
+              "text": "Spell familiar high-frequency words.",
+              "page": 37
+            },
+            {
+              "code": "4.2.3",
+              "text": "Use very basic vocabulary and structures in one-clause sentences to write simple messages.",
+              "page": 37
+            }
+          ]
+        },
+        {
+          "code": "4.3",
+          "title": "Produce creative texts, essays and correspondence",
+          "standards": [
+            {
+              "code": "4.3.1",
+              "text": "No Learning Standard.",
+              "page": 38
+            },
+            {
+              "code": "4.3.2",
+              "text": "No Learning Standard.",
+              "page": 38
+            },
+            {
+              "code": "4.3.3",
+              "text": "Convey basic personal information in short phrases and sentences.",
+              "page": 38
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Covers the four coded language skills only (1.0 Listening, 2.0 Speaking, 3.0 Reading, 4.0 Writing).",
+    "The document also has two uncoded components that carry learning content but no numbered standard pembelajaran codes: LANGUAGE ARTS (5 learning-content points, p.42) and LANGUAGE AWARENESS (grammar and vocabulary list, p.44). They are not in this map because they have no code to reference; if items are ever written against them they need a different code scheme.",
+    "Codes 2.3.1, 4.3.1 and 4.3.2 are printed as \"No Learning Standard.\" and are kept verbatim so the map matches the document."
+  ]
+}

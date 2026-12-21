@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const URL = process.argv[2] || 'http://localhost:4173/';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+await page.goto(URL, { waitUntil: 'networkidle' });
+await page.waitForTimeout(500);
+console.log('title:', await page.title());
+console.log('h1:', await page.locator('h1').first().textContent().catch(() => null));
+console.log('items probe:', await page.evaluate(() => (window.__jb ? window.__jb.items : 'no probe')));
+console.log('body text:', (await page.locator('#app').innerText()).slice(0, 200).replace(/\n/g, ' | '));
+console.log('errors:', errors.length ? errors : 'none');
+await page.screenshot({ path: process.argv[3] || 'scratch-smoke.png', fullPage: true });
+await browser.close();

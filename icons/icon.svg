@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Jom Belajar">
+  <rect width="512" height="512" rx="112" fill="#FF8A3D"/>
+  <rect x="98" y="150" width="150" height="220" rx="26" fill="#FFF8EC"/>
+  <rect x="264" y="150" width="150" height="220" rx="26" fill="#FFE1A3"/>
+  <rect x="128" y="200" width="92" height="16" rx="8" fill="#FF8A3D"/>
+  <rect x="128" y="240" width="72" height="16" rx="8" fill="#FFC93C"/>
+  <rect x="294" y="200" width="92" height="16" rx="8" fill="#FF8A3D"/>
+  <rect x="294" y="240" width="72" height="16" rx="8" fill="#2FB5A6"/>
+  <circle cx="256" cy="122" r="26" fill="#FFF8EC"/>
+</svg>

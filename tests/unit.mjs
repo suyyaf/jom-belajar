@@ -1,0 +1,321 @@
+// Unit tests for the pure logic: node --test tests/unit.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  quotas, pickSet, applyAnswer, updateStreak, addDays, todayStr,
+  INTERVALS, MAX_BOX, DEFAULT_WEIGHTS, STICKERS, nextSticker, mulberry32, shuffle,
+} from '../js/scheduler.js';
+import { emptyState, load, save, createProfile, deleteProfile, profileData, activeProfile, KEY } from '../js/store.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function fakeStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+    _map: m,
+  };
+}
+
+function makeItems() {
+  const out = [];
+  const counts = { bm: 60, math: 60, bi: 40, adm: 40 };
+  for (const [subject, n] of Object.entries(counts)) {
+    for (let i = 0; i < n; i++) out.push({ id: `t1-${subject}-${String(i + 1).padStart(4, '0')}`, subject });
+  }
+  return out;
+}
+
+const DATE = '2027-01-04';
+
+test('quotas sum to the requested size and follow the weights', () => {
+  assert.deepEqual(quotas(10, DEFAULT_WEIGHTS), { bm: 3, math: 3, bi: 2, adm: 2 });
+  for (const size of [4, 6, 8, 10, 12, 14, 20]) {
+    const q = quotas(size, DEFAULT_WEIGHTS);
+    const total = Object.values(q).reduce((a, b) => a + b, 0);
+    assert.equal(total, size, `size ${size} → ${JSON.stringify(q)}`);
+  }
+  assert.deepEqual(quotas(10, { bm: 1 }), { bm: 10 });
+});
+
+test('pickSet is deterministic for profile + date and varies across dates', () => {
+  const items = makeItems();
+  const a = pickSet({ items, date: DATE, profileId: 'p1' });
+  const b = pickSet({ items, date: DATE, profileId: 'p1' });
+  assert.deepEqual(a, b);
+  assert.equal(a.length, 10);
+  assert.equal(new Set(a).size, 10, 'no duplicates');
+  const other = pickSet({ items, date: '2027-01-05', profileId: 'p1' });
+  assert.notDeepEqual(a, other);
+  const otherKid = pickSet({ items, date: DATE, profileId: 'p2' });
+  assert.notDeepEqual(a, otherKid);
+});
+
+test('pickSet respects subject quotas on a full pool', () => {
+  const items = makeItems();
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const set = pickSet({ items, date: DATE, profileId: 'p1' });
+  const counts = {};
+  for (const id of set) counts[byId.get(id).subject] = (counts[byId.get(id).subject] || 0) + 1;
+  assert.deepEqual(counts, { bm: 3, math: 3, bi: 2, adm: 2 });
+});
+
+test('pickSet gives only unseen items when the pool is big enough', () => {
+  const items = makeItems();
+  const set = pickSet({ items, date: DATE, profileId: 'p1' });
+  for (const id of set) assert.ok(items.find((i) => i.id === id));
+});
+
+test('pickSet brings back items that are due, ahead of unseen ones', () => {
+  const items = makeItems();
+  const progress = {};
+  const dueIds = items.filter((i) => i.subject === 'bm').slice(0, 3).map((i) => i.id);
+  for (const id of dueIds) progress[id] = { box: 1, seen: 1, wrong: 0, due: '2027-01-01', lastSeen: '2026-12-31' };
+  const set = pickSet({ items, progress, date: DATE, profileId: 'p1' });
+  const hits = dueIds.filter((id) => set.includes(id));
+  assert.ok(hits.length >= 1, `expected at least one due item back, got ${JSON.stringify(set)}`);
+  // and a due item never exceeds its subject quota
+  assert.ok(set.filter((id) => id.startsWith('t1-bm-')).length <= 3);
+});
+
+test('a missed item (box 0 via applyAnswer) is due and picked the next day, ahead of unseen ones', () => {
+  const items = makeItems();
+  const DAY1 = '2027-01-04';
+  const DAY2 = '2027-01-05';
+  const missedId = 't1-math-0007';
+  const progress = applyAnswer({}, missedId, false, DAY1);
+  assert.equal(progress[missedId].box, 0);
+  assert.equal(progress[missedId].due, DAY1);
+  // pool is 60 math items with only this one seen — plenty of unseen ones to lose to
+  const set = pickSet({ items, progress, date: DAY2, profileId: 'p1', size: 10, weights: { math: 1 } });
+  assert.equal(set.length, 10);
+  assert.ok(set.includes(missedId), `missed item not in next day's set: ${JSON.stringify(set)}`);
+});
+
+test('a missed item keeps returning each day until answered right, then follows the box intervals', () => {
+  const items = makeItems();
+  const missedId = 't1-bm-0001';
+  let progress = {};
+  let date = DATE;
+  for (let i = 0; i < 5; i++) {
+    progress = applyAnswer(progress, missedId, false, date);
+    const next = addDays(date, 1);
+    const set = pickSet({ items, progress, date: next, profileId: 'p1' });
+    assert.ok(set.includes(missedId), `after a miss on ${date}, ${next}'s set should contain it`);
+    date = next;
+  }
+  // right on `date` → box 1, due the next day; right again → box 2, due in 2 days
+  progress = applyAnswer(progress, missedId, true, date);
+  let set = pickSet({ items, progress, date: addDays(date, 1), profileId: 'p1' });
+  assert.ok(set.includes(missedId), 'box 1 is due the next day');
+  progress = applyAnswer(progress, missedId, true, addDays(date, 1));
+  set = pickSet({ items, progress, date: addDays(date, 2), profileId: 'p1' });
+  assert.ok(!set.includes(missedId), 'box 2 is not due after one day');
+});
+
+test('a missed item returns the next day in BI and ADM at default size 10, and in every subject at parent size 6', () => {
+  const items = makeItems();          // 60 bm, 60 math, 40 bi, 40 adm — plenty unseen to lose to
+  const DAY1 = '2027-01-04';
+  const DAY2 = '2027-01-05';
+  // default size 10 → quotas bm 3, math 3, bi 2, adm 2: the two small quotas used to get 0 review slots
+  for (const [subject, id] of [['bi', 't1-bi-0003'], ['adm', 't1-adm-0003']]) {
+    const progress = applyAnswer({}, id, false, DAY1);
+    const set = pickSet({ items, progress, date: DAY2, profileId: 'p1' });
+    assert.ok(set.includes(id), `size 10: missed ${subject} item not in next day's set: ${JSON.stringify(set)}`);
+  }
+  // parent size 6 → quotas bm 2, math 2, bi 1, adm 1: every subject used to get 0 review slots
+  for (const id of ['t1-bm-0003', 't1-math-0003', 't1-bi-0003', 't1-adm-0003']) {
+    const progress = applyAnswer({}, id, false, DAY1);
+    const set = pickSet({ items, progress, date: DAY2, profileId: 'p1', size: 6 });
+    assert.equal(set.length, 6);
+    assert.ok(set.includes(id), `size 6: missed ${id} not in next day's set: ${JSON.stringify(set)}`);
+  }
+});
+
+test('pickSet fills the shortfall when a subject has fewer items than its quota', () => {
+  const items = [
+    { id: 't1-bm-0001', subject: 'bm' },
+    { id: 't1-math-0001', subject: 'math' },
+    { id: 't1-math-0002', subject: 'math' },
+    { id: 't1-bi-0001', subject: 'bi' },
+    { id: 't1-adm-0001', subject: 'adm' },
+  ];
+  const set = pickSet({ items, date: DATE, profileId: 'p1' });
+  assert.equal(set.length, 5, 'picks everything available, no crash on a thin pool');
+  assert.equal(new Set(set).size, 5);
+});
+
+test('pickSet never returns more than the pool holds', () => {
+  const items = [{ id: 't1-bm-0001', subject: 'bm' }];
+  assert.deepEqual(pickSet({ items, date: DATE, profileId: 'p1' }), ['t1-bm-0001']);
+  assert.deepEqual(pickSet({ items: [], date: DATE, profileId: 'p1' }), []);
+});
+
+test('pickSet for a single subject practice round', () => {
+  const items = makeItems();
+  const set = pickSet({
+    items: items.filter((i) => i.subject === 'adm'),
+    date: DATE, profileId: 'p1', size: 6, weights: { adm: 1 },
+  });
+  assert.equal(set.length, 6);
+  assert.ok(set.every((id) => id.startsWith('t1-adm-')));
+});
+
+test('applyAnswer: correct promotes the box and pushes the due date out', () => {
+  let p = {};
+  p = applyAnswer(p, 'x', true, DATE);          // box 1
+  assert.equal(p.x.box, 1);
+  assert.equal(p.x.due, addDays(DATE, INTERVALS[1]));
+  p = applyAnswer(p, 'x', true, DATE);          // box 2
+  assert.equal(p.x.box, 2);
+  assert.equal(p.x.seen, 2);
+  for (let i = 0; i < 10; i++) p = applyAnswer(p, 'x', true, DATE);
+  assert.equal(p.x.box, MAX_BOX, 'box caps at MAX_BOX');
+});
+
+test('applyAnswer: a miss sends the item back to box 0, due today', () => {
+  let p = {};
+  p = applyAnswer(p, 'x', true, DATE);
+  p = applyAnswer(p, 'x', true, DATE);
+  p = applyAnswer(p, 'x', false, DATE);
+  assert.equal(p.x.box, 0);
+  assert.equal(p.x.due, DATE);
+  assert.equal(p.x.wrong, 1);
+  assert.equal(p.x.seen, 3);
+});
+
+test('applyAnswer does not mutate the input progress', () => {
+  const before = { a: { box: 1, seen: 1, wrong: 0, due: DATE, lastSeen: DATE } };
+  const snapshot = JSON.stringify(before);
+  const after = applyAnswer(before, 'a', true, DATE);
+  assert.equal(JSON.stringify(before), snapshot);
+  assert.equal(after.a.box, 2);
+});
+
+test('updateStreak counts consecutive days, resets after a gap, and is idempotent per day', () => {
+  let s = { count: 0, best: 0, lastDone: null };
+  s = updateStreak(s, '2027-01-04');
+  assert.equal(s.count, 1);
+  s = updateStreak(s, '2027-01-04');
+  assert.equal(s.count, 1, 'same day twice is still one day');
+  s = updateStreak(s, '2027-01-05');
+  assert.equal(s.count, 2);
+  s = updateStreak(s, '2027-01-06');
+  assert.equal(s.count, 3);
+  assert.equal(s.best, 3);
+  s = updateStreak(s, '2027-01-09'); // gap
+  assert.equal(s.count, 1);
+  assert.equal(s.best, 3, 'best is kept');
+});
+
+test('addDays and todayStr cross month and year boundaries', () => {
+  assert.equal(addDays('2027-01-31', 1), '2027-02-01');
+  assert.equal(addDays('2027-12-31', 1), '2028-01-01');
+  assert.equal(addDays('2027-01-01', -1), '2026-12-31');
+  assert.match(todayStr(), /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test('nextSticker never repeats a sticker the child already owns', () => {
+  const owned = STICKERS.slice(0, STICKERS.length - 2);
+  const rand = mulberry32(7);
+  for (let i = 0; i < 50; i++) {
+    const s = nextSticker(owned, rand);
+    assert.ok(!owned.includes(s));
+  }
+  assert.ok(STICKERS.includes(nextSticker(owned, rand)));
+});
+
+test('shuffle keeps the same members', () => {
+  const rand = mulberry32(42);
+  const src = Array.from({ length: 20 }, (_, i) => i);
+  const out = shuffle(src, rand);
+  assert.deepEqual([...out].sort((a, b) => a - b), src);
+});
+
+test('store: create, save, reload round-trips a profile', () => {
+  const st = fakeStorage();
+  let state = load(st);
+  assert.deepEqual(state, emptyState());
+  const p = createProfile(state, { name: '  Adam  ', avatar: '🦊', year: 1 });
+  assert.equal(p.name, 'Adam', 'name is trimmed');
+  assert.equal(state.activeId, p.id);
+  assert.equal(activeProfile(state).id, p.id);
+  assert.equal(save(state, st), true);
+
+  const again = load(st);
+  assert.equal(again.profiles.length, 1);
+  assert.equal(again.profiles[0].name, 'Adam');
+  assert.deepEqual(again.data[p.id].streak, { count: 0, best: 0, lastDone: null });
+  assert.deepEqual(again.data[p.id].stickers, []);
+});
+
+test('store: a corrupt or foreign payload falls back to an empty state', () => {
+  const st = fakeStorage();
+  st.setItem(KEY, '{not json');
+  assert.deepEqual(load(st), emptyState());
+  st.setItem(KEY, JSON.stringify({ schema: 999, profiles: 'x' }));
+  assert.deepEqual(load(st), emptyState());
+  st.setItem(KEY, JSON.stringify({ hello: 'world' }));
+  assert.deepEqual(load(st), emptyState());
+});
+
+test('store: a blank name still makes a usable profile', () => {
+  const state = emptyState();
+  const p = createProfile(state, { name: '   ' });
+  assert.ok(p.name.length > 0);
+  assert.ok(state.data[p.id]);
+});
+
+test('store: deleting the active profile moves the active pointer', () => {
+  const state = emptyState();
+  const a = createProfile(state, { name: 'A' });
+  const b = createProfile(state, { name: 'B' });
+  assert.equal(state.activeId, b.id);
+  deleteProfile(state, b.id);
+  assert.equal(state.activeId, a.id);
+  assert.equal(state.profiles.length, 1);
+  assert.ok(!state.data[b.id]);
+  deleteProfile(state, a.id);
+  assert.equal(state.activeId, null);
+  assert.equal(activeProfile(state), null);
+});
+
+test('store: profileData repairs a half-written bucket', () => {
+  const state = emptyState();
+  const p = createProfile(state, { name: 'A' });
+  state.data[p.id] = { items: 'oops' };
+  const d = profileData(state, p.id);
+  assert.deepEqual(d.items, {});
+  assert.deepEqual(d.days, {});
+  assert.deepEqual(d.stickers, []);
+  assert.equal(d.streak.count, 0);
+});
+
+test('every authored item is reachable: ids unique, codes exist in the topic map', () => {
+  const subjects = ['bm', 'math', 'bi', 'adm'];
+  const seenIds = new Set();
+  let total = 0;
+  for (const s of subjects) {
+    const topicsPath = join(root, 'data', 'curriculum', `t1-${s}.json`);
+    const itemsPath = join(root, 'data', 'items', `t1-${s}.json`);
+    const topics = JSON.parse(readFileSync(topicsPath, 'utf8'));
+    const codes = new Set();
+    for (const t of topics.themes) for (const st of t.subthemes) for (const c of st.standards) codes.add(c.code);
+    const bank = JSON.parse(readFileSync(itemsPath, 'utf8'));
+    assert.equal(bank.subject, s);
+    assert.ok(bank.items.length >= 40, `${s}: expected a bank, got ${bank.items.length}`);
+    for (const it of bank.items) {
+      assert.ok(!seenIds.has(it.id), `duplicate id ${it.id}`);
+      seenIds.add(it.id);
+      assert.ok(codes.has(it.code), `${it.id}: code ${it.code} not in t1-${s}.json`);
+      total++;
+    }
+  }
+  assert.ok(total >= 200, `pool too thin for a daily random set: ${total}`);
+});
