@@ -250,8 +250,8 @@ async function run() {
       await page.click('#dailyBtn').catch(() => {});
       await page.waitForTimeout(400);
     }
-    ok(errors.length === 0 && rendered.screens > 0 && rendered.items === 280,
-      `${label}: renders (${rendered.view}), 280 items, 0 errors${errors.length ? ' — ' + errors.join(' | ') : ''}`);
+    ok(errors.length === 0 && rendered.screens > 0 && rendered.items === itemsById.size,
+      `${label}: renders (${rendered.view}), ${rendered.items} items, 0 errors${errors.length ? ' — ' + errors.join(' | ') : ''}`);
   }
   // the one case with an unknown id in the day: answering must still reach a summary, not hang
   await page.evaluate((v) => localStorage.setItem('jom-belajar:v1', v), cases[7][1]);

@@ -24,7 +24,7 @@ npm start          # http://localhost:4173
 | **Subjects** | Bahasa Melayu, Matematik, English, Alam dan Manusia |
 | **Year** | Tahun 1 only (see *Curriculum* below) |
 | **Question types** | `mcq` (pick an answer) · `listen` (hear it, then pick) · `type` (type the answer) · `trace` (finger-trace a letter or digit on canvas) |
-| **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian). A `speak` phrase (161 of 280 items) and an `audio` field for a recorded clip later (234 of 280, all `null`) are both optional per the schema — TTS text is never baked into the data. |
+| **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian). A `speak` phrase (257 of 558 items) and an `audio` field for a recorded clip later (512 of 558, all `null`; the rest omit the field) are both optional per the schema — TTS text is never baked into the data. |
 | **Profiles** | One per child: name, avatar, Tahun 1. Stored locally. |
 | **Daily task** | 10 mixed-subject questions, deterministic per child per day, about 10 minutes. The day's set is fixed once generated and resumes where it stopped. |
 | **Free practice** | Per subject, 8 questions, no sticker (stickers are only for finishing the day). |
@@ -56,9 +56,10 @@ npm start          # http://localhost:4173
 
 `js/trace.js` rasterises the glyph to a 200×200 mask, dilates it by a tolerance corridor and
 scores the child's strokes: **coverage** of the glyph ink and **spill** outside the corridor.
-Pass is `coverage ≥ 0.6` and `spill ≤ 0.35`. Measured over all 41 distinct glyphs in the
-banks: a real trace passes 41/41; a corner scribble, a straight line or a circle fails —
-except that a vertical line passes `I` and `l`, which *are* vertical lines.
+Pass is `coverage ≥ 0.6` and `spill ≤ 0.35`. Measured over all 45 distinct glyphs in the
+banks (digits, capitals, lowercase letters and BM suku kata): a real trace passes 45/45; a corner
+scribble, a straight line or a circle fails — except that a vertical line passes `I` and `l`,
+which *are* vertical lines. The e2e suite sweeps every trace glyph in the banks on every run.
 
 ## Curriculum
 
@@ -93,6 +94,22 @@ uploaded in stages. The app shows Tahun 2/3 as "akan datang" rather than inventi
 Cross-checked against the vault note `Research/KP2027 Tahun 1 topic map.md` (2026-12-21):
 Matematik 7 themes / 12 subthemes, Alam dan Manusia 6 themes / 8 subthemes, both match.
 
+**Question depth.** Every standard that carries a learning-standard text has **at least 3 items**
+(authored 2026-12-22). 163 of the 166 standards are taught standards; the three English codes the
+BPK document prints as "No Learning Standard." (2.3.1, 4.3.1, 4.3.2) carry no items — there is
+nothing in the document to test, and inventing one would be invented curriculum.
+
+| Subject | Standards | Taught | Items | Fewest items on any standard |
+|---|---|---|---|---|
+| Bahasa Melayu | 26 | 26 | 98 | 3 |
+| Matematik | 30 | 30 | 116 | 3 |
+| Bahasa Inggeris | 27 | 24 | 90 | 3 |
+| Alam dan Manusia | 83 | 83 | 254 | 3 |
+| **Total** | **166** | **163** | **558** | |
+
+`tests/unit.mjs` fails if a taught standard drops below 3 items, so the rule survives future
+edits. Item types: 247 `mcq`, 129 `type`, 108 `listen`, 74 `trace`.
+
 When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2/`, add
 `data/curriculum/t2-<subject>.json`, `data/items/t2-<subject>.json` (same schemas), and teach
 `js/app.js` to pick files by the profile's `year`.
@@ -101,8 +118,8 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 
 ```bash
 npm run check       # topic maps, item banks, content audit
-npm run test:unit   # node --test tests/unit.mjs   (25 tests: scheduler, store, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (62 checks in a real browser)
+npm run test:unit   # node --test tests/unit.mjs   (26 tests: scheduler, store, data integrity)
+npm run test:e2e    # tests/e2e.mjs                (63 checks in a real browser)
 node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
@@ -165,7 +182,7 @@ js/quiz.js              answer checking + deterministic choice shuffle
 js/trace.js             glyph mask + stroke scoring + canvas wiring
 js/speech.js            speech synthesis wrapper
 data/curriculum/        KP2027 Tahun 1 topic maps
-data/items/             question banks (280 items)
+data/items/             question banks (558 items)
 sources/kp2027/         extracted curriculum documents + manifest
 scripts/                validators, content audit, static server
 tests/                  unit + e2e + security probe

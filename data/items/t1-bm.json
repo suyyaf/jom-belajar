@@ -992,6 +992,395 @@
       ],
       "explain": "Ali suka main bola.",
       "level": 1
+    },
+    {
+      "id": "t1-bm-0073",
+      "type": "listen",
+      "code": "1.1.1",
+      "prompt": "Cuba dengar suara ini. Suara apa?",
+      "speak": "Bip, bip! Bunyi apa?",
+      "audio": null,
+      "choices": [
+        "Kereta",
+        "Basikal",
+        "Loceng"
+      ],
+      "answer": "Kereta",
+      "explain": "Bunyi 'bip bip' ialah hon kereta.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0074",
+      "type": "listen",
+      "code": "1.1.3",
+      "prompt": "Dengar sebentar. Frasa mana yang betul?",
+      "speak": "Tolong ambil buku itu. Frasa mana yang betul?",
+      "audio": null,
+      "choices": [
+        "Tolong ambil buku itu.",
+        "Tolong ambil bola itu.",
+        "Tolong simpan buku itu."
+      ],
+      "answer": "Tolong ambil buku itu.",
+      "explain": "Frasa yang didengar ialah 'Tolong ambil buku itu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0075",
+      "type": "listen",
+      "code": "1.2.1",
+      "prompt": "Dengar sapaan kawan. Pilih jawapan sopan.",
+      "speak": "Apa khabar, Adik? Pilih jawapan yang sopan.",
+      "audio": null,
+      "choices": [
+        "Khabar baik.",
+        "Saya tidur.",
+        "Buku ini tebal."
+      ],
+      "answer": "Khabar baik.",
+      "explain": "Bila kawan tanya apa khabar, kita jawab 'Khabar baik'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0076",
+      "type": "listen",
+      "code": "1.2.3",
+      "prompt": "Dengar cikgu minta tolong. Pilih jawapan sopan.",
+      "speak": "Siapa mahu tolong cikgu susun kerusi? Pilih jawapan yang sopan.",
+      "audio": null,
+      "choices": [
+        "Saya mahu tolong, cikgu.",
+        "Saya tidak mahu.",
+        "Kerusi itu tinggi."
+      ],
+      "answer": "Saya mahu tolong, cikgu.",
+      "explain": "Kita jawab permintaan cikgu dengan sopan: 'Saya mahu tolong, cikgu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0077",
+      "type": "mcq",
+      "code": "2.1.1",
+      "prompt": "Kambing berbunyi apa?",
+      "speak": "Kambing berbunyi apa?",
+      "audio": null,
+      "emoji": "🐐",
+      "choices": [
+        "Embek",
+        "Moo",
+        "Kuek kuek"
+      ],
+      "answer": "Embek",
+      "explain": "Kambing berbunyi 'embek'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0078",
+      "type": "type",
+      "code": "2.1.1",
+      "prompt": "Kamu mahu ajuk bunyi lembu. Taip bunyi itu.",
+      "speak": "Kamu mahu ajuk bunyi lembu. Taip bunyi itu.",
+      "audio": null,
+      "answer": "moo",
+      "explain": "Lembu berbunyi 'moo'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0079",
+      "type": "mcq",
+      "code": "2.1.2",
+      "prompt": "Huruf S disebut apa?",
+      "speak": "Huruf S disebut apa?",
+      "audio": null,
+      "choices": [
+        "Es",
+        "Se",
+        "Sa"
+      ],
+      "answer": "Es",
+      "explain": "Huruf S disebut 'es'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0080",
+      "type": "trace",
+      "code": "2.1.2",
+      "prompt": "Sebut suku kata 'bo'. Kemudian tekap suku kata itu.",
+      "speak": "Sebut suku kata bo. Kemudian tekap suku kata itu.",
+      "audio": null,
+      "answer": "bo",
+      "explain": "Suku kata 'bo' daripada huruf b dan o.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0081",
+      "type": "mcq",
+      "code": "2.2.1",
+      "prompt": "Kamu mahu pinjam pensel kawan. Kita kata apa?",
+      "speak": "Kamu mahu pinjam pensel kawan. Kita kata apa?",
+      "audio": null,
+      "choices": [
+        "Boleh saya pinjam pensel?",
+        "Beri saya pensel!",
+        "Ambil pensel saya!"
+      ],
+      "answer": "Boleh saya pinjam pensel?",
+      "explain": "Kita minta izin dengan sopan: 'Boleh saya pinjam pensel?'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0082",
+      "type": "listen",
+      "code": "2.2.1",
+      "prompt": "Dengar permintaan ini. Ayat mana yang sopan?",
+      "speak": "Kamu mahu keluar kelas untuk ke tandas. Ayat mana yang sopan?",
+      "audio": null,
+      "choices": [
+        "Cikgu, boleh saya ke tandas?",
+        "Saya pergi tandas sekarang.",
+        "Cikgu, saya nak keluar."
+      ],
+      "answer": "Cikgu, boleh saya ke tandas?",
+      "explain": "Kita minta izin dengan sopan: 'Cikgu, boleh saya ke tandas?'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0083",
+      "type": "mcq",
+      "code": "2.2.2",
+      "prompt": "Hari hujan. Kawan kamu tidak bawa payung. Apa kita kata?",
+      "speak": "Hari hujan. Kawan kamu tidak bawa payung. Apa kita kata?",
+      "audio": null,
+      "emoji": "☔",
+      "choices": [
+        "Guna payung saya.",
+        "Balik sendiri.",
+        "Payung saya mahal."
+      ],
+      "answer": "Guna payung saya.",
+      "explain": "Kita tawarkan payung dengan sopan: 'Guna payung saya'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0084",
+      "type": "mcq",
+      "code": "2.3.1",
+      "prompt": "Kamu ada seorang abang. Ayat yang betul apa?",
+      "speak": "Kamu ada seorang abang. Ayat yang betul apa?",
+      "audio": null,
+      "choices": [
+        "Saya ada seorang abang.",
+        "Saya ada seorang guru.",
+        "Saya ada seorang sekolah."
+      ],
+      "answer": "Saya ada seorang abang.",
+      "explain": "Abang ialah ahli keluarga: 'Saya ada seorang abang'.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0085",
+      "type": "mcq",
+      "code": "2.3.1",
+      "prompt": "Cikgu tanya 'Umur kamu berapa?' Ayat yang betul apa?",
+      "speak": "Cikgu tanya umur kamu berapa. Ayat yang betul apa?",
+      "audio": null,
+      "choices": [
+        "Umur saya tujuh tahun.",
+        "Umur saya di Melaka.",
+        "Umur saya warna biru."
+      ],
+      "answer": "Umur saya tujuh tahun.",
+      "explain": "Umur disebut dengan tahun: 'Umur saya tujuh tahun'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0086",
+      "type": "mcq",
+      "code": "2.3.2",
+      "prompt": "Semut rajin mengumpul makanan. Kita belajar apa?",
+      "speak": "Semut rajin mengumpul makanan. Kita belajar apa?",
+      "audio": null,
+      "emoji": "🐜",
+      "choices": [
+        "Rajin bekerja.",
+        "Suka bermain.",
+        "Suka tidur."
+      ],
+      "answer": "Rajin bekerja.",
+      "explain": "Semut rajin mengumpul makanan, jadi kita belajar rajin bekerja.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0087",
+      "type": "listen",
+      "code": "2.3.2",
+      "prompt": "Dengar cerita ini. Pilih nilai murni.",
+      "speak": "Mei Ling berkongsi bekal dengan kawan yang lupa bawa bekal. Pilih nilai murni.",
+      "audio": null,
+      "choices": [
+        "Berkongsi",
+        "Bergaduh",
+        "Bermain"
+      ],
+      "answer": "Berkongsi",
+      "explain": "Mei Ling berkongsi bekal, jadi nilai murninya berkongsi.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0088",
+      "type": "mcq",
+      "code": "2.3.3",
+      "prompt": "Kamu berlakon jadi penjual di kantin. Apa kata kamu?",
+      "speak": "Kamu berlakon jadi penjual di kantin. Apa kata kamu?",
+      "audio": null,
+      "choices": [
+        "Mahu beli apa, dik?",
+        "Sila buka buku latihan.",
+        "Cikgu, boleh saya ke tandas?"
+      ],
+      "answer": "Mahu beli apa, dik?",
+      "explain": "Penjual bertanya kepada pembeli: 'Mahu beli apa, dik?'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0089",
+      "type": "listen",
+      "code": "2.3.3",
+      "prompt": "Dengar peranan kamu. Pilih ayat yang sesuai.",
+      "speak": "Kamu berlakon jadi kancil yang mahu menyeberang sungai. Pilih ayat yang sesuai.",
+      "audio": null,
+      "choices": [
+        "Tolong hantar saya ke seberang sungai.",
+        "Saya mahu tidur di rumah kamu.",
+        "Mari kita makan bersama."
+      ],
+      "answer": "Tolong hantar saya ke seberang sungai.",
+      "explain": "Kancil minta tolong buaya: 'Tolong hantar saya ke seberang sungai'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0090",
+      "type": "trace",
+      "code": "3.1.1",
+      "prompt": "Huruf pertama dalam 'bola' ialah apa? Tekap huruf itu.",
+      "audio": null,
+      "answer": "b",
+      "explain": "Perkataan 'bola' bermula dengan huruf b.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0091",
+      "type": "mcq",
+      "code": "3.2.1",
+      "prompt": "Guru baca: 'Wah, cantiknya baju ini!' Nada apa yang sesuai?",
+      "speak": "Guru baca: wah, cantiknya baju ini! Nada apa yang sesuai?",
+      "audio": null,
+      "choices": [
+        "Nada gembira",
+        "Nada marah",
+        "Nada sedih"
+      ],
+      "answer": "Nada gembira",
+      "explain": "Ayat seru seperti 'Wah, cantiknya!' dibaca dengan nada gembira.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0092",
+      "type": "type",
+      "code": "3.2.1",
+      "prompt": "'Kamu mahu susu?' ialah ayat apa? Taip satu perkataan.",
+      "speak": "Kamu mahu susu? Ialah ayat apa? Taip satu perkataan.",
+      "audio": null,
+      "answer": "tanya",
+      "accept": [
+        "soalan",
+        "ayat tanya"
+      ],
+      "explain": "Ayat yang bertanya dipanggil ayat tanya.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0093",
+      "type": "type",
+      "code": "3.2.2",
+      "prompt": "Baca: 'Ada lima ekor itik di dalam kolam.' Berapa ekor itik? Taip angka.",
+      "speak": "Baca. Ada lima ekor itik di dalam kolam. Berapa ekor itik? Taip angka.",
+      "audio": null,
+      "answer": "5",
+      "explain": "Lima ekor itik ditulis 5.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0094",
+      "type": "type",
+      "code": "3.2.2",
+      "prompt": "Baca: 'Ali makan epal.' Epal ialah sejenis apa? Taip jawapan.",
+      "speak": "Baca. Ali makan epal. Epal ialah sejenis apa? Taip jawapan.",
+      "audio": null,
+      "answer": "buah",
+      "accept": [
+        "buah-buahan",
+        "buah buahan"
+      ],
+      "explain": "Epal ialah sejenis buah.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0095",
+      "type": "mcq",
+      "code": "3.2.3",
+      "prompt": "Baca nota ini: 'Sila datang ke rumah saya pukul 4 petang.' Apa jawapan sopan?",
+      "speak": "Baca nota ini: sila datang ke rumah saya pukul empat petang. Apa jawapan yang sopan?",
+      "audio": null,
+      "choices": [
+        "Baik, saya datang.",
+        "Saya tidak kenal awak.",
+        "Rumah itu merah."
+      ],
+      "answer": "Baik, saya datang.",
+      "explain": "Kita jawab nota dengan sopan: 'Baik, saya datang'.",
+      "level": 3
+    },
+    {
+      "id": "t1-bm-0096",
+      "type": "type",
+      "code": "3.2.3",
+      "prompt": "Kamu lambat masuk kelas. Cikgu pandang kamu. Taip satu perkataan sopan.",
+      "speak": "Kamu lambat masuk kelas. Cikgu pandang kamu. Taip satu perkataan yang sopan.",
+      "audio": null,
+      "answer": "maaf",
+      "accept": [
+        "minta maaf",
+        "maaf cikgu"
+      ],
+      "explain": "Bila kita lambat, kita minta maaf: 'Maaf, cikgu'.",
+      "level": 2
+    },
+    {
+      "id": "t1-bm-0097",
+      "type": "mcq",
+      "code": "4.1.1",
+      "prompt": "Kamu mahu melakar bentuk bulatan. Alat apa yang sesuai?",
+      "speak": "Kamu mahu melakar bentuk bulatan. Alat apa yang sesuai?",
+      "audio": null,
+      "choices": [
+        "Pensel",
+        "Gunting",
+        "Gam"
+      ],
+      "answer": "Pensel",
+      "explain": "Kita melakar bentuk dengan pensel.",
+      "level": 1
+    },
+    {
+      "id": "t1-bm-0098",
+      "type": "trace",
+      "code": "4.1.1",
+      "prompt": "Corak huruf: A B A B ___. Tekap huruf yang seterusnya.",
+      "audio": null,
+      "answer": "A",
+      "explain": "Corak berulang: A, B, A, B. Seterusnya A.",
+      "level": 2
     }
   ]
 }

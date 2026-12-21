@@ -1216,6 +1216,484 @@
       "answer": "10",
       "explain": "Ada 10 bola dalam piktograf.",
       "level": 1
+    },
+    {
+      "id": "t1-math-0085",
+      "type": "mcq",
+      "code": "1.1.4",
+      "prompt": "Empat murid berbaris: Ali, Siti, Ravi, Mei Ling. Siapa di tempat kedua?",
+      "speak": "Empat murid berbaris: Ali, Siti, Ravi, Mei Ling. Siapa di tempat kedua?",
+      "audio": null,
+      "choices": [
+        "Ali",
+        "Siti",
+        "Ravi"
+      ],
+      "answer": "Siti",
+      "explain": "Siti berada di tempat kedua dalam barisan.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0086",
+      "type": "type",
+      "code": "1.1.4",
+      "prompt": "Barisan nombor: sebelas, dua belas, tiga belas, empat belas. Nombor ketiga? Taip angka.",
+      "speak": "Barisan nombor: sebelas, dua belas, tiga belas, empat belas. Nombor ketiga? Taip angka.",
+      "audio": null,
+      "answer": "13",
+      "explain": "Nombor ketiga dalam barisan itu ialah 13.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0087",
+      "type": "mcq",
+      "code": "2.1.1",
+      "prompt": "7 + 6 = ?",
+      "speak": "Tujuh tambah enam sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "12",
+        "13",
+        "14"
+      ],
+      "answer": "13",
+      "explain": "7 tambah 6 sama dengan 13.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0088",
+      "type": "listen",
+      "code": "2.1.1",
+      "prompt": "Dengar kiraan ini. Pilih jawapan.",
+      "speak": "Lapan tambah tujuh sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "14",
+        "15",
+        "16"
+      ],
+      "answer": "15",
+      "explain": "8 tambah 7 sama dengan 15.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0089",
+      "type": "mcq",
+      "code": "2.2.1",
+      "prompt": "14 - 6 = ?",
+      "speak": "Empat belas tolak enam sama dengan berapa?",
+      "audio": null,
+      "choices": [
+        "7",
+        "8",
+        "9"
+      ],
+      "answer": "8",
+      "explain": "14 tolak 6 sama dengan 8.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0090",
+      "type": "type",
+      "code": "2.2.1",
+      "prompt": "23 - 8 = ?",
+      "speak": "Dua puluh tiga tolak lapan sama dengan berapa?",
+      "audio": null,
+      "answer": "15",
+      "explain": "23 tolak 8 sama dengan 15.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0091",
+      "type": "listen",
+      "code": "2.2.3",
+      "prompt": "Dengar cerita Ravi. Pilih jawapan.",
+      "speak": "Ravi ada dua puluh satu guli. Dia beri lapan guli kepada Bala. Berapa guli Ravi tinggal?",
+      "audio": null,
+      "choices": [
+        "12",
+        "13",
+        "29"
+      ],
+      "answer": "13",
+      "explain": "21 tolak 8 sama dengan 13.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0092",
+      "type": "listen",
+      "code": "3.1.1",
+      "prompt": "Dengar nilai wang ini. Pilih wang yang betul.",
+      "speak": "Wang kertas lima ringgit. Pilih wang yang betul.",
+      "audio": null,
+      "choices": [
+        "RM1",
+        "RM5",
+        "RM50"
+      ],
+      "answer": "RM5",
+      "explain": "Lima ringgit ditulis RM5.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0093",
+      "type": "mcq",
+      "code": "3.1.1",
+      "prompt": "Yang manakah duit syiling?",
+      "speak": "Yang manakah duit syiling?",
+      "audio": null,
+      "choices": [
+        "20 sen",
+        "RM2",
+        "RM5"
+      ],
+      "answer": "20 sen",
+      "explain": "20 sen ialah duit syiling.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0094",
+      "type": "mcq",
+      "code": "4.1.2",
+      "prompt": "Corak ini berulang. Bentuk apa yang datang selepas dua bulatan?",
+      "speak": "Corak ini berulang. Bentuk apa yang datang selepas dua bulatan?",
+      "audio": null,
+      "emoji": "🔺🔵🔵🔺🔵🔵",
+      "choices": [
+        "Segi tiga",
+        "Bulatan",
+        "Segi empat sama"
+      ],
+      "answer": "Segi tiga",
+      "explain": "Corak berulang: segi tiga, bulatan, bulatan.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0095",
+      "type": "type",
+      "code": "4.1.2",
+      "prompt": "Kumpulan segi tiga bertambah satu. Berapa segi tiga dalam kumpulan seterusnya? Taip angka.",
+      "speak": "Kumpulan segi tiga bertambah satu. Berapa segi tiga dalam kumpulan seterusnya? Taip angka.",
+      "audio": null,
+      "emoji": "🔺 🔺🔺 🔺🔺🔺",
+      "answer": "4",
+      "explain": "Kumpulan bertambah satu: 1, 2, 3, kemudian 4 segi tiga.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0096",
+      "type": "mcq",
+      "code": "4.1.3",
+      "prompt": "Bas ini ada badan segi empat tepat dan dua roda. Bahagian manakah yang berbentuk bulatan?",
+      "speak": "Bas ini ada badan segi empat tepat dan dua roda. Bahagian manakah yang berbentuk bulatan?",
+      "audio": null,
+      "choices": [
+        "Roda",
+        "Badan",
+        "Tingkap"
+      ],
+      "answer": "Roda",
+      "explain": "Roda bas itu berbentuk bulatan.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0097",
+      "type": "listen",
+      "code": "4.1.3",
+      "prompt": "Dengar petunjuk ini. Pilih bentuknya.",
+      "speak": "Empat segi empat sama kecil disusun jadi satu bentuk besar. Apakah bentuk besar itu?",
+      "audio": null,
+      "choices": [
+        "Segi empat sama",
+        "Segi tiga",
+        "Bulatan"
+      ],
+      "answer": "Segi empat sama",
+      "explain": "Empat segi empat sama kecil membentuk satu segi empat sama besar.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0098",
+      "type": "listen",
+      "code": "5.1.2",
+      "prompt": "Dengar cerita ini. Pilih waktu yang betul.",
+      "speak": "Langit gelap dan bintang kelihatan. Waktu apa?",
+      "audio": null,
+      "choices": [
+        "Pagi",
+        "Petang",
+        "Malam"
+      ],
+      "answer": "Malam",
+      "explain": "Langit gelap dan berbintang menandakan waktu malam.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0099",
+      "type": "type",
+      "code": "5.1.2",
+      "prompt": "Selepas malam, hari baru bermula dengan waktu apa? Taip satu perkataan.",
+      "speak": "Selepas malam, hari baru bermula dengan waktu apa? Taip satu perkataan.",
+      "audio": null,
+      "answer": "pagi",
+      "accept": [
+        "waktu pagi",
+        "pagi hari"
+      ],
+      "explain": "Selepas malam, hari baru bermula dengan pagi.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0100",
+      "type": "mcq",
+      "code": "5.2.1",
+      "prompt": "Kamu pergi sekolah dari hari Isnin hingga Jumaat. Hari apa kamu tidak ke sekolah?",
+      "speak": "Kamu pergi sekolah dari hari Isnin hingga Jumaat. Hari apa kamu tidak ke sekolah?",
+      "audio": null,
+      "choices": [
+        "Sabtu dan Ahad",
+        "Isnin dan Selasa",
+        "Rabu dan Khamis"
+      ],
+      "answer": "Sabtu dan Ahad",
+      "explain": "Kita tidak ke sekolah pada hari Sabtu dan Ahad.",
+      "level": 3
+    },
+    {
+      "id": "t1-math-0101",
+      "type": "type",
+      "code": "5.2.1",
+      "prompt": "Hari ini hari Rabu. Semalam hari apa? Taip nama hari.",
+      "speak": "Hari ini hari Rabu. Semalam hari apa? Taip nama hari.",
+      "audio": null,
+      "answer": "selasa",
+      "accept": [
+        "hari selasa"
+      ],
+      "explain": "Sebelum Rabu ialah Selasa.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0102",
+      "type": "mcq",
+      "code": "6.1.1",
+      "prompt": "Panjang meja ini diukur dengan jengkal tangan. Berapa jengkal panjang meja?",
+      "speak": "Panjang meja ini diukur dengan jengkal tangan. Berapa jengkal panjang meja?",
+      "audio": null,
+      "emoji": "✋✋✋✋✋",
+      "choices": [
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": "5",
+      "explain": "Meja itu panjangnya lima jengkal tangan.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0103",
+      "type": "type",
+      "code": "6.1.1",
+      "prompt": "Panjang tali ini diukur dengan butang. Berapa butang panjang tali? Taip angka.",
+      "speak": "Panjang tali ini diukur dengan butang. Berapa butang panjang tali? Taip angka.",
+      "audio": null,
+      "emoji": "🔘🔘🔘🔘🔘🔘🔘",
+      "answer": "7",
+      "explain": "Tali itu panjangnya tujuh butang.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0104",
+      "type": "mcq",
+      "code": "6.1.2",
+      "prompt": "Pensel Ali 6 klip kertas. Pensel Bala 8 klip kertas. Pensel siapa lebih pendek?",
+      "speak": "Pensel Ali enam klip kertas. Pensel Bala lapan klip kertas. Pensel siapa lebih pendek?",
+      "audio": null,
+      "choices": [
+        "Pensel Ali",
+        "Pensel Bala",
+        "Sama panjang"
+      ],
+      "answer": "Pensel Ali",
+      "explain": "6 klip kertas lebih pendek daripada 8 klip kertas.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0105",
+      "type": "listen",
+      "code": "6.1.2",
+      "prompt": "Dengar ukuran tali ini. Pilih jawapan.",
+      "speak": "Tali Siti lima jengkal. Tali Zara lima jengkal juga. Tali siapa lebih panjang?",
+      "audio": null,
+      "choices": [
+        "Tali Siti",
+        "Tali Zara",
+        "Sama panjang"
+      ],
+      "answer": "Sama panjang",
+      "explain": "Kedua-dua tali sama panjang, iaitu lima jengkal.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0106",
+      "type": "mcq",
+      "code": "6.2.1",
+      "prompt": "Yang manakah unit panjang?",
+      "speak": "Yang manakah unit panjang?",
+      "audio": null,
+      "choices": [
+        "Sentimeter",
+        "Kilogram",
+        "Liter"
+      ],
+      "answer": "Sentimeter",
+      "explain": "Sentimeter ialah unit panjang.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0107",
+      "type": "mcq",
+      "code": "6.2.2",
+      "prompt": "Krayon ini bermula di 0 cm dan berakhir di 8 cm pada pembaris. Berapa panjang krayon?",
+      "speak": "Krayon ini bermula di sifar sentimeter dan berakhir di lapan sentimeter pada pembaris. Berapa panjang krayon?",
+      "audio": null,
+      "choices": [
+        "7 cm",
+        "8 cm",
+        "9 cm"
+      ],
+      "answer": "8 cm",
+      "explain": "Hujung krayon pada 8 cm, jadi panjangnya 8 cm.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0108",
+      "type": "type",
+      "code": "6.2.2",
+      "prompt": "Kayu ini bermula di sifar dan berakhir di tiga belas sentimeter. Berapa panjang kayu? Taip angka.",
+      "speak": "Kayu ini bermula di sifar dan berakhir di tiga belas sentimeter. Berapa panjang kayu? Taip angka.",
+      "audio": null,
+      "answer": "13",
+      "accept": [
+        "13 cm",
+        "13cm"
+      ],
+      "explain": "Hujung kayu pada 13 cm, jadi panjangnya 13 cm.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0109",
+      "type": "mcq",
+      "code": "6.2.3",
+      "prompt": "Pensel Ravi 9 cm, pensel Chong 14 cm, pensel Kavitha 11 cm. Pensel siapa paling panjang?",
+      "speak": "Pensel Ravi sembilan sentimeter, pensel Chong empat belas sentimeter, pensel Kavitha sebelas sentimeter. Pensel siapa paling panjang?",
+      "audio": null,
+      "choices": [
+        "Pensel Ravi",
+        "Pensel Chong",
+        "Pensel Kavitha"
+      ],
+      "answer": "Pensel Chong",
+      "explain": "14 cm paling panjang antara 9 cm, 11 cm dan 14 cm.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0110",
+      "type": "mcq",
+      "code": "7.1.1",
+      "prompt": "Kamu mahu tahu buah yang disukai kawan-kawan. Apa yang perlu kamu buat dahulu?",
+      "speak": "Kamu mahu tahu buah yang disukai kawan-kawan. Apa yang perlu kamu buat dahulu?",
+      "audio": null,
+      "choices": [
+        "Tanya mereka.",
+        "Teka sendiri.",
+        "Tutup buku."
+      ],
+      "answer": "Tanya mereka.",
+      "explain": "Untuk tahu jawapan, kita perlu bertanya kepada kawan-kawan.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0111",
+      "type": "mcq",
+      "code": "7.1.1",
+      "prompt": "Kamu lihat enam ekor kucing di taman lalu kamu catat jumlahnya. Cara ini dipanggil apa?",
+      "speak": "Kamu lihat enam ekor kucing di taman lalu kamu catat jumlahnya. Cara ini dipanggil apa?",
+      "audio": null,
+      "choices": [
+        "Memerhati",
+        "Meneka",
+        "Membaca"
+      ],
+      "answer": "Memerhati",
+      "explain": "Kita memerhati kucing di taman, kemudian mencatat.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0112",
+      "type": "type",
+      "code": "7.1.2",
+      "prompt": "Setiap 🍦 mewakili satu murid. Berapa murid suka aiskrim? Taip angka.",
+      "speak": "Setiap gambar aiskrim mewakili satu murid. Berapa murid suka aiskrim? Taip angka.",
+      "audio": null,
+      "emoji": "🍦🍦🍦🍦",
+      "answer": "4",
+      "explain": "Empat aiskrim mewakili 4 murid.",
+      "level": 1
+    },
+    {
+      "id": "t1-math-0113",
+      "type": "mcq",
+      "code": "7.1.2",
+      "prompt": "Piktograf ini bertajuk 'Buah Kegemaran Kelas 1 Amanah'. Apakah maklumat yang ditunjukkan?",
+      "speak": "Piktograf ini bertajuk Buah Kegemaran Kelas Satu Amanah. Apakah maklumat yang ditunjukkan?",
+      "audio": null,
+      "choices": [
+        "Buah yang disukai murid",
+        "Nama guru kelas",
+        "Bilangan buku di kelas"
+      ],
+      "answer": "Buah yang disukai murid",
+      "explain": "Tajuk piktograf memberitahu apa yang dikira, iaitu buah kegemaran.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0114",
+      "type": "mcq",
+      "code": "7.1.3",
+      "prompt": "Piktograf warna kegemaran: kuning 🟡🟡🟡, biru 🔵🔵🔵🔵🔵. Warna apa paling banyak?",
+      "speak": "Piktograf warna kegemaran: kuning tiga, biru lima. Warna apa paling banyak?",
+      "audio": null,
+      "choices": [
+        "Kuning",
+        "Biru",
+        "Merah"
+      ],
+      "answer": "Biru",
+      "explain": "Biru ada 5, kuning ada 3, jadi biru paling banyak.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0115",
+      "type": "type",
+      "code": "7.1.4",
+      "prompt": "Piktograf: 9 murid suka nasi lemak, 6 suka roti. Berapa lebih ramai murid suka nasi lemak? Taip angka.",
+      "speak": "Piktograf menunjukkan sembilan murid suka nasi lemak dan enam murid suka roti. Berapa lebih ramai murid suka nasi lemak? Taip angka.",
+      "audio": null,
+      "answer": "3",
+      "explain": "9 tolak 6 sama dengan 3.",
+      "level": 2
+    },
+    {
+      "id": "t1-math-0116",
+      "type": "type",
+      "code": "7.1.4",
+      "prompt": "Piktograf menunjukkan 7 ekor ikan emas dan 4 ekor ikan koi. Berapa jumlah ikan? Taip angka.",
+      "speak": "Piktograf menunjukkan tujuh ekor ikan emas dan empat ekor ikan koi. Berapa jumlah ikan? Taip angka.",
+      "audio": null,
+      "answer": "11",
+      "explain": "7 tambah 4 sama dengan 11.",
+      "level": 2
     }
   ]
 }

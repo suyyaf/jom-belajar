@@ -15,8 +15,8 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 
 ```bash
 npm run check       # validate-topics + validate-items + audit (must be 0 flags)
-npm run test:unit   # node --test tests/unit.mjs (25 tests)
-npm run test:e2e    # tests/e2e.mjs (62 checks)
+npm run test:unit   # node --test tests/unit.mjs (26 tests)
+npm run test:e2e    # tests/e2e.mjs (63 checks)
 node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
@@ -60,6 +60,23 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   answered, tab closed on the final feedback → summary instead of a flagged-but-unrewarded day).
 - `window.__jb` = test probe (`view`, `session`, `items`).
 
+## Content
+
+- 558 items across the four banks, **at least 3 items on every standard that carries a
+  learning-standard text** (163 of 166 standards). Bahasa Inggeris 2.3.1, 4.3.1 and 4.3.2 are
+  printed "No Learning Standard." in the BPK document and carry no items — do not invent content
+  for them.
+- `tests/unit.mjs` enforces the floor: a taught standard below 3 items fails the unit suite.
+- Types: 247 `mcq` · 129 `type` · 108 `listen` · 74 `trace`. Trace glyphs: 45 distinct (a digit,
+  an uppercase letter, a lowercase letter or a BM suku kata); `tests/e2e.mjs` sweeps every one of
+  them in Chromium.
+- Item ids are never renumbered or deleted; new items append in the `t1-<subject>-NNNN` pattern.
+  Existing banks are mixed formatting (t1-bm is CRLF; math writes arrays one per line; bi and adm
+  inline short arrays) — keep each file's own style when appending.
+- Items are authored, not teacher-reviewed: `npm run check` catches structure, duplicate prompts,
+  listen-answer leaks, answer-position skew and arithmetic — not whether a distractor is
+  pedagogically good.
+
 ## Traps already hit
 
 - `renderSession` must check `phase === 'feedback'` before `queue.length`, or the last question
@@ -78,9 +95,9 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.1.3'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.1.4'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (62 checks) and
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (63 checks) and
   `node tests/security.mjs https://jom-belajar.vercel.app` (38 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.
@@ -115,5 +132,5 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 ## Note on AGENTS.md
 
 `AGENTS.md` is approval-protected in the unattended kanban runs, so it lags this file: it still
-says `24 tests`, `^1.64.0` and `jom-belajar-v0.1.2`. Fold these in the next time it is edited by
-hand.
+says `24 tests`, `62 checks`, `^1.64.0`, `280 items` and `jom-belajar-v0.1.2`. Fold these in the
+next time it is edited by hand.

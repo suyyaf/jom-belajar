@@ -17,6 +17,7 @@ for (const s of ['bm', 'math', 'bi', 'adm']) {
   const bank = JSON.parse(readFileSync(join(root, 'data', 'items', `t1-${s}.json`), 'utf8'));
   for (const it of bank.items) itemsById.set(it.id, { ...it, subject: s });
 }
+const bmItems = [...itemsById.values()].filter((it) => it.subject === 'bm').length;
 
 // If the dev server is not already up, start one for this run.
 let serverProc = null;
@@ -187,7 +188,7 @@ async function run() {
   await page.waitForSelector('.daily');
   ok((await page.locator('.hello h1').textContent()).includes('Hai, Adam'), 'greeting shows the child name');
   ok(await page.locator('#dailyBtn').isVisible(), 'daily task button on home');
-  ok((await page.locator('[data-testid=subject-bm] .count').textContent()).startsWith('72'), 'BM tile shows 72 questions');
+  ok((await page.locator('[data-testid=subject-bm] .count').textContent()).startsWith(String(bmItems)), `BM tile shows all ${bmItems} BM questions`);
   await shot(page, '02-home-mobile');
   await noOverflow(page, 'home');
 
@@ -377,6 +378,15 @@ async function run() {
   ok(traceRes.good.pass === true, `tracing along the glyph passes (coverage ${traceRes.good.coverage.toFixed(2)}, spill ${traceRes.good.spill.toFixed(2)})`);
   ok(traceRes.corner.pass === false, `a scribble in the corner fails (coverage ${traceRes.corner.coverage.toFixed(2)})`);
   ok(traceRes.bd.pass === true, 'lowercase glyph also scores pass');
+  const glyphs = [...new Set([...itemsById.values()].filter((it) => it.type === 'trace').map((it) => it.answer))];
+  const untraceable = await page.evaluate(async (list) => {
+    const t = await import('/js/trace.js');
+    return list.filter((g) => {
+      const m = t.buildGlyphMask(g, 200);
+      return !(m.ink > 100 && t.scorePoints(m, t.sampleMaskPoints(m, 90)).pass);
+    });
+  }, glyphs);
+  ok(untraceable.length === 0, `all ${glyphs.length} distinct trace glyphs in the banks are traceable${untraceable.length ? ' — failed: ' + untraceable.map((g) => JSON.stringify(g)).join(', ') : ''}`);
 
   console.log('\n■ no runtime errors');
   ok(errors.length === 0, errors.length ? 'errors: ' + errors.slice(0, 3).join(' | ') : 'no console/page errors');

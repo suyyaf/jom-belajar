@@ -340,3 +340,26 @@ test('every authored item is reachable: ids unique, codes exist in the topic map
   }
   assert.ok(total >= 200, `pool too thin for a daily random set: ${total}`);
 });
+
+// Content depth: the daily set runs through the pool, so every standard that has a
+// learning standard text must carry at least 3 items. The three English standards the
+// BPK document prints as "No Learning Standard." are skipped — there is nothing to test.
+test('every Tahun 1 standard with a learning standard carries at least 3 items', () => {
+  const subjects = ['bm', 'math', 'bi', 'adm'];
+  const thin = [];
+  let standards = 0;
+  for (const s of subjects) {
+    const topics = JSON.parse(readFileSync(join(root, 'data', 'curriculum', `t1-${s}.json`), 'utf8'));
+    const bank = JSON.parse(readFileSync(join(root, 'data', 'items', `t1-${s}.json`), 'utf8'));
+    const counts = {};
+    for (const it of bank.items) counts[it.code] = (counts[it.code] || 0) + 1;
+    for (const t of topics.themes) for (const st of t.subthemes) for (const c of st.standards) {
+      if (/^No Learning Standard/i.test(c.text)) continue;
+      standards++;
+      const n = counts[c.code] || 0;
+      if (n < 3) thin.push(`${s} ${c.code} (${n})`);
+    }
+  }
+  assert.equal(standards, 163, `expected 163 taught standards, got ${standards}`);
+  assert.deepEqual(thin, [], `standards with fewer than 3 items: ${thin.join(', ')}`);
+});

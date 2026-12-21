@@ -95,3 +95,14 @@ Type semantics:
   covers variants.
 - **trace** — the child finger-traces `answer` on a canvas. `answer` is a single
   glyph: an uppercase letter, a digit, or a Bahasa Melayu suku kata (e.g. `ba`).
+
+## 3. Content depth rules
+
+- Every standard pembelajaran that has a learning-standard **text** carries **at least 3 items**
+  (enforced by `tests/unit.mjs`). Standards the BPK document prints as "No Learning Standard."
+  (Bahasa Inggeris 2.3.1, 4.3.1, 4.3.2) carry none — there is nothing in the document to test.
+- A new item appends a fresh id in the `t1-<subject>-NNNN` pattern; existing ids and item text are
+  never renumbered, rewritten or deleted.
+- A `trace` glyph must render ink and be traceable — `tests/e2e.mjs` sweeps every distinct glyph in
+  the banks through `buildGlyphMask` + `scorePoints`.
+- Do not put `Adam` or `Aina` in new items (the child's name may be Adam); use other names.
