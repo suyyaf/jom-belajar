@@ -5,6 +5,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { silenceSpeech } from './fake-speech.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:4173';
@@ -187,6 +188,7 @@ async function run() {
   await ensureServer();
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  await silenceSpeech(ctx);   // the OS voice (SAPI) is not muted by --mute-audio: record instead of speak
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -210,6 +212,13 @@ async function run() {
   console.log('\n■ daily session — all 10 correct');
   await page.click('#dailyBtn');
   await page.waitForSelector('#prompt');
+  // TTS runs against a recording fake (tests/fake-speech.mjs): the app's real speech path
+  // is exercised, but nothing reaches the OS voice, so a test run is silent.
+  const q1 = itemsById.get((await state(page)).queue[0]);
+  const spokenQ1 = await page.evaluate(() => ({ fake: window.__fakeSpeech === true, n: window.__spoken.count, last: window.__spoken.last() }));
+  ok(spokenQ1.fake, 'the OS voice is replaced by a recording fake (the test run makes no sound)');
+  ok(spokenQ1.n >= 1 && spokenQ1.last.text === (q1.speak || q1.prompt) && spokenQ1.last.voice === 'Fake BM' && spokenQ1.last.lang === 'ms-MY',
+    `the question is read aloud in the BM voice (${JSON.stringify(spokenQ1.last)})`);
   await shot(page, '03-question-mobile');
   await noOverflow(page, 'session');
   const dailyBar = [];
@@ -263,8 +272,14 @@ async function run() {
   const pFont = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#passageText')).fontSize));
   ok(pFont >= 22, `passage text is big on a phone (${pFont}px)`);
   ok(await page.locator('#readAloud').isVisible(), 'the Baca (read aloud) button is there');
-  await page.click('#readAloud');                 // exercise the TTS path — headless may have no voice
+  await page.click('#readAloud');                 // TTS path: the recorder fake, not the OS voice
   await page.waitForTimeout(120);
+  const readBm = await page.evaluate(() => window.__spoken.last());
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
+  ok(readBm && readBm.text.length > 50 && norm(readBm.text).startsWith(norm(pText).slice(0, 20)),
+    `Baca reads the passage text aloud (${readBm ? readBm.text.length : 0} chars)`);
+  ok(readBm && readBm.voice === 'Fake BM' && readBm.lang === 'ms-MY',
+    `the BM passage uses the BM voice (got ${JSON.stringify(readBm && { voice: readBm.voice, lang: readBm.lang })})`);
   const wordRows = page.locator('.word-row');
   const wordCount = await wordRows.count();
   ok(wordCount >= 2 && wordCount <= 4, `Perkataan baharu lists ${wordCount} words`);
@@ -321,6 +336,10 @@ async function run() {
   await page.click('[data-testid=passage-baca-bi-01]');
   await page.waitForSelector('#passageText');
   ok(/house/i.test(await page.locator('#passageText').innerText()), 'an English passage reads in English');
+  await page.click('#readAloud');
+  const readEn = await page.evaluate(() => window.__spoken.last());
+  ok(readEn && readEn.voice === 'Fake EN' && readEn.lang === 'en-GB',
+    `an English passage is read with the English voice, not the BM one (got ${JSON.stringify(readEn && { voice: readEn.voice, lang: readEn.lang })})`);
   await page.click('#startQuestions');
   await page.waitForSelector('#prompt');
   const biTypes = ['baca-bi-01-q1', 'baca-bi-01-q2', 'baca-bi-01-q3'].map((id) => itemsById.get(id).type);
@@ -489,9 +508,10 @@ async function run() {
   ok(Object.keys(dayB.answers).length === 10, `all 10 answers recorded (got ${Object.keys(dayB.answers).length})`);
   await page.click('#homeBtn');
 
-  console.log('\n■ trace stroke guidance (real question) + parent progress with history');
-  // A fresh profile whose day is one trace item — the new confusable lowercase 'd' —
-  // so the numbered start point and the ghost first stroke are on screen through the real UI.
+  console.log('\n■ trace stroke guidance (real question, stroke by stroke) + parent progress with history');
+  // A fresh profile whose day is one trace item — the confusable lowercase 'd' (2 strokes:
+  // the bowl, then the tall line on the right) — so the numbered strokes are on screen
+  // through the real UI and the child's own swipes follow them.
   await page.evaluate(() => localStorage.removeItem('jom-belajar:v1'));
   await page.reload({ waitUntil: 'networkidle' });
   await page.fill('#nameInput', 'Dewi');
@@ -510,27 +530,46 @@ async function run() {
   await page.waitForSelector('.daily');
   await page.click('#dailyBtn');
   await page.waitForSelector('#prompt');
+  const hintTxt = async () => (await page.locator('[data-testid=trace-hint]').innerText()).trim();
   ok((await page.getAttribute('#traceCanvas', 'data-glyph')) === 'd', 'the seeded trace question is the new lowercase d item');
   ok(/'d'/.test(await page.locator('#prompt').innerText()), 'the prompt names the letter to trace');
   ok(await page.locator('[data-testid=trace-hint]').isVisible(), 'the trace screen tells the child where to start');
-  ok((await page.locator('[data-testid=trace-hint]').innerText()).includes('nombor 1'), 'the hint names the numbered start point');
-  await shot(page, '30-trace-guidance-mobile');
+  ok((await hintTxt()) === 'Mulakan di nombor 1.', `the hint starts on stroke 1 (got "${await hintTxt()}")`);
+  const dPaths = await page.evaluate(async () => {
+    const t = await import('/js/trace.js');
+    const { STROKE_PLANS } = await import('/js/strokes.js');
+    return t.strokePaths(t.buildGlyphMask('d', 200), STROKE_PLANS['d']).paths;
+  });
+  ok(dPaths.length === 2 && dPaths.every((p) => p && p.length > 5), `lowercase d is guided as 2 strokes, bowl then stem (got ${dPaths.length})`);
+  ok((await page.evaluate(() => window.__jb.trace && window.__jb.trace.total)) === 2, 'the mounted trace knows the glyph has 2 strokes');
+  await page.waitForTimeout(320);
+  await shot(page, '30-trace-guidance-stroke1-mobile');
   {
     await page.locator('#traceCanvas').scrollIntoViewIfNeeded();
     const box = await page.locator('#traceCanvas').boundingBox();
-    const pts = await page.evaluate(async () => {
-      const t = await import('/js/trace.js');
-      return t.sampleMaskPoints(t.buildGlyphMask('d', 200), 90);
-    });
     const at = ([x, y]) => [box.x + (x / 200) * box.width, box.y + (y / 200) * box.height];
-    const [sx, sy] = at(pts[0]);
-    await page.mouse.move(sx, sy);
-    await page.mouse.down();
-    for (const p of pts.slice(1)) { const [x, y] = at(p); await page.mouse.move(x, y, { steps: 2 }); }
-    await page.mouse.up();
+    const swipe = async (pts) => {
+      const [sx, sy] = at(pts[0]);
+      await page.mouse.move(sx, sy);
+      await page.mouse.down();
+      for (const p of pts.slice(1)) { const [x, y] = at(p); await page.mouse.move(x, y, { steps: 2 }); }
+      await page.mouse.up();
+    };
+    await swipe(dPaths[0]);
+    ok((await hintTxt()) === 'Seterusnya: nombor 2.', `after the bowl the guide moves on to stroke 2 (got "${await hintTxt()}")`);
+    ok((await page.evaluate(() => window.__jb.trace.guide)) === 2, 'the guide is on stroke 2 of 2');
+    await page.waitForTimeout(320);
+    await shot(page, '30-trace-guidance-stroke2-mobile');
+    await swipe(dPaths[1]);
+    ok((await hintTxt()) === 'Bagus! Tekan Siap!', `after the last stroke the guide goes quiet (got "${await hintTxt()}")`);
+    await page.click('#traceClear');
+    ok((await hintTxt()) === 'Mulakan di nombor 1.', 'Padam puts the guide back on stroke 1');
+    ok((await page.evaluate(() => window.__jb.trace.guide)) === 1, 'Padam resets the guide to stroke 1');
+    await swipe(dPaths[0]);
+    await swipe(dPaths[1]);
     await page.click('#traceDone');
     await page.waitForSelector('.sheet.ok');
-    ok(true, 'a real stroke on the new d glyph passes');
+    ok(true, 'two swipes that follow the guide score the d glyph as correct');
   }
   await page.click('#nextBtn');
   await page.waitForSelector('.summary');
@@ -824,14 +863,64 @@ async function run() {
   ok(neg.hline.length === 0, `a straight horizontal line fails all ${glyphs.length} glyphs${neg.hline.length ? ' — passed: ' + neg.hline.join(' ') : ''}`);
   ok(neg.circle.length === 0, `a circle fails all ${glyphs.length} glyphs${neg.circle.length ? ' — passed: ' + neg.circle.join(' ') : ''}`);
 
-  // stroke guidance: numbered start point + ghost first stroke, on an empty canvas
+  // stroke guidance: every trace glyph is guided by strokes that follow its own ink.
+  // Same rasterisation as the scoring mask (buildGlyphMask), so this is measured on the
+  // exact pixels the child is graded against.
+  const plans = await page.evaluate(async (list) => {
+    const t = await import('/js/trace.js');
+    const { STROKE_PLANS } = await import('/js/strokes.js');
+    const bad = [];
+    let minCov = 1, maxStep = 0, minDrop = 1, minPts = 1e9, strokes = 0;
+    for (const g of list) {
+      const m = t.buildGlyphMask(g, 200);
+      const plan = STROKE_PLANS[g];
+      if (!plan) { bad.push(`${g}: no stroke plan`); continue; }
+      const res = t.strokePaths(m, plan);
+      if (res.misses) bad.push(`${g}: ${res.misses} waypoint(s) found no ink`);
+      if (res.paths.length !== plan.length || res.paths.some((p) => !p)) { bad.push(`${g}: a stroke did not resolve`); continue; }
+      strokes += res.paths.length;
+      let offInk = 0;
+      for (const st of res.paths) {
+        minPts = Math.min(minPts, st.length);
+        if (st.length < 2) bad.push(`${g}: a stroke has ${st.length} point(s)`);
+        for (let i = 0; i < st.length; i++) {
+          const [x, y] = st[i];
+          if (!m.mask[y * 200 + x]) offInk++;
+          if (i) maxStep = Math.max(maxStep, Math.hypot(x - st[i - 1][0], y - st[i - 1][1]));
+        }
+      }
+      if (offInk) bad.push(`${g}: ${offInk} guide point(s) off the ink`);
+      const sc = t.scorePoints(m, res.paths.flat());
+      minCov = Math.min(minCov, sc.coverage);
+      if (!sc.pass || sc.coverage < 0.75) bad.push(`${g}: the strokes cover only ${sc.coverage.toFixed(2)} of the glyph`);
+      if (sc.spill > 0.02) bad.push(`${g}: the strokes spill ${sc.spill.toFixed(2)} outside the glyph`);
+      if (res.paths.length > 1) {
+        for (let i = 0; i < res.paths.length; i++) {
+          const rest = res.paths.filter((_, j) => j !== i).flat();
+          const drop = sc.coverage - t.scorePoints(m, rest).coverage;
+          minDrop = Math.min(minDrop, drop);
+          if (drop < 0.005) bad.push(`${g}: stroke ${i + 1} adds nothing the other strokes do not already cover`);
+        }
+      }
+    }
+    return { bad, minCov, maxStep, minDrop, minPts, strokes };
+  }, glyphs);
+  ok(plans.bad.length === 0, `all ${glyphs.length} trace glyphs are guided by strokes that follow their own ink${plans.bad.length ? ' — ' + plans.bad.slice(0, 4).join(' | ') : ''}`);
+  ok(plans.strokes > glyphs.length, `the plans hold ${plans.strokes} strokes across ${glyphs.length} glyphs (multi-stroke glyphs are real)`);
+  ok(plans.maxStep <= 12, `no guide stroke jumps across the glyph (largest step ${plans.maxStep.toFixed(1)} mask px)`);
+  ok(plans.minCov >= 0.75, `the strokes cover the glyph ink (worst coverage ${plans.minCov.toFixed(2)}, worst stroke length ${plans.minPts} points)`);
+  ok(plans.minDrop >= 0.005, `every stroke carries ink the others do not (smallest unique share ${plans.minDrop.toFixed(3)})`);
+
+  // the guide paints: numbered badges for every stroke, the current one highlighted and
+  // animated while the canvas is empty
   const guide = await page.evaluate(async () => {
     const t = await import('/js/trace.js');
     const c = document.createElement('canvas');
     c.id = 'probeGuideCanvas';
     c.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:320px;opacity:0.01;pointer-events:none';
     document.body.appendChild(c);
-    const h = t.mountTrace(c, 'b', { size: 320 });
+    const seen = [];
+    const h = t.mountTrace(c, 'b', { size: 320, onGuide: (cur, total) => seen.push([cur, total]) });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const px = () => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     const d0 = px();
@@ -840,28 +929,88 @@ async function run() {
       if (d0[i + 3] && d0[i + 1] > d0[i] + 30 && d0[i + 1] > 90) green++;
     }
     const frameA = c.toDataURL();
-    await new Promise((r) => setTimeout(r, 600));
-    const frameB = c.toDataURL();
+    const snaps = [frameA];
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      snaps.push(c.toDataURL());
+    }
     const m = t.buildGlyphMask('b', 200);
     const out = {
       green,
-      moved: frameA !== frameB,
-      start: h.start,
-      maskStart: m.start,
-      leg: h.leg,
-      legOnInk: h.leg.every(([x, y]) => m.mask[y * 200 + x] === 1),
+      animated: new Set(snaps).size,
+      total: h.total,
+      guide: h.guide,
+      strokes: h.paths.length,
+      onInk: h.paths.flat().every(([x, y]) => m.mask[y * 200 + x] === 1),
+      announced: seen[0],
     };
     h.destroy();
     c.remove();
     return out;
   });
-  ok(guide.green > 200, `the numbered start badge and ghost stroke are painted (${guide.green} green px)`);
-  ok(guide.start[0] === guide.maskStart[0] && guide.start[1] === guide.maskStart[1],
-    `the start point is the scoring mask's start (${guide.start} vs ${guide.maskStart})`);
-  ok(guide.leg.length >= 5 && guide.leg[0][0] === guide.maskStart[0] && guide.leg[0][1] === guide.maskStart[1],
-    `the ghost stroke starts at the start point (${guide.leg.length} points)`);
-  ok(guide.legOnInk, 'every ghost-stroke point sits on the glyph ink of the same mask');
-  ok(guide.moved, 'the ghost stroke animates while the canvas is empty');
+  ok(guide.green > 200, `the numbered stroke badges and route are painted (${guide.green} green px)`);
+  ok(guide.strokes === guide.total && guide.total === 2, `the lowercase b guide is 2 strokes (got ${guide.total}/${guide.strokes})`);
+  ok(guide.onInk, 'every point of the guide strokes sits on the glyph ink of the same mask');
+  ok(guide.announced && guide.announced[0] === 1 && guide.announced[1] === 2,
+    `the guide announces stroke 1 of 2 on mount (got ${JSON.stringify(guide.announced)})`);
+  ok(guide.animated >= 3, `the highlighted stroke animates while the canvas is empty (${guide.animated} distinct frames in 1 s)`);
+
+  // stroke numbers never sit on top of each other: a glyph whose strokes start at the same
+  // point (the two legs of an A, the stem and bowl of a b) nudges the later number along
+  // its own route until it is clear
+  const badges = await page.evaluate(async () => {
+    const t = await import('/js/trace.js');
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:320px;opacity:0.01;pointer-events:none';
+    document.body.appendChild(c);
+    const out = {};
+    for (const g of ['A', 'b', 'mi', 'E', 'tu', 'B']) {
+      const h = t.mountTrace(c, g, { size: 320 });
+      let min = null;
+      for (let i = 0; i < h.badges.length; i++) {
+        for (let k = i + 1; k < h.badges.length; k++) {
+          const d = Math.hypot(h.badges[i][0] - h.badges[k][0], h.badges[i][1] - h.badges[k][1]);
+          if (min === null || d < min) min = d;
+        }
+      }
+      out[g] = { n: h.badges.length, min: min === null ? null : +min.toFixed(1) };
+      h.destroy();
+    }
+    c.remove();
+    return out;
+  });
+  const closest = Math.min(...Object.values(badges).filter((b) => b.min !== null).map((b) => b.min));
+  ok(Object.values(badges).every((b) => b.min === null || b.min >= 32),
+    `stroke numbers are fully separated (closest pair ${closest} px between ${Object.values(badges).reduce((a, b) => a + b.n, 0)} badges)`);
+
+  // prefers-reduced-motion: the numbered strokes stay, nothing runs along them
+  const ctxR = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await silenceSpeech(ctxR);
+  const pR = await ctxR.newPage();
+  await pR.goto(base, { waitUntil: 'networkidle' });
+  const still = await pR.evaluate(async () => {
+    const t = await import('/js/trace.js');
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:fixed;left:0;top:0;width:320px;height:320px;opacity:0.01;pointer-events:none';
+    document.body.appendChild(c);
+    const h = t.mountTrace(c, 'b', { size: 320 });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let green = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i + 1] > d[i] + 30 && d[i + 1] > 90) green++;
+    const frames = [c.toDataURL()];
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      frames.push(c.toDataURL());
+    }
+    const total = h.total;
+    h.destroy();
+    c.remove();
+    return { green, distinct: new Set(frames).size, total };
+  });
+  ok(still.total === 2 && still.green > 200, `reduced motion still paints the numbered guide (${still.green} green px)`);
+  ok(still.distinct === 1, `reduced motion: nothing animates on the guide canvas (${still.distinct} distinct frame(s) in 1 s)`);
+  await ctxR.close();
 
   console.log('\n■ no runtime errors');
   ok(errors.length === 0, errors.length ? 'errors: ' + errors.slice(0, 3).join(' | ') : 'no console/page errors');
@@ -870,6 +1019,7 @@ async function run() {
 
   console.log('\n■ desktop layout');
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await silenceSpeech(ctx2);
   const p2 = await ctx2.newPage();
   await newProfile(p2, 'Aina');
   await shot(p2, '10-home-desktop');

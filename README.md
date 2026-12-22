@@ -23,7 +23,7 @@ npm start          # http://localhost:4173
 |---|---|
 | **Subjects** | Bahasa Melayu, Matematik, English, Alam dan Manusia |
 | **Year** | Tahun 1 only (see *Curriculum* below) |
-| **Question types** | `mcq` (pick an answer) · `listen` (hear it, then pick) · `type` (type the answer) · `trace` (finger-trace a letter or digit on canvas, with a numbered start point and a ghost first stroke) |
+| **Question types** | `mcq` (pick an answer) · `listen` (hear it, then pick) · `type` (type the answer) · `trace` (finger-trace a letter or digit on canvas, guided stroke by stroke through a numbered stroke order) |
 | **Audio** | Browser speech synthesis (Bahasa Melayu voice when the device has one, else Indonesian; English passages use an English voice). A `speak` phrase (257 of 572 items) and an `audio` field for a recorded clip later (526 of 572, all `null`; the rest omit the field) are both optional per the schema — TTS text is never baked into the data. |
 | **Profiles** | One per child: name, avatar, Tahun 1. Stored locally. |
 | **Daily task** | 10 mixed-subject questions, deterministic per child per day, about 10 minutes. The day's set is fixed once generated and resumes where it stopped. |
@@ -88,16 +88,46 @@ banks (digits, capitals, lowercase letters and BM suku kata): a real trace passe
 scribble, a straight vertical line, a straight horizontal line and a circle each fail all 47.
 The e2e suite re-runs that sweep (positive and all four negative patterns) on every run.
 
-**Stroke guidance.** The trace screen shows "Mulakan di nombor 1." and the guide canvas draws a
-numbered green start badge at the glyph's first ink pixel plus a ghost first stroke: a dashed
-route down the *middle* of the stroke with a fixed arrowhead on its first step and a comet dot
-that runs the route on a loop (`prefers-reduced-motion` drops the animation and shows a static
-cue). The route comes from `firstStrokeLeg(mask)`: a walk that starts at the mask's own `start`
-point, steps 18 mask px at a time, and at each step picks the ink pixel ahead that is deepest
-inside a stroke (BFS distance field), so it follows the stroke's centre line instead of hugging
-an edge or cutting across the counter. Guide and scoring mask are the same `fitGlyphFont`
-rasterisation — nothing is rendered twice. The animation stops as soon as the child touches the
-canvas and returns on `Padam`.
+**Stroke order.** Every trace glyph has an ordered stroke plan in `js/strokes.js`: 1–5 strokes,
+each a short list of waypoints in the glyph's own ink bounding box (0–1, top-left to
+bottom-right) in the order a Tahun 1 child writes them — the stem of a `b` before its bowl, the
+two bowls of a `B`, the three bars of an `E`, the dot of an `i` after its stem. 47 glyphs, 99
+strokes. The plan is intent, not geometry: `strokePaths(mask, plan)` in `js/trace.js` snaps each
+waypoint onto the *middle* of the ink of the same `fitGlyphFont` rasterisation the child is
+scored against (an ink depth field, so a guide runs down the centre of a stroke and never along
+its edge) and joins consecutive waypoints along the ink ridge — a walk that only visits ink
+pixels, so it cannot leave the glyph or cut across the counter of an `o`; the walk is then
+resampled to evenly spaced points, each pulled onto the nearest ink pixel. Audit numbers: over
+all 47 glyphs every guide point is on the ink and no walk enters a counter — a straight segment
+between two resampled points can clip a concave edge by about 1 px on one glyph (`ka`), which is
+invisible under a 16 px track. One plan therefore works in whatever font the device renders, and
+guide and scoring mask cannot drift apart.
+
+*Provenance: this is letter-formation guidance generated from the glyph geometry and written
+from how a Tahun 1 child is taught to form the letter. It is **not a KPM standard** — no KP2027
+learning standard covers stroke order, so there is no printed source, and the app does not label
+it "KPM". Treat it as guidance, not a ruling.*
+
+**On screen.** The canvas draws the glyph outline and every stroke as a numbered route, and
+highlights the stroke the child is up to: a green badge with its number, a translucent green
+track down the middle of the stroke, a direction arrowhead and a comet dot that runs the track on
+a loop. Strokes still to come are numbered dotted tracks; strokes already traced go faint. The
+hint reads "Mulakan di nombor 1.",
+then "Seterusnya: nombor 2." after each swipe, and "Bagus! Tekan Siap!" once every stroke has
+been traced; `Padam` puts the guide back on stroke 1. Guidance only — the child may swipe
+anywhere, in any number of strokes, and `Siap!` scores the whole glyph against the unchanged
+coverage/spill thresholds. `prefers-reduced-motion` drops the comet and the animation and keeps
+the static numbered routes.
+
+The plans are checked twice. `tests/unit.mjs` asserts the table covers exactly the glyphs the
+trace items use (a new trace item without a plan fails the gate) and pins the resolver on
+synthetic glyphs: a bar, a ring (the loop must go round it, not across it) and a three-stroke
+`H`-shaped mask. `tests/e2e.mjs` resolves all 47 real glyphs in Chromium and asserts, against
+the scoring mask: no waypoint lands in white space; every point of every stroke is on the
+glyph's ink; the strokes together cover the glyph (worst case 0.83); no stroke is redundant
+(dropping any one lowers coverage); and no guide stroke jumps more than 12 mask px.
+`scripts/stroke-check.mjs` prints that same report per glyph while authoring one — `--art` for
+an ASCII view, `--dirs` for each stroke's start and end, `--density` for an ink-density grid.
 
 **Confusable pairs.** Where the Tahun 1 standards care about letter shape — Bahasa Melayu 4.1.2
 (membentuk dan menekap abjad dengan betulnya) and 3.1.1 (mengenal, mengecam simbol dan abjad),
@@ -215,11 +245,20 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 
 ```bash
 npm run check       # topic maps, item banks, reading passages, content audit
-npm run test:unit   # node --test tests/unit.mjs   (42 tests: scheduler, store, reading, progress, review, trace, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (217 checks in a real browser)
-node tests/security.mjs [url]   # 44 checks: escaping, malformed storage, egress, headers
+npm run test:unit   # node --test tests/unit.mjs   (45 tests: scheduler, store, reading, progress, review, trace, data integrity)
+npm run test:e2e    # tests/e2e.mjs                (237 checks in a real browser)
+node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
+
+**The browser suites are silent.** Headless Chromium's `speechSynthesis` goes to the system voice
+(SAPI on Windows) and `--mute-audio` does not silence it, so an e2e run used to read every
+question out of the developer's speakers. `tests/fake-speech.mjs` replaces `speechSynthesis` and
+`SpeechSynthesisUtterance` with a recording fake on every context before the first page loads:
+the app's real TTS path still runs (`js/speech.js` → `spoken.push({ text, lang, voice, rate,
+pitch })` in `window.__spoken`), and the suite asserts on that — the question auto-read in the BM
+voice, the BM passage in the BM voice, the English passage in the English voice. Any new harness
+that opens a browser context must call `await silenceSpeech(ctx)`.
 
 `npm run check` runs `scripts/validate-topics.mjs`, `scripts/validate-items.mjs`,
 `scripts/validate-reading.mjs` and `scripts/audit.mjs` (duplicate prompts, listen-item answer
@@ -233,7 +272,9 @@ the **parent progress view** (the 7-day tiles against the day record, every subj
 standard rows matching the day's item codes, the empty Perlu ulang, and — on a profile with
 two seeded earlier missed days — the weakest-standard list and the 7-day window excluding a day
 ten days back), an extra round with a wrong answer that must come back, free practice, a mid-day
-quit and resume, a deterministic lowercase-`d` trace day that checks the stroke guidance hint,
+quit and resume, a deterministic lowercase-`d` trace day that follows the numbered guide stroke
+by stroke (the hint moves on to "nombor 2.", the guide advances to stroke 2 of 2, `Padam` puts it
+back on 1, and two swipes along the guide score the glyph),
 and a desktop layout pass. It also walks the **Baca** path: home → Baca list (18
 passages) → a BM passage → read aloud → `Jawab soalan` → a wrong answer that comes back → the
 summary → the stored first attempt, an English passage with a typed answer, a half-answered
@@ -241,7 +282,9 @@ passage resumed at the right bar position, and back to home. It also asserts the
 never steps backwards, that a missed-then-corrected question is scored on its first attempt,
 that the feedback sheet does not overlap the question or its options, that the parent progress
 view is absent before the gate opens (and after a wrong gate answer), and that the trace guide
-paints its numbered start point, draws its ghost first stroke on the mask's ink and animates.
+resolves every glyph's stroke plan onto the glyph's ink (all 47), paints its numbered strokes,
+nudges the numbers apart, animates the current stroke while the canvas is empty, and stops
+animating under `prefers-reduced-motion`.
 It also walks the **content review** behind the gate: the `Perlu ulang` → `Semak soalan` jump
 pre-filters to the standard's code, the filter is cleared to all 107 BM items, a card shows
 code, standard wording, type, choices, answer and explanation, one BM and one Matematik item
@@ -302,7 +345,8 @@ js/app.js               views, routing, session state
 js/store.js             localStorage profiles/progress (pure, unit-tested)
 js/scheduler.js         daily set, spaced repetition, streak, stickers (pure, unit-tested)
 js/quiz.js              answer checking + deterministic choice shuffle
-js/trace.js             glyph mask + stroke scoring + canvas wiring
+js/trace.js             glyph mask + stroke scoring + stroke-plan resolver + canvas wiring
+js/strokes.js           stroke-order guidance for every trace glyph (data; not a KPM standard)
 js/speech.js            speech synthesis wrapper (BM voice, English voice for BI passages)
 js/reading.js           reading passage logic: first attempt, resume, passage state (pure, unit-tested)
 js/progress.js          parent progress aggregation over days + item records (pure, unit-tested)
@@ -311,21 +355,25 @@ data/curriculum/        KP2027 Tahun 1 topic maps
 data/items/             question banks (572 items)
 data/reading/           reading passages (10 BM + 8 English, 3 comprehension questions each)
 sources/kp2027/         extracted curriculum documents + manifest
-scripts/                validators, content audit, static server
-tests/                  unit + e2e + security probe
+scripts/                validators, content audit, static server, stroke-plan check (`stroke-check.mjs`)
+tests/                  unit + e2e + security probe + `fake-speech.mjs` (silences the OS voice)
 vercel.json             response security headers (CSP, nosniff, referrer, permissions)
 docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
 ```
 
-## Known limits (v0.4)
+## Known limits (v0.5)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
 - The Bahasa Melayu voice is whatever the device has; recorded audio is the upgrade path
   (`audio` field already in the schema). Reading passages use browser speech only.
-- The trace guide shows a **first-stroke hint**, not a full stroke-order model: the route is
-  derived from the rasterised glyph's ink depth, so it shows where to start and which way the
-  first stroke goes; it does not know the conventional order of a multi-stroke letter (the bowl
-  of a `b` is not animated after the stem).
+- The stroke order is **guidance, not a KPM standard**: `js/strokes.js` was written from the
+  glyph geometry and from how a Tahun 1 child is usually taught to form each letter or digit.
+  No KP2027 learning standard covers stroke order, so there is no printed source to check it
+  against. Two writers can disagree (whether a `7` is one stroke or two; whether a `5` starts with
+  the top bar); the plan the app shows is one defensible order, not a ruling. The guide never
+  gates the answer — a child may swipe the glyph any way that covers the ink — so a different
+  school order still scores. Stroke *direction* is authored too and no test can prove it is the
+  order a teacher would use.
 - Reading passages and their questions are authored, not teacher-reviewed. `npm run check`
   enforces the structure (reading-standard coverage, word counts, new words printed in the text,
   duplicate prompts, answer-position spread); it cannot judge whether a distractor is

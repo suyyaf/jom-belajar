@@ -43,6 +43,15 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const byId = (sel, el = document) => el.querySelector(sel);
 const byIdAll = (sel, el = document) => [...el.querySelectorAll(sel)];
 
+// Trace guidance copy. `cur` is the stroke the guide is on (1-based) and `total` how
+// many the glyph has; cur === total + 1 means the child has traced them all.
+function traceHint(cur, total) {
+  if (!total) return 'Surih huruf ini mengikut garis.';
+  if (cur > total) return 'Bagus! Tekan Siap!';
+  if (cur === 1) return 'Mulakan di nombor 1.';
+  return `Seterusnya: nombor ${cur}.`;
+}
+
 function persist() {
   store.save(state.db, window.localStorage);
 }
@@ -697,7 +706,7 @@ function renderSession(root) {
     </form>`;
   } else {
     body = `<div class="trace-wrap">
-      <p class="trace-hint" id="traceHint" data-testid="trace-hint">Mulakan di nombor 1.</p>
+      <p class="trace-hint" id="traceHint" data-testid="trace-hint" aria-live="polite">Mulakan di nombor 1.</p>
       <canvas class="trace-canvas" id="traceCanvas" data-glyph="${esc(item.answer)}" aria-label="Surih ${esc(item.answer)}. Mulakan di nombor 1."></canvas>
       <div class="trace-actions">
         <button class="btn" id="traceClear" type="button">Padam</button>
@@ -761,7 +770,13 @@ function renderSession(root) {
       });
       setTimeout(() => byId('#typeInput', root)?.focus(), 30);
     } else {
-      s.trace = mountTrace(byId('#traceCanvas', root), item.answer, { size: 320 });
+      s.trace = mountTrace(byId('#traceCanvas', root), item.answer, {
+        size: 320,
+        onGuide: (cur, total) => {
+          const el = byId('#traceHint', root);
+          if (el) el.textContent = traceHint(cur, total);
+        },
+      });
       byId('#traceClear', root)?.addEventListener('click', () => s.trace.clear());
       byId('#traceDone', root)?.addEventListener('click', () => {
         if (s.trace.empty) { toast('Surih dulu ya!'); return; }
@@ -1276,4 +1291,5 @@ window.__jb = {
   get session() { return state.session; },
   get items() { return state.items.length; },
   get passages() { return state.reading ? state.reading.passages.length : 0; },
+  get trace() { return (state.session && state.session.trace) || null; },
 };

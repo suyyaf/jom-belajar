@@ -191,8 +191,11 @@ inventing codes for them.
   never renumbered, rewritten or deleted.
 - A `trace` glyph must render ink and be traceable — `tests/e2e.mjs` sweeps every distinct glyph in
   the banks through `buildGlyphMask` + `scorePoints` (real trace passes; scribble, straight line and
-  circle fail). The guide's numbered start point and ghost first stroke come from that same mask
-  (`firstStrokeLeg`), so a glyph that scores also has a guide.
+  circle fail). It must also have a **stroke plan** in `js/strokes.js` (`STROKE_PLANS`, 1–5 ordered
+  strokes of waypoints in the glyph's own ink box, 0–1) — `tests/unit.mjs` fails if the plan table
+  and the banks' trace glyphs differ, and the e2e sweep resolves every plan against the glyph's
+  own mask (every guide point on the ink, the strokes together cover the glyph, no stroke
+  redundant). The plan is letter-formation guidance, not a KPM standard.
 - Confusable letter pairs belong under the standard that asks for letter formation or letter
   recognition: a `trace` item that contrasts `b/d`, `m/n` or `p/q` is coded to `4.1.2`
   (membentuk dan menekap abjad / form letters) and a letter-discrimination `mcq` to `3.1.1`

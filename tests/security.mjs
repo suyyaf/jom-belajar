@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { silenceSpeech } from './fake-speech.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.argv.find((a) => a.startsWith('http')) || 'http://localhost:4173';
@@ -127,6 +128,7 @@ async function run() {
   await ensureServer();
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await silenceSpeech(ctx);   // a security run plays sessions too — never out of the speakers
   const requests = [];
   ctx.on('request', (r) => requests.push(r.url()));
   const page = await ctx.newPage();
@@ -205,6 +207,8 @@ async function run() {
   await page.click('#dailyBtn');
   await page.waitForSelector('#prompt');
   ok(clean(await probe(page)), 'session: payloads inert');
+  const tts = await page.evaluate(() => ({ fake: window.__fakeSpeech === true, n: window.__spoken.count }));
+  ok(tts.fake && tts.n >= 1, `the session reads aloud through the recording fake, not the OS voice (${tts.n} utterance(s))`);
   await playThrough(page);
   await page.waitForSelector('.summary');
   ok((await state(page)).phase === 'summary', 'daily session played through to the summary');
@@ -279,6 +283,7 @@ async function run() {
   console.log('\n■ corrupt question bank (untrusted JSON)');
   {
     const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await silenceSpeech(ctx2);
     const p2 = await ctx2.newPage();
     const errs2 = [];
     p2.on('pageerror', (e) => errs2.push(e.message));

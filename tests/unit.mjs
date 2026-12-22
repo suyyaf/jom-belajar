@@ -20,7 +20,8 @@ import {
   isFlagged, toggleFlag, reviewItems, flaggedEntries, exportJson, exportText,
   SUBJECT_LABELS, TYPE_LABELS, EXPORT_KIND, EXPORT_VERSION,
 } from '../js/review.js';
-import { firstStrokeLeg, sampleMaskPoints, scorePoints, MASK, TOL } from '../js/trace.js';
+import { strokePaths, sampleMaskPoints, scorePoints, MASK, TOL } from '../js/trace.js';
+import { STROKE_PLANS } from '../js/strokes.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -778,55 +779,95 @@ function syntheticMask(size, inside) {
   return { glyph: 'test', size, mask, dilated, ink, start };
 }
 
-test('trace: the ghost first stroke starts at the start point, walks ink, and its trace still passes', () => {
-  const bar = syntheticMask(MASK, (x, y) => x >= 80 && x <= 90 && y >= 20 && y <= 180);
-  assert.deepEqual(bar.start, [80, 20], 'start is the first ink pixel in reading order');
-  const leg = firstStrokeLeg(bar, 8);
-  assert.deepEqual(leg[0], bar.start, 'the leg starts where the numbered badge is drawn');
-  assert.ok(leg.length >= 5 && leg.length <= 8, `leg length ${leg.length}`);
-  for (const [x, y] of leg) {
-    assert.ok(x >= 78 && x <= 92 && y >= 20 && y <= 182, `leg point ${x},${y} left the bar`);
+test('trace: every trace glyph in the banks has a stroke plan, and every plan is used', () => {
+  const glyphs = new Set();
+  for (const s of ['bm', 'math', 'bi', 'adm']) {
+    const bank = JSON.parse(readFileSync(join(root, 'data', 'items', `t1-${s}.json`), 'utf8'));
+    for (const it of bank.items) if (it.type === 'trace') glyphs.add(String(it.answer));
   }
-  for (let i = 1; i < leg.length; i++) {
-    assert.ok(leg[i][1] > leg[i - 1][1], `the walk runs down the stroke (point ${i} went back up)`);
-    assert.ok(Math.abs(leg[i][0] - leg[i - 1][0]) <= 8, 'it follows the stem instead of jumping sideways');
+  assert.ok(glyphs.size >= 40, `expected the banks' trace glyphs, got ${glyphs.size}`);
+  assert.deepEqual(Object.keys(STROKE_PLANS).sort(), [...glyphs].sort(),
+    'js/strokes.js must cover exactly the glyphs the trace items use — add a plan with a new item');
+  for (const [g, plan] of Object.entries(STROKE_PLANS)) {
+    assert.ok(Array.isArray(plan) && plan.length >= 1, `${g}: needs at least one stroke`);
+    assert.ok(plan.length <= 6, `${g}: ${plan.length} strokes is more than a child can follow`);
+    plan.forEach((stroke, si) => {
+      assert.ok(Array.isArray(stroke) && stroke.length >= 2, `${g} stroke ${si + 1}: needs a start and an end`);
+      for (const [x, y] of stroke) {
+        assert.ok(Number.isFinite(x) && Number.isFinite(y), `${g} stroke ${si + 1}: waypoint is not a pair of numbers`);
+        assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1, `${g} stroke ${si + 1}: waypoint ${x},${y} is outside the ink box`);
+      }
+    });
   }
-  // every step sits in the middle of the stroke, not on its edge (the ghost line
-  // is drawn centred on the leg, so an edge-hugging leg would hang outside the glyph)
-  for (const [x, y] of leg.slice(1)) {
-    assert.ok(x > 80 && x < 90, `leg point ${x},${y} hugs the edge of the bar instead of its centre`);
-  }
-
-  // a trace along the ghost leg is a real trace: passes the unchanged thresholds
-  const good = scorePoints(bar, leg);
-  assert.ok(good.pass && good.coverage >= 0.6 && good.spill <= 0.35,
-    `a trace along the leg must pass: ${JSON.stringify(good)}`);
-  // and so does the dense walk the e2e sweep replays
-  const dense = scorePoints(bar, sampleMaskPoints(bar, 90));
-  assert.ok(dense.pass, `dense walk must pass: ${JSON.stringify(dense)}`);
 });
 
-test('trace: the ghost leg follows a curve instead of cutting across it', () => {
-  const size = MASK;
-  const ring = syntheticMask(size, (x, y) => {
+test('trace: a plan resolves onto the ink and runs the way it was written', () => {
+  // a plain bar: one stroke, down the middle
+  const bar = syntheticMask(MASK, (x, y) => x >= 80 && x <= 90 && y >= 20 && y <= 180);
+  const r1 = strokePaths(bar, [[[0.5, 0.06], [0.5, 0.5], [0.5, 0.94]]]);
+  assert.equal(r1.misses, 0, 'every waypoint of a good plan lands on ink');
+  assert.equal(r1.paths.length, 1);
+  const path = r1.paths[0];
+  assert.ok(path && path.length >= 5, `bar path length ${path && path.length}`);
+  for (const [x, y] of path) assert.ok(bar.mask[y * MASK + x] === 1, `bar point ${x},${y} is off the ink`);
+  for (const [x] of path) assert.ok(x > 80 && x < 90, `bar point hugs the edge of the stroke (x=${x})`);
+  assert.ok(path[0][1] < path[path.length - 1][1], 'the guide runs downwards, as the plan says');
+  // the guide path is itself a valid trace under the unchanged thresholds
+  const s1 = scorePoints(bar, path);
+  assert.ok(s1.pass && s1.coverage >= 0.6, `a trace along the guide must pass: ${JSON.stringify(s1)}`);
+});
+
+test('trace: a closed plan goes round a ring without cutting across the counter', () => {
+  const ring = syntheticMask(MASK, (x, y) => {
     const r = Math.hypot(x - 100, y - 100);
     return r >= 70 && r <= 84;
   });
-  const leg = firstStrokeLeg(ring, 8);
-  assert.ok(leg.length >= 5, `leg length ${leg.length}`);
-  // every leg point sits on the ring band, and the walk moves around the curve
-  for (const [x, y] of leg) {
+  const plan = [[[0.5, 0.02], [0.08, 0.2], [0.02, 0.5], [0.08, 0.8], [0.5, 0.98], [0.92, 0.8], [0.98, 0.5], [0.92, 0.2], [0.5, 0.02]]];
+  const res = strokePaths(ring, plan);
+  assert.equal(res.misses, 0, 'no waypoint of a ring plan should miss the ring');
+  const path = res.paths[0];
+  assert.ok(path && path.length >= 20, `ring path length ${path && path.length}`);
+  for (const [x, y] of path) {
     const r = Math.hypot(x - 100, y - 100);
-    assert.ok(r >= 70 && r <= 84, `point ${x},${y} left the ring band (r=${r.toFixed(1)})`);
+    assert.ok(r >= 70 && r <= 84, `ring point ${x},${y} left the band (r=${r.toFixed(1)})`);
   }
-  // it keeps stepping (never stalls): every step is roughly the walk step, 18 px
-  for (let i = 1; i < leg.length; i++) {
-    const d = Math.hypot(leg[i][0] - leg[i - 1][0], leg[i][1] - leg[i - 1][1]);
-    assert.ok(d >= 9 && d <= 35, `step ${i} length ${d.toFixed(1)}`);
-  }
-  assert.equal(leg.length, 8, 'the ring is long enough for a full leg');
-  const travel = Math.hypot(leg[leg.length - 1][0] - leg[0][0], leg[leg.length - 1][1] - leg[0][1]);
-  assert.ok(travel > 40, `the walk travels round the ring instead of circling in place (${travel.toFixed(0)} px)`);
+  const quads = new Set(path.map(([x, y]) => `${x >= 100 ? 'r' : 'l'}${y >= 100 ? 'd' : 'u'}`));
+  assert.equal(quads.size, 4, `the loop covers all four sides (got ${[...quads].join(',')})`);
+  const sc = scorePoints(ring, path);
+  assert.ok(sc.pass && sc.coverage >= 0.9, `a trace along the guide loop must pass: ${JSON.stringify(sc)}`);
+});
+
+test('trace: a multi-stroke plan keeps each stroke on its own part of the glyph', () => {
+  const h = syntheticMask(MASK, (x, y) => (x >= 60 && x <= 72 && y >= 20 && y <= 180)
+    || (x >= 128 && x <= 140 && y >= 20 && y <= 180)
+    || (x >= 60 && x <= 140 && y >= 94 && y <= 106));
+  const plan = [
+    [[0.07, 0.05], [0.07, 0.5], [0.07, 0.95]],   // left stem
+    [[0.93, 0.05], [0.93, 0.5], [0.93, 0.95]],   // right stem
+    [[0.07, 0.5], [0.5, 0.5], [0.93, 0.5]],      // crossbar
+  ];
+  const res = strokePaths(h, plan);
+  assert.equal(res.misses, 0);
+  assert.equal(res.paths.length, 3);
+  const [l, r, c] = res.paths;
+  for (const p of res.paths.flat()) assert.ok(h.mask[p[1] * MASK + p[0]] === 1, `H point ${p} is off the ink`);
+  for (const [x] of l) assert.ok(x >= 60 && x <= 72, `the left stem wandered to x=${x}`);
+  for (const [x] of r) assert.ok(x >= 128 && x <= 140, `the right stem wandered to x=${x}`);
+  for (const [, y] of c) assert.ok(y >= 94 && y <= 106, `the crossbar left the bar (y=${y})`);
+  assert.ok(l[0][1] < l[l.length - 1][1], 'the left stem runs downwards');
+  assert.ok(c[0][0] < c[c.length - 1][0], 'the crossbar runs left to right');
+  const sc = scorePoints(h, res.paths.flat());
+  assert.ok(sc.pass && sc.coverage >= 0.9, `the three strokes together are a valid trace: ${JSON.stringify(sc)}`);
+});
+
+test('trace: a waypoint that misses the ink is reported, not silently guessed', () => {
+  const bar = syntheticMask(MASK, (x, y) => x >= 80 && x <= 90 && y >= 20 && y <= 180);
+  const res = strokePaths(bar, [[[0.5, 0.1], [8, 0.5], [0.5, 0.9]]]);
+  assert.equal(res.misses, 1, 'the waypoint far off the bar must count as a miss');
+  assert.equal(strokePaths(bar, undefined).paths.length, 0, 'no plan → no guidance, no throw');
+  assert.equal(strokePaths(null, [[[0, 0], [1, 1]]]).paths.length, 0, 'no mask → no guidance, no throw');
+  const empty = syntheticMask(MASK, () => false);
+  assert.equal(strokePaths(empty, [[[0.5, 0], [0.5, 1]]]).paths.length, 0, 'an empty mask has no ink box to map into');
 });
 
 test('trace: thresholds unchanged — scribble, line and a wrong-glyph circle fail; a circle on a ring passes', () => {

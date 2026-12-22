@@ -15,9 +15,9 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 
 ```bash
 npm run check       # validate-topics + validate-items + validate-reading + audit (must be 0 flags)
-npm run test:unit   # node --test tests/unit.mjs (42 tests)
-npm run test:e2e    # tests/e2e.mjs (217 checks)
-node tests/security.mjs [url]   # 44 checks: escaping, malformed storage, egress, headers
+npm run test:unit   # node --test tests/unit.mjs (45 tests)
+npm run test:e2e    # tests/e2e.mjs (237 checks)
+node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
 ```
@@ -46,13 +46,29 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   `reviewWant` takes at least **1** due item per subject whenever one is due (never gate it on
   `want >= 3`), capped at 40 % of the quota for larger quotas.
 - `js/trace.js` — `buildGlyphMask` (200×200), `scorePoints` (coverage ≥ 0.6, spill ≤ 0.35),
-  `sampleMaskPoints` (farthest-point + nearest-neighbour walk), `firstStrokeLeg` (ghost first
-  stroke: walk down the ink's depth ridge from the mask's `start`, 18 mask px steps, never
-  doubles back), `mountTrace`. Guide glyph and scoring mask come from the same `fitGlyphFont` —
-  do not fork them. Stroke guidance: numbered green badge at `mask.start`, dashed ghost route
-  (arrowhead on the first step) and a comet dot animated by rAF while the canvas is empty
-  (`prefers-reduced-motion` → static cue). `mountTrace` returns `{ start, leg, empty, clear,
-  score, destroy }` — `start`/`leg` are in mask coordinates for the e2e probe.
+  `sampleMaskPoints` (farthest-point + nearest-neighbour walk), `inkDepth` (BFS distance field),
+  `inkBBox`, `strokePaths(mask, plan)`, `mountTrace`. Guide glyph and scoring mask come from the
+  same `fitGlyphFont` — do not fork them.
+  **Stroke order** lives in `js/strokes.js` (`STROKE_PLANS`, exactly the 47 glyphs the trace
+  items use — `tests/unit.mjs` fails if the two sets differ). Each plan is 1–5 ordered strokes of
+  waypoints in the glyph's own ink bbox (0–1), authored as letter-formation guidance from the
+  glyph geometry — **not a KPM standard** (no KP2027 standard covers stroke order; never label it
+  "KPM"). `strokePaths` maps each waypoint into the mask, snaps it onto the ink *ridge*
+  (`snapToRidge`: depth − 0.7·distance inside a radius of 0.2 × the smaller bbox side) and joins
+  consecutive waypoints with a Dijkstra walk over ink pixels whose cost is `step × (1 + 8·(1 −
+  depth/maxDepth))`, so the guide stays inside the ink and goes round a counter instead of
+  across it; the path is resampled every `0.035 × size` and pulled onto the nearest ink pixel.
+  `strokePaths` returns `{ paths, misses, bbox }` — `misses` counts waypoints that found no ink.
+  Rendering: every stroke a numbered route (current: green badge, translucent green track,
+  arrowhead placed clear of the badge, rAF comet; upcoming: grey dotted track; traced: faint),
+  badges nudged along their own route so two numbers never overlap (`sep = 0.13 × size`),
+  `prefers-reduced-motion` → no comet, no rAF, static numbered tracks. `mountTrace` returns
+  `{ glyph, total, paths, badges, guideNumber, guide, empty, clear, score, destroy }` and calls
+  `opts.onGuide(current, total)` (current = total + 1 when every stroke is traced) — the app maps
+  that to `traceHint()` in `js/app.js`. Scoring still uses the whole glyph, never per-stroke.
+- `scripts/stroke-check.mjs` — dev tool for authoring a plan: per-glyph report (`--art` ASCII
+  view, `--dirs` first points, `--density` ink grid, `--fail-only`, `--glyphs a,b`). Needs the dev
+  server + Playwright, like the e2e suite.
 - `js/progress.js` — pure parent-view aggregation. `buildProgress({ items, data, today })` reads
   `data.days[date].answers` (one entry per item per day = first attempts only) for attempts,
   accuracy and standard `lastSeen`; `data.items[itemId]` presence for "seen"; a 7-day window
@@ -122,7 +138,10 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - Types: 253 `mcq` · 129 `type` · 108 `listen` · 82 `trace`. Trace glyphs: 47 distinct (a digit,
   an uppercase letter, a lowercase letter or a BM suku kata); `tests/e2e.mjs` sweeps every one of
   them in Chromium — every real trace passes and a corner scribble, a vertical line, a horizontal
-  line and a circle each fail all 47.
+  line and a circle each fail all 47. The same sweep resolves every glyph's stroke plan against
+  its own mask: 99 strokes over 47 glyphs, no waypoint lands in white space, every guide point is
+  on the ink, the strokes cover the glyph (worst 0.83 coverage) and every stroke carries ink the
+  others do not (dropping any one lowers coverage).
 - Confusable-pair items (added 2026-12-22): BM trace `b d p q m n` (4.1.2) and BI trace `q n`
   (4.1.2) with prompts naming the distinguishing feature, plus `mcq` letter-discrimination items
   under 3.1.1 in both subjects. Standards used: BM 4.1.2 / 3.1.1, BI 4.1.2 / 3.1.1 — both are
@@ -173,6 +192,32 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   reports it, and `render()` guards it behind an active profile like every other view. Nothing
   of it is in the DOM before the gate opens — security.mjs asserts `[data-testid=review-open]`
   and `[data-testid=review-view]` are absent there.
+- Stroke plans are authored in the glyph's **own ink bbox** (0–1) and resolved against the
+  render, so a plan must never carry pixel coordinates — they drift with the font. A waypoint in
+  white space does not throw: `strokePaths` counts it in `misses` and the e2e sweep fails on it.
+  `scripts/stroke-check.mjs --art` shows where a plan actually lands.
+- A guide stroke's first point is where its badge goes, and two strokes of one glyph often start
+  on the same pixel (the two legs of an A, the stem and bowl of a b, all the m arches). The badge
+  is nudged along its own route until it is `0.13 × size` from every earlier badge — without that
+  stroke 2's number hides completely under stroke 1's. Where the route is too short to get that
+  far it takes the last point it can: `tu` ends up with its two numbers 32 px apart (0.10 × size,
+  3.2 px of clearance), which is the tightest pair in the 47. The arrowhead is placed on the first
+  point clear of the badge (`0.085 × size`), or it is invisible under it.
+- `mountTrace` drops a stroke that `strokePaths` could not resolve (a null entry) from both
+  `total` and `paths`, so `h.paths.length === h.total` always; the e2e sweep reads the raw
+  `strokePaths(mask, plan)` instead and fails on any null, so a broken plan cannot go quiet.
+- The comet animation check in e2e samples 5 frames 250 ms apart and requires ≥ 3 distinct; a
+  single A/B `toDataURL()` comparison 600 ms apart flaked once (identical frames, no error) in
+  headless Chromium. Reduced motion is asserted the other way: 5 samples, exactly 1 frame.
+- **The browser suites must stay silent.** Headless Chromium's `speechSynthesis` hits the OS voice
+  (SAPI on Windows) and `chromium --mute-audio` does not silence SAPI, so an e2e/security run
+  read every question aloud out of the developer's speakers. Every context in
+  `tests/e2e.mjs` / `tests/security.mjs` calls `await silenceSpeech(ctx)` from
+  `tests/fake-speech.mjs` BEFORE the first page loads: it replaces `speechSynthesis` /
+  `SpeechSynthesisUtterance` with a recorder (`window.__spoken`, `window.__fakeSpeech`) and the
+  suites assert on that instead of the OS voice (BM voice for BM items, English voice for English
+  passages). Any new harness that opens a console or browser context does the same — do not drop
+  the TTS assertions to get quiet, and do not rely on `--mute-audio`.
 
 ## Deploy
 
@@ -181,10 +226,10 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.4.0'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.5.0'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (217 checks) and
-  `node tests/security.mjs https://jom-belajar.vercel.app` (44 checks incl. the response headers).
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (237 checks) and
+  `node tests/security.mjs https://jom-belajar.vercel.app` (45 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.
 
