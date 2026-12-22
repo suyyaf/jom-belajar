@@ -1017,6 +1017,233 @@ async function run() {
 
   await ctx.close();
 
+  console.log('\n■ PWA: installability — manifest, icons, iOS meta');
+  {
+    const ctxO = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await silenceSpeech(ctxO);
+    const p = await ctxO.newPage();
+    const pageErrs = [];
+    p.on('pageerror', (e) => pageErrs.push('pageerror: ' + e.message));
+    await p.goto(base + '/', { waitUntil: 'load' });
+
+    const manRes = await fetch(base + '/manifest.webmanifest');
+    ok(manRes.status === 200 && /manifest\+json/.test(manRes.headers.get('content-type') || ''),
+      `manifest.webmanifest served (HTTP ${manRes.status}, ${manRes.headers.get('content-type')})`);
+    const man = await manRes.json().catch(() => null);
+    ok(!!man && !!man.name && !!man.short_name && man.display === 'standalone' && !!man.start_url
+      && !!man.theme_color && !!man.background_color && man.lang === 'ms' && !!man.id,
+      `manifest declares name/short_name/standalone/start_url/theme/background/lang=ms/id (display=${man && man.display})`);
+    const pngDims = (buf) => {
+      if (buf.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+      return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    };
+    const icons = (man && man.icons) || [];
+    for (const [sizes, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
+      const ic = icons.find((i) => i.sizes === sizes && String(i.purpose || '').split(/\s+/).includes(purpose));
+      ok(!!ic, `manifest declares a ${sizes} ${purpose} icon${ic ? ' (' + ic.src + ')' : ''}`);
+      if (!ic) continue;
+      const r = await fetch(new URL(ic.src, base + '/manifest.webmanifest'));
+      const buf = r.ok ? Buffer.from(await r.arrayBuffer()) : null;
+      const dim = buf && pngDims(buf);
+      const [w, h] = sizes.split('x').map(Number);
+      ok(r.status === 200 && /image\/png/.test(r.headers.get('content-type') || '') && !!dim && dim.w === w && dim.h === h,
+        `${ic.src}: HTTP ${r.status}, image/png, ${dim ? dim.w + '×' + dim.h : 'not a PNG'}`);
+    }
+    const svgIc = icons.find((i) => /svg/.test(i.type || ''));
+    const svgRes = svgIc ? await fetch(new URL(svgIc.src, base + '/manifest.webmanifest')) : null;
+    ok(!!svgRes && svgRes.status === 200 && /image\/svg\+xml/.test(svgRes.headers.get('content-type') || ''),
+      'the SVG icon is declared and served as image/svg+xml');
+
+    const head = await p.evaluate(() => {
+      const meta = (n) => document.querySelector(`meta[name="${n}"]`)?.getAttribute('content') ?? null;
+      const at = document.querySelector('link[rel="apple-touch-icon"]');
+      const mn = document.querySelector('link[rel="manifest"]');
+      return {
+        manifestHref: mn ? mn.href : null,
+        appleHref: at ? at.href : null, appleSizes: at ? at.getAttribute('sizes') : null,
+        mobile: meta('mobile-web-app-capable'), capable: meta('apple-mobile-web-app-capable'),
+        status: meta('apple-mobile-web-app-status-bar-style'), title: meta('apple-mobile-web-app-title'),
+        theme: meta('theme-color'),
+      };
+    });
+    ok(head.manifestHref && head.manifestHref.endsWith('/manifest.webmanifest'), `index.html links the manifest (${head.manifestHref})`);
+    ok(head.appleHref && head.appleHref.endsWith('/icons/apple-touch-icon.png') && head.appleSizes === '180x180',
+      `apple-touch-icon is the 180×180 PNG, not the SVG (${head.appleHref}, sizes ${head.appleSizes})`);
+    ok(head.mobile === 'yes' && head.capable === 'yes' && !!head.status && !!head.title && head.theme === '#FFF8EC',
+      `iOS / mobile stand-alone metas (mobile=${head.mobile}, capable=${head.capable}, status=${head.status}, title=${head.title}, theme=${head.theme})`);
+    const atRes = await fetch(head.appleHref);
+    const atBuf = atRes.ok ? Buffer.from(await atRes.arrayBuffer()) : null;
+    const atDim = atBuf && pngDims(atBuf);
+    ok(atRes.status === 200 && /image\/png/.test(atRes.headers.get('content-type') || '') && !!atDim && atDim.w === 180 && atDim.h === 180,
+      `apple-touch-icon.png: HTTP ${atRes.status}, image/png, ${atDim ? atDim.w + '×' + atDim.h : 'not a PNG'}`);
+
+    // full-bleed opacity: a launcher masks the maskable icon and iOS masks the touch icon,
+    // so their corners must be opaque; the "any" icon keeps its rounded transparent corners
+    const iconAlpha = await p.evaluate(async () => {
+      const read = async (rel) => {
+        const img = new Image();
+        img.src = new URL(rel, location.href).href;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0);
+        const px = (x, y) => [...g.getImageData(x, y, 1, 1).data];
+        return { corner: px(1, 1), center: px(Math.floor(c.width / 2), Math.floor(c.height / 2)), w: c.width, h: c.height };
+      };
+      return {
+        maskable: await read('./icons/icon-maskable-512.png'),
+        apple: await read('./icons/apple-touch-icon.png'),
+        any: await read('./icons/icon-192.png'),
+      };
+    });
+    ok(iconAlpha.maskable.corner[3] === 255 && iconAlpha.apple.corner[3] === 255,
+      `maskable and apple-touch icons are opaque to the corner (alpha ${iconAlpha.maskable.corner[3]}, ${iconAlpha.apple.corner[3]})`);
+    ok(iconAlpha.any.corner[3] === 0 && iconAlpha.any.center[3] === 255,
+      `the 192 "any" icon keeps its transparent rounded corners (corner alpha ${iconAlpha.any.corner[3]})`);
+
+    console.log('\n■ PWA offline — service worker cache, offline day, stale-cache cleanup');
+    const swText = await (await fetch(base + '/sw.js')).text();
+    const cacheName = (swText.match(/const CACHE = '([^']+)'/) || [])[1];
+    const assetsBlock = (swText.match(/const ASSETS = \[([\s\S]*?)\];/) || [])[1] || '';
+    const assets = [...assetsBlock.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    const assetPaths = assets.map((a) => new URL(a, base + '/').pathname);
+    ok(!!cacheName && assets.length >= 20, `sw.js served: cache ${cacheName}, ${assets.length} precached assets`);
+
+    await p.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+    const cached = await p.evaluate(async () => {
+      const names = await caches.keys();
+      const paths = [];
+      for (const n of names) {
+        const c = await caches.open(n);
+        paths.push(...(await c.keys()).map((r) => new URL(r.url).pathname));
+      }
+      return { names, paths };
+    });
+    ok(cached.names.length === 1 && cached.names[0] === cacheName,
+      `one cache, named for the worker (${cached.names.join(', ')})`);
+    const missing = assetPaths.filter((x) => !cached.paths.includes(x));
+    ok(missing.length === 0 && cached.paths.length === assets.length,
+      `all ${assets.length} precached assets are in the cache (${cached.paths.length} entries${missing.length ? ', missing ' + missing.join(', ') : ''})`);
+
+    // offline reload → the app shell + modules + banks all come from the cache
+    await ctxO.setOffline(true);
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForSelector('#nameInput');
+    ok((await p.locator('h1').first().textContent()).includes('Jom Belajar'), 'offline reload: the app opens from the cache (welcome screen)');
+
+    // a whole daily session, offline
+    await p.fill('#nameInput', 'Offline');
+    await p.click('#profileForm button[type=submit]');
+    await p.waitForSelector('.daily');
+    await p.click('#dailyBtn');
+    await p.waitForSelector('#prompt');
+    const answeredO = await playThrough(p);
+    await p.waitForSelector('.summary');
+    ok(answeredO === 10, `offline: the daily set has 10 questions (answered ${answeredO})`);
+    const sumO = await p.locator('.summary').innerText();
+    ok(/Semua betul!/.test(sumO) && await p.locator('.summary .sticker-card').count() === 1,
+      'offline: a full 10-question daily session finishes on the summary with a sticker');
+
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForSelector('.daily');
+    ok(/Siap/.test(await p.locator('.daily h2').textContent()), 'offline: the finished day survives a reload (localStorage + cached shell)');
+
+    // data files offline — both the cache-first and the network-first path
+    const dataO = await p.evaluate(async () => {
+      const plain = await fetch('/data/items/t1-bm.json').then((r) => r.json()).catch((e) => ({ err: String(e) }));
+      const nf = await fetch('/data/items/t1-bm.json', { cache: 'no-cache' })
+        .then(async (r) => ({ status: r.status, ct: r.headers.get('content-type'), json: await r.json() }))
+        .catch((e) => ({ err: String(e) }));
+      return { plain: plain.items ? plain.items.length : null, nf: nf.json ? nf.json.items.length : null, nfStatus: nf.status };
+    });
+    ok(dataO.plain > 0 && dataO.nf === dataO.plain,
+      `offline: the BM bank is served from the cache on both paths (${dataO.plain} items; network-first ${dataO.nf}, HTTP ${dataO.nfStatus})`);
+
+    // an uncached file offline is a real network error — never index.html
+    const uncached = await p.evaluate(async () => {
+      const res = await fetch('/data/items/t1-tahun2.json', { cache: 'no-cache' })
+        .then(async (r) => ({ status: r.status, ct: r.headers.get('content-type'), body: (await r.text()).slice(0, 40) }))
+        .catch(() => ({ netErr: true }));
+      const js = await fetch('/js/tiada.js')
+        .then((r) => ({ status: r.status, ct: r.headers.get('content-type') }))
+        .catch(() => ({ netErr: true }));
+      return { res, js };
+    });
+    ok(!!uncached.res.netErr, `offline: an uncached data file is a network error, not HTML (${JSON.stringify(uncached.res).slice(0, 90)})`);
+    ok(!!uncached.js.netErr, `offline: an uncached script is a network error too (${JSON.stringify(uncached.js).slice(0, 90)})`);
+
+    // an unknown navigation path offline falls back to the app shell
+    const p2 = await ctxO.newPage();
+    const p2Errs = [];
+    p2.on('pageerror', (e) => p2Errs.push(e.message));
+    await p2.goto(base + '/tiada-halaman', { waitUntil: 'load' });
+    await p2.waitForSelector('.daily');
+    ok(p2Errs.length === 0 && /Siap/.test(await p2.locator('.daily h2').textContent()),
+      'offline: a navigation to an unknown path falls back to the cached app shell and boots (profile intact)');
+    await p2.close();
+
+    // online: network-first data fetch beats a poisoned cache entry and rewrites it
+    await ctxO.setOffline(false);
+    const fresh = await p.evaluate(async (name) => {
+      const url = new URL('/data/items/t1-bm.json', location.href).href;
+      const c = await caches.open(name);
+      await c.put(url, new Response(JSON.stringify({ subject: 'bm', items: [{ id: 'stale', stale: true }] }),
+        { headers: { 'content-type': 'application/json' } }));
+      const bank = await (await fetch('/data/items/t1-bm.json', { cache: 'no-cache' })).json();
+      const kept = await (await c.match(url)).json();
+      return {
+        n: bank.items.length, staleLive: bank.items.some((i) => i.stale === true),
+        keptN: (kept.items || []).length, keptStale: (kept.items || []).some((i) => i.stale === true),
+      };
+    }, cacheName);
+    ok(fresh.n === dataO.plain && !fresh.staleLive,
+      `online: a no-cache data fetch goes to the network, not the cached copy (${fresh.n} items)`);
+    ok(fresh.keptN === fresh.n && !fresh.keptStale,
+      `online: the fresh response replaces the cached copy (${fresh.keptN} items, stale=${fresh.keptStale})`);
+
+    // A deploy that bumps CACHE and serves the new sw.js: the new worker's install fills
+    // the new cache, and its activate deletes the previous cache and any stale leftover.
+    const bumped = cacheName + '-next';
+    const swBumped = swText.replace(cacheName, bumped);
+    await ctxO.route('**/sw.js?bump=1', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: swBumped }));
+    const staleName = 'jom-belajar-v0.0.1-stale';
+    await p.evaluate(async (stale) => {
+      const url = new URL('/data/items/t1-bm.json', location.href).href;
+      const old = await caches.open(stale);
+      await old.put(url, new Response(JSON.stringify({ subject: 'bm', items: [{ id: 'stale', stale: true }] }),
+        { headers: { 'content-type': 'application/json' } }));
+      await navigator.serviceWorker.register('./sw.js?bump=1');
+    }, staleName);
+    let afterBump = null;
+    for (let i = 0; i < 100; i++) {
+      await p.waitForTimeout(100);
+      afterBump = await p.evaluate(async (name) => {
+        const names = await caches.keys();
+        if (names.length !== 1 || names[0] !== name) return { names, n: 0, bankN: 0, stale: null };
+        const c = await caches.open(name);
+        const url = new URL('/data/items/t1-bm.json', location.href).href;
+        const hit = await c.match(url);
+        const bank = hit ? await hit.json() : { items: [] };
+        return { names, n: (await c.keys()).length, bankN: (bank.items || []).length, stale: (bank.items || []).some((x) => x.stale === true) };
+      }, bumped);
+      if (afterBump.names.length === 1 && afterBump.n >= assets.length) break;
+    }
+    ok(afterBump.names.length === 1 && afterBump.names[0] === bumped,
+      `a bumped CACHE replaces the old cache and deletes the stale one (${afterBump.names.join(', ')})`);
+    ok(afterBump.n === assets.length && afterBump.stale === false && afterBump.bankN === dataO.plain,
+      `the new cache holds all ${assets.length} assets with the real bank (${afterBump.n} entries, ${afterBump.bankN} items, stale=${afterBump.stale})`);
+
+    await ctxO.setOffline(true);
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForSelector('.daily');
+    ok(pageErrs.length === 0 && /Siap/.test(await p.locator('.daily h2').textContent()),
+      `after the cache swap the app still opens offline with the profile intact${pageErrs.length ? ' — ' + pageErrs.slice(0, 2).join(' | ') : ''}`);
+    await ctxO.setOffline(false);
+    await ctxO.close();
+  }
+
   console.log('\n■ desktop layout');
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await silenceSpeech(ctx2);

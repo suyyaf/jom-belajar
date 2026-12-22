@@ -1,7 +1,7 @@
 // Unit tests for the pure logic: node --test tests/unit.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -890,4 +890,54 @@ test('trace: thresholds unchanged — scribble, line and a wrong-glyph circle fa
   const s4 = scorePoints(circle, ring.map(([x, y]) => [100 + (x - 100) * 0.93, 100 + (y - 100) * 0.93]));
   assert.equal(s4.pass, true, `a circle traced on a ring glyph must pass: ${JSON.stringify(s4)}`);
   assert.equal(scorePoints(circle, line).pass, false, 'a straight line across a ring glyph fails');
+});
+
+test('PWA: sw.js cache name matches package.json, precache is complete, manifest icons are real PNGs', () => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  assert.equal((sw.match(/const CACHE = '([^']+)'/) || [])[1], `jom-belajar-v${pkg.version}`,
+    'sw.js CACHE and package.json version must be bumped together');
+
+  const assets = [...((sw.match(/const ASSETS = \[([\s\S]*?)\];/) || [])[1] || '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(assets.length >= 25, `expected the full precache list, got ${assets.length}`);
+  for (const a of assets) assert.ok(existsSync(join(root, a)), `sw.js precaches a file that does not exist: ${a}`);
+  assert.equal(new Set(assets).size, assets.length, 'no duplicate entries in ASSETS');
+  for (const need of ['./', './index.html', './css/app.css', './manifest.webmanifest', './js/app.js',
+    './data/items/t1-bm.json', './data/reading/t1-bi.json', './icons/apple-touch-icon.png']) {
+    assert.ok(assets.includes(need), `sw.js must precache ${need}`);
+  }
+
+  // every same-origin asset the shell loads must be in the precache, or it breaks offline
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const headRefs = [...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(headRefs.length >= 5, `index.html references: ${headRefs.join(', ')}`);
+  for (const ref of headRefs) assert.ok(assets.includes(ref), `index.html loads ${ref} but sw.js does not precache it`);
+
+  const man = JSON.parse(readFileSync(join(root, 'manifest.webmanifest'), 'utf8'));
+  for (const k of ['name', 'short_name', 'start_url']) assert.ok(man[k], `manifest.${k} missing`);
+  assert.equal(man.display, 'standalone');
+  assert.equal(man.lang, 'ms');
+  assert.ok(man.theme_color && man.background_color, 'manifest theme/background colours');
+  const pngDim = (file) => {
+    const b = readFileSync(join(root, file));
+    assert.equal(b.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${file} is not a PNG`);
+    return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  const iconFor = (sizes, purpose) => (man.icons || []).find(
+    (i) => i.sizes === sizes && String(i.purpose || '').split(/\s+/).includes(purpose));
+  for (const [sizes, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
+    const ic = iconFor(sizes, purpose);
+    assert.ok(ic, `manifest missing a ${sizes} ${purpose} icon`);
+    assert.deepEqual(pngDim(ic.src), sizes.split('x').map(Number), `${ic.src} must be ${sizes}`);
+    assert.ok(assets.includes(ic.src), `${ic.src} is not precached by sw.js`);
+  }
+  for (const ic of man.icons) assert.ok(existsSync(join(root, ic.src)), `manifest names a missing icon: ${ic.src}`);
+
+  // iOS ignores manifest icons: the apple-touch-icon link must point at a real 180×180 PNG
+  assert.match(html, /<link rel="apple-touch-icon" href="\.\/icons\/apple-touch-icon\.png" sizes="180x180">/);
+  assert.deepEqual(pngDim('icons/apple-touch-icon.png'), [180, 180]);
+  for (const meta of ['mobile-web-app-capable', 'apple-mobile-web-app-capable',
+    'apple-mobile-web-app-status-bar-style', 'apple-mobile-web-app-title', 'theme-color']) {
+    assert.ok(html.includes(`<meta name="${meta}"`), `index.html missing <meta name="${meta}">`);
+  }
 });

@@ -5,7 +5,8 @@ of **KP2027 (Kurikulum Persekolahan 2027)**. Reading, counting and getting to kn
 in Bahasa Melayu, built from the official KPM curriculum documents.
 
 Plain static site: no build step, no framework, no server, no accounts. Progress lives in
-`localStorage` on the device.
+`localStorage` on the device. Installable as a PWA (Android, iPad, desktop) and works offline
+after one online open — see *Pasang di tablet* below.
 
 **Live:** <https://jom-belajar.vercel.app> · **Code:** <https://github.com/suyyaf/jom-belajar>
 (public, `main`; the Vercel project is Git-connected, so a push to `main` deploys production).
@@ -245,8 +246,8 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 
 ```bash
 npm run check       # topic maps, item banks, reading passages, content audit
-npm run test:unit   # node --test tests/unit.mjs   (45 tests: scheduler, store, reading, progress, review, trace, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (237 checks in a real browser)
+npm run test:unit   # node --test tests/unit.mjs   (46 tests: scheduler, store, reading, progress, review, trace, PWA files, data integrity)
+npm run test:e2e    # tests/e2e.mjs                (268 checks in a real browser, incl. PWA install + offline)
 node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
@@ -293,9 +294,16 @@ are read back and checked field by field (`.json` and `.txt`), the copy button's
 is read, the clipboard is then forced to fail and the visible fallback box is checked, the page
 is reloaded and the gate re-answered wrong-then-right (no review entry before the gate; the
 flags survive the reload), and both flags are removed until the export buttons disable.
+It also checks the **PWA surface** in its own fresh browser context: the manifest and icons are
+served with the right types and sizes, `index.html` carries the iOS metas and the 180×180
+`apple-touch-icon`, and with `context.setOffline(true)` the app reloads from the service-worker
+cache, plays a whole daily set to the summary, serves the banks offline, refuses uncached
+files as network errors, falls back to the shell for an unknown path, keeps a fresh no-cache
+fetch ahead of a poisoned cache entry, and replaces the old and a stale cache when a bumped
+`CACHE` worker activates.
 Add `--shots <dir>` to save screenshots.
 
-`tests/security.mjs` is the privacy and injection probe (44 checks): it drives `<img onerror>` and
+`tests/security.mjs` is the privacy and injection probe (45 checks): it drives `<img onerror>` and
 `"><svg onload>` profile names through the form, the profile switcher, the parent gate, the
 parent progress view, the content-review view, the session, the summary and the album; checks
 that no review entry or flag control is in the DOM behind the gate and that tampered
@@ -331,10 +339,73 @@ Run it against the live site after a deploy: `node tests/security.mjs https://jo
   of the settings; nothing behind it is secret (it changes local settings and deletes a local
   profile).
 - **Service worker** (`sw.js`): caches same-origin GETs only, never cross-origin, and the cache
-  name carries the app version — bump both together. The question banks are fetched with
-  `cache: 'no-cache'` and go network-first, so an edited bank is never served stale.
+  name carries the app version — bump both together (`tests/unit.mjs` fails if `sw.js` and
+  `package.json` drift). `install` precaches the shell, every module, every data file, the
+  manifest and the icons; `activate` deletes every other cache. The question banks (and the
+  reading/topic JSON) are fetched with `cache: 'no-cache'` and go network-first, so an edited
+  bank is never served stale; the fresh response is written back to the cache before the page
+  receives it. Offline, a navigation that misses the cache gets `index.html`; any other
+  uncached request gets a network error, never `index.html` under a JSON/JS content type.
+- **Installable:** `manifest.webmanifest` (`standalone`, `start_url: ./`, `id`, `lang: ms`,
+  theme/background `#FFF8EC`, 192 + 512 `any` PNGs, a 512 `maskable` PNG and the SVG),
+  `index.html`'s manifest link, a 180×180 `apple-touch-icon.png` and the
+  `mobile-web-app-capable` / `apple-mobile-web-app-*` metas. The PNGs are generated from
+  `icons/icon.svg` by `scripts/make-icons.mjs` (full-bleed for `maskable` and iOS).
 - **Runtime dependencies: none.** `playwright` is a dev dependency pinned to an exact version
   (`1.64.0`) with a committed `package-lock.json`; `npm audit` reports 0 vulnerabilities.
+
+## Pasang di tablet (install + offline)
+
+The site is a PWA: a web manifest, PNG icons, iOS home-screen metas and a service worker
+(`sw.js`) that precaches the shell, every module, every data file, the manifest and the icons
+under one versioned cache (`jom-belajar-v0.6.0`). After one online open it runs from the
+device.
+
+**Android tablet (Chrome or Edge)**
+1. Open <https://jom-belajar.vercel.app> in Chrome.
+2. Menu `⋮` → **Add to Home screen** (newer Chrome: **Install app**) → **Install**.
+3. Open **Jom Belajar** from the home screen once while online — that load fills the cache.
+4. Turn on airplane mode and open it again: home, a daily set, Baca and the parent view all work.
+
+**iPad (Safari)**
+1. Open <https://jom-belajar.vercel.app> in Safari.
+2. **Share → Add to Home Screen → Add**. Safari ignores manifest icons: it uses
+   `icons/apple-touch-icon.png` (180×180) and the `apple-mobile-web-app-*` metas to launch the
+   app without browser chrome.
+3. Open the home-screen icon once while online, then try it in airplane mode.
+
+**Desktop (Chrome / Edge)**
+- Address-bar install icon → **Install**. A plain tab works offline too — same worker, same cache.
+
+**What the automated gate proves** (real Chromium, `npm run test:e2e`)
+- `manifest.webmanifest` is served as `application/manifest+json` with `name`, `short_name`,
+  `display: standalone`, `start_url`, `lang`, `theme_color`, `background_color` and `id`; the
+  192×192 and 512×512 `any` PNGs, the 512×512 `maskable` PNG and the 180×180 `apple-touch-icon`
+  return HTTP 200 as `image/png` and their PNG headers carry those exact dimensions; the
+  maskable and apple-touch icons are opaque at the corner while the `any` icon keeps
+  transparent rounded corners; `index.html` carries the manifest link, the apple-touch-icon
+  link and the `mobile-web-app-capable` / `apple-mobile-web-app-*` metas.
+- With `context.setOffline(true)`: the worker activates and its cache holds all 29 precached
+  assets; a reload opens the app from the cache; a whole 10-question daily set plays to the
+  summary and mints a sticker offline; the day survives another reload; the banks are served
+  from the cache on both the cache-first and the `no-cache` path; an uncached data file or
+  script is a network error, not `index.html`; an unknown navigation path falls back to the
+  cached shell.
+- Online: a `cache: 'no-cache'` bank fetch goes to the network even when the cache is poisoned
+  and replaces the cached copy. A worker installed with a bumped `CACHE` name fills the new
+  cache and deletes the previous cache plus a stale leftover — the app still opens offline
+  afterwards.
+
+**What it cannot prove — do this by hand on the tablet**
+- That Android shows the **Install app** prompt and puts the icon on the home screen.
+- That iPadOS **Share → Add to Home Screen** produces the icon and opens a stand-alone window
+  (Playwright drives Chromium only — it cannot reach Safari's install sheet).
+- That the icon looks right through the tablet launcher's mask, and that the **installed** app
+  (not just a browser tab) opens with airplane mode on.
+
+**Caveats.** Progress and the cache live on the device: a tablet low on storage, or someone
+clearing site data, can evict them (one online open restores the app; the progress is gone).
+Progress does not sync between the tablet and the desktop.
 
 ## Layout
 
@@ -354,16 +425,25 @@ js/review.js            parent content review: flags, browse filter, text + JSON
 data/curriculum/        KP2027 Tahun 1 topic maps
 data/items/             question banks (572 items)
 data/reading/           reading passages (10 BM + 8 English, 3 comprehension questions each)
+icons/                  icon.svg + generated PNGs (192, 512, maskable 512, apple-touch 180)
+manifest.webmanifest    PWA manifest (standalone, icons, colours)
+sw.js                   service worker: versioned precache, network-first data, offline fallback
 sources/kp2027/         extracted curriculum documents + manifest
-scripts/                validators, content audit, static server, stroke-plan check (`stroke-check.mjs`)
+scripts/                validators, content audit, static server, stroke-plan check (`stroke-check.mjs`),
+                        icon renderer (`make-icons.mjs`)
 tests/                  unit + e2e + security probe + `fake-speech.mjs` (silences the OS voice)
 vercel.json             response security headers (CSP, nosniff, referrer, permissions)
 docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
 ```
 
-## Known limits (v0.5)
+## Known limits (v0.6)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
+- **Install is verified in Chromium only.** The manifest, icons, metas and offline behaviour are
+  tested in Playwright; the actual "Add to Home Screen" / "Install app" tap on an Android tablet
+  and an iPad is manual (`Pasang di tablet` above lists the steps and what each check covers).
+  Storage eviction by the OS (low space, cleared site data) loses the offline cache and the
+  progress — nothing is synced or backed up.
 - The Bahasa Melayu voice is whatever the device has; recorded audio is the upgrade path
   (`audio` field already in the schema). Reading passages use browser speech only.
 - The stroke order is **guidance, not a KPM standard**: `js/strokes.js` was written from the

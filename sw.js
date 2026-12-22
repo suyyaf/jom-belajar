@@ -1,10 +1,14 @@
-const CACHE = 'jom-belajar-v0.5.0';
+const CACHE = 'jom-belajar-v0.6.0';
 const ASSETS = [
   './',
   './index.html',
   './css/app.css',
   './manifest.webmanifest',
   './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
   './js/app.js',
   './js/store.js',
   './js/scheduler.js',
@@ -44,19 +48,30 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
 
-  const put = (res) => {
+  // Cache the response before handing it to the page — a fire-and-forget put can
+  // lose the write when the worker is shut down between fetches.
+  const put = async (res) => {
     if (res.ok && res.type === 'basic') {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy));
+      try {
+        const c = await caches.open(CACHE);
+        await c.put(req, res.clone());
+      } catch { /* quota or a torn-down cache: serve the response anyway */ }
     }
     return res;
   };
+
+  // Offline fallback: a page navigation (or the root path) gets the cached app
+  // shell; any other uncached request — a script, a data file — is a real network
+  // error, never index.html under a JSON or JavaScript content type.
+  const offline = () => (req.mode === 'navigate'
+    ? caches.match('./index.html').then((hit) => hit || Response.error())
+    : Response.error());
 
   // The app fetches the question banks with `cache: 'no-cache'` — it wants fresh
   // data, so go to the network first and use the cached copy only when offline.
   if (req.cache === 'no-cache') {
     e.respondWith(
-      fetch(req).then(put).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))),
+      fetch(req).then(put).catch(() => caches.match(req).then((hit) => hit || offline())),
     );
     return;
   }
@@ -64,7 +79,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
-      return fetch(req).then(put).catch(() => caches.match('./index.html'));
+      return fetch(req).then(put).catch(offline);
     }),
   );
 });
