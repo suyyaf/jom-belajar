@@ -485,6 +485,45 @@ h1, h2, h3, p { margin: 0; }
 .rep-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .rep-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .rep-top strong { font-size: 16px; }
+.rev-jump { min-height: 40px; padding: 0 2px; font-size: 15px; font-weight: 700; color: var(--primary-ink); align-self: flex-start; }
+
+/* content review (parent) */
+.review { gap: 14px; }
+.rev-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+.review-pane { display: flex; flex-direction: column; gap: 12px; }
+.rev-subjects { gap: 8px; }
+.rev-query { font-size: 18px; min-height: 52px; }
+.rev-list { display: flex; flex-direction: column; gap: 12px; }
+.rev-item {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 14px; border-radius: 18px;
+  background: #FFFDF8; border: 1px solid var(--line);
+}
+.rev-item.is-flagged { background: var(--warm); border-color: #F3D9A2; }
+.rev-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rev-subject { font-size: 13px; font-weight: 800; color: var(--primary-ink); }
+.rev-id { font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rev-prompt { font-size: 18px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.rev-choices { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.rev-qa { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.rev-qa > div { display: flex; gap: 8px; }
+.rev-qa dt { flex: none; width: 74px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.rev-qa dd { margin: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.rev-flag { min-height: 48px; padding: 0 18px; font-size: 16px; align-self: flex-start; }
+.rev-flag.is-on { background: #FFE1A3; color: var(--warm-ink); box-shadow: 0 4px 0 rgba(138, 90, 0, 0.18); }
+.rev-export-actions { display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 560px) {
+  .rev-export-actions { flex-direction: row; flex-wrap: wrap; }
+  .rev-export-actions .btn { flex: 1 1 160px; }
+}
+.rev-fallback {
+  width: 100%; min-height: 200px; padding: 12px;
+  font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.45;
+  border-radius: var(--r-sm); border: 2px solid var(--line); background: #FFFDF8;
+  resize: vertical;
+}
+.rev-fallback:focus { border-color: var(--primary); outline: none; }
+.rev-fallback[hidden], #copyHint[hidden] { display: none; }
 
 /* ---------- toast ---------- */
 

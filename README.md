@@ -30,7 +30,7 @@ npm start          # http://localhost:4173
 | **Free practice** | Per subject, 8 questions, no sticker (stickers are only for finishing the day). |
 | **Baca (reading)** | 18 short passages — 10 Bahasa Melayu, 8 English — each read aloud with a `Baca` button, 2–4 new words with child-sized meanings, and 3 comprehension questions with `explain` feedback. Its own screen, separate from the daily set. |
 | **Rewards** | A sticker per finished day (30 in the album), a day streak. No timers, no failure states — a missed item just comes back. |
-| **Parent gate** | ⚙️ asks a multiplication question, then opens the **progress view** (per subject, per standard, weakest standards, last 7 days), daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). A soft gate, not a security boundary — see *Privacy & security*. |
+| **Parent gate** | ⚙️ asks a multiplication question, then opens the **progress view** (per subject, per standard, weakest standards, last 7 days), a **content review** of all 572 items (flag "Perlu disemak", list the flagged ones, export them for a teacher), daily size (6/10/14), auto-read toggle, an extra-round unlock and profile deletion (two-step confirm). A soft gate, not a security boundary — see *Privacy & security*. |
 
 ### The daily set
 
@@ -124,9 +124,39 @@ already stored — no network, no accounts. `js/progress.js` is pure and unit-te
   than a misleading 0 %.
 
 First attempts only: `days[date].answers` gets exactly one entry per item per day (a retry adds
-nothing), so a retry is never counted twice. The view is rendered only in the `parent` view —
-the child's screens never contain it; `tests/e2e.mjs` asserts it is absent before the gate opens
+nothing), so a retry is never counted twice. The view is rendered only in the `parent` view — the
+child's screens never contain it; `tests/e2e.mjs` asserts it is absent before the gate opens
 and after a wrong gate answer.
+
+### Semak kandungan (parent content review)
+
+The 572 items were authored by agents and have **not** been checked by a teacher. Behind the
+parent gate, `parent` → **Semak kandungan** → `review` view (never reachable from the child's
+screens) lets a parent or teacher go through them:
+
+- **Browse by subject** — 4 subject chips (BM 107 · Matematik 116 · English 95 · Alam dan Manusia
+  254), a search box (matches id, code, prompt, answer, explanation or the printed standard
+  wording), and a card per item: id, printed standard code, the standard's wording from
+  `data/curriculum/`, type in words, prompt, choices (mcq/listen), answer and explanation.
+- **Flag** — one "Perlu disemak" toggle per card (`aria-pressed`). The flag is stored on the
+  device as `review.flags[itemId] = 'YYYY-MM-DD'` (day it was marked). **Perlu ulang** rows in
+  the progress view also carry a `Semak soalan →` link that opens the review pre-filtered to
+  that standard's code — the quickest way to look at the items behind a weak standard. Nothing
+  was added to the child's session or summary.
+- **Flagged list + export** — the `Perlu disemak (n)` tab lists only the flagged items (each
+  card names its subject — the list mixes all four) and
+  offers three client-side exports: **Salin teks** (clipboard), **Muat turun .txt** (a plain
+  message for WhatsApp/email) and **Muat turun .json** (`jom-belajar-semak-<date>.json`, one row
+  per item with id, subject, code, standard wording, type, prompt, choices, answer, explain,
+  flaggedOn). The downloads are Blob URLs from the page itself — no network request, and the
+  e2e suite downloads both under the real CSP. If the clipboard is refused the same text is
+  shown in a visible, pre-selected text box with a hint to copy it by hand.
+- `js/review.js` is pure and unit-tested: `toggleFlag`, `reviewItems` (the browse filter),
+  `flaggedEntries` (bank order, stale ids skipped, standard wording attached), `exportText`,
+  `exportJson`. Flags live on the state next to `profiles`/`data`, **not** inside a profile's
+  bucket: a flag is about the content, not the child — deleting a profile keeps the list. Still
+  `jom-belajar:v1`, schema 1 (additive field, repaired on read in `store.reviewFlags` like
+  `profileData`; an older record gains an empty bucket).
 
 ## Curriculum
 
@@ -185,9 +215,9 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 
 ```bash
 npm run check       # topic maps, item banks, reading passages, content audit
-npm run test:unit   # node --test tests/unit.mjs   (37 tests: scheduler, store, reading, progress, trace, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (153 checks in a real browser)
-node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
+npm run test:unit   # node --test tests/unit.mjs   (42 tests: scheduler, store, reading, progress, review, trace, data integrity)
+npm run test:e2e    # tests/e2e.mjs                (217 checks in a real browser)
+node tests/security.mjs [url]   # 44 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
 
@@ -212,11 +242,21 @@ never steps backwards, that a missed-then-corrected question is scored on its fi
 that the feedback sheet does not overlap the question or its options, that the parent progress
 view is absent before the gate opens (and after a wrong gate answer), and that the trace guide
 paints its numbered start point, draws its ghost first stroke on the mask's ink and animates.
+It also walks the **content review** behind the gate: the `Perlu ulang` → `Semak soalan` jump
+pre-filters to the standard's code, the filter is cleared to all 107 BM items, a card shows
+code, standard wording, type, choices, answer and explanation, one BM and one Matematik item
+are flagged and stored with today's date, the flagged tab lists only those two, both downloads
+are read back and checked field by field (`.json` and `.txt`), the copy button's clipboard text
+is read, the clipboard is then forced to fail and the visible fallback box is checked, the page
+is reloaded and the gate re-answered wrong-then-right (no review entry before the gate; the
+flags survive the reload), and both flags are removed until the export buttons disable.
 Add `--shots <dir>` to save screenshots.
 
-`tests/security.mjs` is the privacy and injection probe (38 checks): it drives `<img onerror>` and
+`tests/security.mjs` is the privacy and injection probe (44 checks): it drives `<img onerror>` and
 `"><svg onload>` profile names through the form, the profile switcher, the parent gate, the
-session, the summary and the album; feeds the app corrupt and tampered `localStorage` records;
+parent progress view, the content-review view, the session, the summary and the album; checks
+that no review entry or flag control is in the DOM behind the gate and that tampered
+`review.flags` are repaired, feeds the app corrupt and tampered `localStorage` records;
 records every request a full daily session makes; and checks the response security headers.
 Run it against the live site after a deploy: `node tests/security.mjs https://jom-belajar.vercel.app`.
 
@@ -226,11 +266,13 @@ Run it against the live site after a deploy: `node tests/security.mjs https://jo
   scripts. A full daily session makes zero requests outside the site's own origin.
 - **What is stored on the device** (`localStorage`, key `jom-belajar:v1`, schema 1): the child's
   first name and chosen avatar, each item's box and due date, each day's set and answers, the
-  streak, the earned stickers, each passage's first-attempt answers, and the parent settings
-  (daily size, auto-read). Nothing else. Clearing site data deletes all of it. The parent
-  progress view stores nothing of its own: it is computed in the page from those same records,
-  and the only extra fetch is the four topic maps it already ships (`data/curriculum/*.json`,
-  same origin) for the wording of a standard.
+  streak, the earned stickers, each passage's first-attempt answers, the parent settings
+  (daily size, auto-read), and the parent's content-review flags (item id → date marked).
+  Nothing else. Clearing site data deletes all of it. The parent progress view stores nothing of
+  its own: it is computed in the page from those same records, and the only extra fetch is the
+  four topic maps it already ships (`data/curriculum/*.json`, same origin) for the wording of a
+  standard. The review export is built and downloaded in the page (a Blob and a hidden anchor) —
+  the app never uploads it; sending the file to a teacher is a manual step by the parent.
 - **Headers** — `vercel.json` (mirrored by `scripts/serve.mjs`, which reads the same file, so the
   e2e suite runs under the real policy): a strict `Content-Security-Policy` (`default-src 'self'`,
   `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`;
@@ -264,6 +306,7 @@ js/trace.js             glyph mask + stroke scoring + canvas wiring
 js/speech.js            speech synthesis wrapper (BM voice, English voice for BI passages)
 js/reading.js           reading passage logic: first attempt, resume, passage state (pure, unit-tested)
 js/progress.js          parent progress aggregation over days + item records (pure, unit-tested)
+js/review.js            parent content review: flags, browse filter, text + JSON export (pure, unit-tested)
 data/curriculum/        KP2027 Tahun 1 topic maps
 data/items/             question banks (572 items)
 data/reading/           reading passages (10 BM + 8 English, 3 comprehension questions each)
@@ -274,7 +317,7 @@ vercel.json             response security headers (CSP, nosniff, referrer, permi
 docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
 ```
 
-## Known limits (v0.3)
+## Known limits (v0.4)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
 - The Bahasa Melayu voice is whatever the device has; recorded audio is the upgrade path
@@ -287,6 +330,14 @@ docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading pass
   enforces the structure (reading-standard coverage, word counts, new words printed in the text,
   duplicate prompts, answer-position spread); it cannot judge whether a distractor is
   pedagogically good.
+- The 572 question-bank items are authored by agents too, not teacher-reviewed — which is what
+  the **Semak kandungan** review is for. It lets a parent flag an item and hand a teacher a list,
+  but the app cannot judge pedagogy itself, and the export is always a manual step (copy, or a
+  downloaded file the parent sends): there is no upload, no email, no account.
+- Review flags are per device, not per child: a flag belongs to the item (`review.flags`), so
+  switching profile or deleting one keeps the list. A flag whose item id is no longer in the
+  banks is ignored — skipped in the list, the counts and the export — and cannot be cleared from
+  the UI once the item is gone.
 - Reading progress shows a passage as siap once its 3 questions have been answered once; there
   is no per-passage mastery model and reading does not feed the daily spaced-repetition boxes.
 - The parent progress view reads first attempts from the daily day records only: free practice,

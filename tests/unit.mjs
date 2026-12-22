@@ -9,13 +9,17 @@ import {
   quotas, pickSet, applyAnswer, updateStreak, addDays, todayStr,
   INTERVALS, MAX_BOX, DEFAULT_WEIGHTS, STICKERS, nextSticker, mulberry32, shuffle,
 } from '../js/scheduler.js';
-import { emptyState, load, save, createProfile, deleteProfile, profileData, activeProfile, KEY } from '../js/store.js';
+import { emptyState, load, save, createProfile, deleteProfile, profileData, activeProfile, reviewFlags, KEY } from '../js/store.js';
 import {
   recordReading, sittingQueue, passageState, readingCounts, voiceLang, wordCount,
 } from '../js/reading.js';
 import {
   buildProgress, shortDate, compareCode, MIN_ATTEMPTS, WINDOW_DAYS, REPEAT_LIMIT,
 } from '../js/progress.js';
+import {
+  isFlagged, toggleFlag, reviewItems, flaggedEntries, exportJson, exportText,
+  SUBJECT_LABELS, TYPE_LABELS, EXPORT_KIND, EXPORT_VERSION,
+} from '../js/review.js';
 import { firstStrokeLeg, sampleMaskPoints, scorePoints, MASK, TOL } from '../js/trace.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -608,6 +612,141 @@ test('progress: compareCode sorts dotted codes numerically and shortDate reads B
   assert.equal(shortDate('2027-01-05'), '5 Jan');
   assert.equal(shortDate('nope'), '');
   assert.equal(shortDate(null), '');
+});
+
+// ---------------------------------------------------------------- content review (flags + export)
+
+const REVIEW_ITEMS = [
+  { id: 't1-bm-0001', subject: 'bm', code: '4.1.2', type: 'trace', prompt: "Surih huruf 'd'.", answer: 'd', explain: "Huruf 'd' ada garis tinggi di kanan." },
+  { id: 't1-bm-0002', subject: 'bm', code: '3.1.1', type: 'mcq', prompt: 'Pilih perkataan yang betul.', choices: ['Bola', 'Bela', 'Bula'], answer: 'Bola', explain: '' },
+  { id: 't1-math-0001', subject: 'math', code: '1.1.1', type: 'type', prompt: '3 + 4 = ?', answer: '7', explain: '3 dan 4 jadi 7.' },
+  { id: 't1-bi-0001', subject: 'bi', code: '3.1.1', type: 'listen', prompt: 'Listen and choose.', speak: 'cat', choices: ['cat', 'dog'], answer: 'cat', explain: 'The word is cat.' },
+  { id: 't1-adm-0001', subject: 'adm', code: '2.1.1', type: 'mcq', prompt: 'Bahagian tumbuhan yang menyerap air?', choices: ['Akar', 'Daun'], answer: 'Akar', explain: 'Akar menyerap air.' },
+];
+const STD_TEXT = { 'bm:4.1.2': 'Membentuk dan menekap abjad', 'bm:3.1.1': 'Membaca perkataan' };
+
+test('review: toggleFlag sets and clears without mutating the input, and needs a real date', () => {
+  const empty = {};
+  const a = toggleFlag(empty, 't1-bm-0001', '2026-12-22');
+  assert.deepEqual(empty, {}, 'the input object is untouched');
+  assert.deepEqual(a, { flags: { 't1-bm-0001': '2026-12-22' }, flagged: true });
+  assert.equal(isFlagged(a.flags, 't1-bm-0001'), true);
+  assert.equal(isFlagged(a.flags, 't1-bm-0002'), false);
+  const b = toggleFlag(a.flags, 't1-bm-0001', '2026-12-23');
+  assert.deepEqual(b, { flags: {}, flagged: false }, 'clearing needs no date check');
+  assert.deepEqual(a.flags, { 't1-bm-0001': '2026-12-22' }, 'the previous flags object is untouched');
+  assert.throws(() => toggleFlag({}, 't1-bm-0001', '22/12/2026'), /date/);
+  assert.throws(() => toggleFlag({}, 't1-bm-0001', ''), /date/);
+  assert.throws(() => toggleFlag({}, '', '2026-12-22'), /id/);
+  assert.equal(SUBJECT_LABELS.bm, 'Bahasa Melayu');
+  assert.equal(TYPE_LABELS.trace, 'Surih');
+});
+
+test('review: flaggedEntries lists flags in bank order with code, wording, answer and explain', () => {
+  // flag order is deliberately the reverse of bank order; one id no longer exists in the banks
+  const flags = { 't1-adm-0001': '2026-12-22', 't1-gone-9999': '2026-12-22', 't1-bm-0001': '2026-12-21' };
+  const entries = flaggedEntries({ items: REVIEW_ITEMS, flags, standardText: STD_TEXT });
+  assert.deepEqual(entries.map((e) => e.id), ['t1-bm-0001', 't1-adm-0001'], 'subject order, stale flag skipped');
+  const bm = entries[0];
+  assert.equal(bm.subjectName, 'Bahasa Melayu');
+  assert.equal(bm.code, '4.1.2');
+  assert.equal(bm.standard, 'Membentuk dan menekap abjad');
+  assert.equal(bm.type, 'trace');
+  assert.equal(bm.typeLabel, 'Surih');
+  assert.equal(bm.prompt, "Surih huruf 'd'.");
+  assert.equal(bm.answer, 'd');
+  assert.equal(bm.explain, "Huruf 'd' ada garis tinggi di kanan.");
+  assert.deepEqual(bm.choices, [], 'a trace item has no choices');
+  assert.equal(bm.flaggedOn, '2026-12-21');
+  assert.deepEqual(entries[1].choices, ['Akar', 'Daun']);
+  assert.equal(entries[1].standard, '', 'no wording for a code the map does not have');
+  assert.deepEqual(flaggedEntries({ items: REVIEW_ITEMS, flags: {} }), [], 'nothing flagged → empty list');
+});
+
+test('review: the browse filter picks a subject and matches code, answer or standard wording', () => {
+  const ids = (opts) => reviewItems({ items: REVIEW_ITEMS, ...opts }).map((i) => i.id);
+  assert.deepEqual(ids({ subject: 'bm' }), ['t1-bm-0001', 't1-bm-0002']);
+  assert.deepEqual(ids({ subject: 'bm', query: '4.1.2' }), ['t1-bm-0001'], 'code match');
+  assert.deepEqual(ids({ subject: 'bm', query: 'BOLA' }), ['t1-bm-0002'], 'answer match, case-insensitive');
+  assert.deepEqual(ids({ subject: 'bm', query: 'membaca perkataan', standardText: STD_TEXT }), ['t1-bm-0002'], 'standard wording match');
+  assert.deepEqual(ids({ subject: 'bm', query: 'zzzz' }), [], 'no match → empty');
+  assert.deepEqual(ids({ subject: 'adm', query: '  akar ' }), ['t1-adm-0001'], 'query is trimmed');
+  assert.equal(ids({}).length, REVIEW_ITEMS.length, 'no subject → the whole pool');
+});
+
+test('review: export text and JSON carry every flagged item and round-trip', () => {
+  const flags = { 't1-bm-0001': '2026-12-22', 't1-math-0001': '2026-12-22' };
+  const entries = flaggedEntries({ items: REVIEW_ITEMS, flags, standardText: STD_TEXT });
+
+  const json = JSON.parse(exportJson(entries, { today: '2026-12-22' }));
+  assert.equal(json.app, 'jom-belajar');
+  assert.equal(json.kind, EXPORT_KIND);
+  assert.equal(json.version, EXPORT_VERSION);
+  assert.equal(json.generated, '2026-12-22');
+  assert.equal(json.count, entries.length);
+  assert.deepEqual(json.items.map((i) => [i.id, i.subject, i.code, i.type, i.answer]), [
+    ['t1-bm-0001', 'bm', '4.1.2', 'trace', 'd'],
+    ['t1-math-0001', 'math', '1.1.1', 'type', '7'],
+  ]);
+  assert.equal(json.items[0].standard, 'Membentuk dan menekap abjad');
+  assert.equal(json.items[0].flaggedOn, '2026-12-22');
+  assert.equal('choices' in json.items[1], false, 'no empty choices array on a typed item');
+  assert.equal(exportJson([], { today: 'bad' }).includes('"generated": null'), true, 'a bad date is dropped, not invented');
+
+  const text = exportText(entries, { today: '2026-12-22' });
+  assert.match(text, /Jom Belajar — soalan perlu disemak/);
+  assert.match(text, /Dijana: 2026-12-22 · 2 soalan/);
+  assert.match(text, /1\. t1-bm-0001 · Bahasa Melayu · 4\.1\.2/);
+  assert.match(text, /Standard: Membentuk dan menekap abjad/);
+  assert.match(text, /Jenis   : Surih/);
+  assert.match(text, /Soalan  : Surih huruf 'd'\./);
+  assert.match(text, /Jawapan : d/);
+  assert.match(text, /Huraian : Huruf 'd' ada garis tinggi di kanan\./);
+  assert.match(text, /Ditanda : 2026-12-22/);
+  assert.match(text, /2\. t1-math-0001 · Matematik · 1\.1\.1/);
+  assert.ok(text.endsWith('\n'));
+
+  const mcq = flaggedEntries({ items: REVIEW_ITEMS, flags: { 't1-bi-0001': '2026-12-22' }, standardText: STD_TEXT });
+  assert.match(exportText(mcq, { today: '2026-12-22' }), /Pilihan : cat \| dog/, 'choices are listed for a listen item');
+});
+
+test('store: review flags are additive (no schema bump), repaired on load, and survive a profile delete', () => {
+  const st = fakeStorage();
+  // exactly what v0.3 wrote: schema 1, no `review` key anywhere
+  st.setItem(KEY, JSON.stringify({
+    schema: 1,
+    activeId: 'p_old',
+    profiles: [{ id: 'p_old', name: 'Adam', avatar: '🦊', year: 1, createdAt: 1, settings: { dailySize: 10 } }],
+    data: {
+      p_old: {
+        items: { 't1-bm-0001': { box: 2, seen: 3, wrong: 0, due: '2027-01-06', lastSeen: '2027-01-04' } },
+        days: { '2026-12-22': { ids: ['t1-bm-0001'], answers: { 't1-bm-0001': true }, done: true, sticker: '🌟' } },
+        streak: { count: 3, best: 3, lastDone: '2026-12-22' },
+        stickers: ['🌟'],
+      },
+    },
+  }));
+  const state = load(st);
+  assert.equal(state.schema, 1, 'no schema bump');
+  assert.deepEqual(reviewFlags(state), {}, 'an older record gains an empty flags bucket');
+  state.review.flags = toggleFlag(reviewFlags(state), 't1-bm-0001', '2026-12-22').flags;
+  assert.equal(save(state, st), true);
+  const again = load(st);
+  assert.deepEqual(reviewFlags(again), { 't1-bm-0001': '2026-12-22' }, 'the flag round-trips through storage');
+  assert.equal(profileData(again, 'p_old').streak.count, 3, 'streak survives');
+  assert.equal(profileData(again, 'p_old').days['2026-12-22'].done, true, 'the finished day survives');
+  deleteProfile(again, 'p_old');
+  assert.deepEqual(reviewFlags(again), { 't1-bm-0001': '2026-12-22' }, 'a flag is about the content, not the child');
+
+  // tampered values are dropped, never thrown on
+  const bad = JSON.parse(st.getItem(KEY));
+  bad.review = { flags: { ok: '2026-12-22', bad1: 'yesterday', bad2: 5, bad3: null, '': '2026-12-22' } };
+  st.setItem(KEY, JSON.stringify(bad));
+  assert.deepEqual(reviewFlags(load(st)), { ok: '2026-12-22' });
+  const broken = JSON.parse(st.getItem(KEY));
+  broken.review = 'nope';
+  st.setItem(KEY, JSON.stringify(broken));
+  assert.deepEqual(reviewFlags(load(st)), {}, 'a non-object review bucket is replaced, not fatal');
 });
 
 // ---------------------------------------------------------------- trace guidance + thresholds

@@ -15,9 +15,9 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 
 ```bash
 npm run check       # validate-topics + validate-items + validate-reading + audit (must be 0 flags)
-npm run test:unit   # node --test tests/unit.mjs (37 tests)
-npm run test:e2e    # tests/e2e.mjs (153 checks)
-node tests/security.mjs [url]   # 38 checks: escaping, malformed storage, egress, headers
+npm run test:unit   # node --test tests/unit.mjs (42 tests)
+npm run test:e2e    # tests/e2e.mjs (217 checks)
+node tests/security.mjs [url]   # 44 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
 ```
@@ -63,7 +63,23 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   `data/curriculum/t1-<subject>.json` (codes repeat across subjects — `1.1.1` is different in BM
   and Matematik). The topic-map fetch is `Promise.allSettled` and never blocks boot.
 - `js/quiz.js` — `isCorrect`, `orderedChoices` (deterministic shuffle per item id).
-- `js/app.js` — views welcome/home/session/summary/album/parent/baca + gate modal. Session keeps
+- `js/review.js` — pure parent content-review logic: `toggleFlag` (returns a new flags object
+  `{ itemId: 'YYYY-MM-DD' }`, throws on a bad date/id, input never mutated), `reviewItems`
+  (browse filter: subject + case-insensitive substring over id/code/prompt/answer/explain/standard
+  wording), `flaggedEntries` (flagged items in bank order — subject order then bank order — with
+  standard wording from `state.standardText`, stale ids skipped), `exportText` / `exportJson`
+  (`jom-belajar-semak-<date>.txt|.json`, JSON `kind: 'review-flags'`, version 1). `SUBJECT_LABELS`
+  is the single home of the subject display names — `js/app.js` builds its `SUBJECTS` from it.
+- `js/app.js` — views welcome/home/session/summary/album/baca/parent/**review** + gate modal.
+  `review` is the parent content-review view (`renderReview`): subject chips, search, one card
+  per item (id, code, wording, type, prompt, choices, answer, explain, `Perlu disemak` toggle),
+  and the `Perlu disemak (n)` tab with the flagged list + Salin teks / .txt / .json export.
+  Reached only from the parent view (`#reviewOpen` or a `Semak soalan →` button on a Perlu ulang
+  row, which opens it pre-filtered to that code); back returns to `parent`, never home. Its
+  session state is `state.review = { subject, tab, query }`; the flags themselves are
+  `state.db.review.flags` (store). Downloads are a Blob URL + hidden anchor (verified under the
+  real CSP by e2e); clipboard refusal shows `#copyFallback`, a visible pre-selected textarea.
+  Back to the session engine — it keeps
   `currentId`; the queue only shifts in `nextQuestion()`, and a miss sets `requeueNext`.
   `firstAnswers` freezes the first attempt per item (a retry never overwrites it); `startDaily`
   passes only the unanswered ids so `Sambung` resumes where the child stopped. Progress is
@@ -90,7 +106,7 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - `js/speech.js` — `pickVoice(lang)`: `ms` → ms then id voice, `en` → an English voice;
   `speak(text, { lang })`; `sayItem` uses `item.lang` (`'en'` for BI reading questions/passages).
 - `window.__jb` = test probe (`view`, `session`, `items`, `passages`). `items` stays the daily pool
-  (558); reading questions are not counted in it.
+  (572); reading questions are not counted in it.
 
 ## Content
 
@@ -116,7 +132,10 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   inline short arrays) — keep each file's own style when appending.
 - Items are authored, not teacher-reviewed: `npm run check` catches structure, duplicate prompts,
   listen-answer leaks, answer-position skew and arithmetic — not whether a distractor is
-  pedagogically good.
+  pedagogically good. That is the gap the parent **Semak kandungan** view exists to let a human
+  flag and export (`review.flags` on the store state: `{ itemId: 'YYYY-MM-DD' }`, top level, not
+  per profile — a flag is about the content; additive, still `jom-belajar:v1` schema 1, repaired
+  on read by `store.reviewFlags`).
 
 ## Traps already hit
 
@@ -142,6 +161,18 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - The parent progress view's "first attempts" come only from `days[date].answers`; `data.items`
   presence is "seen". Practice / extra / reading never write a day answer, and lifetime accuracy
   includes days outside the 7-day window (the window only bounds the three tiles).
+- The e2e context needs `permissions: ['clipboard-read', 'clipboard-write']` to read back the
+  copy button; the refusal path is then tested by redefining `navigator.clipboard.writeText` to
+  reject. Anchor-download of a Blob URL **does** work under the current CSP — `page.waitForEvent
+  ('download')` + `download.path()` reads the real file; no CSP directive covers downloads, so
+  no policy change was needed.
+- `renderReview` re-renders the whole view when a subject chip or the flag toggle is clicked, but
+  the search box filters `#revList.innerHTML` **in place** (typing must not lose input focus).
+  Flag buttons are re-wired after every in-place refresh (`wireFlagButtons`).
+- The review view is a separate `view` (`review`), not a section of `parent`: `window.__jb.view`
+  reports it, and `render()` guards it behind an active profile like every other view. Nothing
+  of it is in the DOM before the gate opens — security.mjs asserts `[data-testid=review-open]`
+  and `[data-testid=review-view]` are absent there.
 
 ## Deploy
 
@@ -150,10 +181,10 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.3.0'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.4.0'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (153 checks) and
-  `node tests/security.mjs https://jom-belajar.vercel.app` (38 checks incl. the response headers).
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (217 checks) and
+  `node tests/security.mjs https://jom-belajar.vercel.app` (44 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.
 
@@ -189,4 +220,5 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 `AGENTS.md` is approval-protected in the unattended kanban runs, so it lags this file: it still
 says `24 tests`, `62 checks`, `^1.64.0`, `280 items` and `jom-belajar-v0.1.2`. Fold these in the
 next time it is edited by hand (current numbers are in the Gate and Deploy sections above; the
-reading mode is in `docs/CONTENT-SCHEMA.md` §3 and README).
+reading mode is in `docs/CONTENT-SCHEMA.md` §3 and README; the content review is in README
+*Semak kandungan*).

@@ -11,12 +11,16 @@ import {
   READING_SUBJECTS, voiceLang, recordReading, sittingQueue, passageState, readingCounts,
 } from './reading.js';
 import { buildProgress, shortDate, MIN_ATTEMPTS } from './progress.js';
+import {
+  SUBJECT_LABELS, TYPE_LABELS, FLAG_LABEL, EXPORT_FILE_PREFIX,
+  isFlagged, toggleFlag, stdFor, reviewItems, flaggedEntries, exportText, exportJson,
+} from './review.js';
 
 const SUBJECTS = [
-  { id: 'bm', name: 'Bahasa Melayu', emoji: '📖' },
-  { id: 'math', name: 'Matematik', emoji: '🔢' },
-  { id: 'bi', name: 'English', emoji: '🔤' },
-  { id: 'adm', name: 'Alam dan Manusia', emoji: '🌱' },
+  { id: 'bm', name: SUBJECT_LABELS.bm, emoji: '📖' },
+  { id: 'math', name: SUBJECT_LABELS.math, emoji: '🔢' },
+  { id: 'bi', name: SUBJECT_LABELS.bi, emoji: '🔤' },
+  { id: 'adm', name: SUBJECT_LABELS.adm, emoji: '🌱' },
 ];
 const SUBJECT_BY_ID = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
 const AVATARS = ['🦊', '🐼', '🐨', '🦁', '🐱', '🐰', '🐸', '🐧', '🦄', '🐙'];
@@ -31,6 +35,7 @@ const state = {
   view: 'home',
   session: null,
   gate: null,
+  review: { subject: 'bm', tab: 'browse', query: '' },   // parent content-review view (session state only)
   bootError: null,
 };
 
@@ -166,6 +171,8 @@ function render() {
     renderAlbum(root, active());
   } else if (state.view === 'parent') {
     renderParent(root, active());
+  } else if (state.view === 'review' && state.review) {
+    renderReview(root, active());
   } else {
     renderHome(root, active());
   }
@@ -902,6 +909,8 @@ function renderParent(root, profile) {
   const prog = buildProgress({ items: state.items, data, today });
   const stdTitle = (st) => state.standardText.get(`${st.subject}:${st.code}`) || '';
   const pctOf = (st) => Math.round((st.correct / Math.max(1, st.attempts)) * 100);
+  const flags = store.reviewFlags(state.db);
+  const flaggedN = flaggedEntries({ items: state.items, flags, standardText: state.standardText }).length;
 
   const subjectBlocks = prog.subjects.map((s) => {
     const meta = SUBJECT_BY_ID[s.id];
@@ -944,6 +953,7 @@ function renderParent(root, profile) {
             <span class="rep-top"><strong>${esc(st.code)}</strong> <span class="tiny muted">${meta.emoji} ${esc(meta.name)}</span></span>
             ${stdTitle(st) ? `<span class="std-text">${esc(stdTitle(st))}</span>` : ''}
             <span class="tiny muted">${st.correct}/${st.attempts} betul · ${pctOf(st)}% cubaan pertama · terakhir ${esc(shortDate(st.lastSeen))}</span>
+            <button class="btn btn-ghost rev-jump" type="button" data-review-subject="${esc(st.subject)}" data-review-code="${esc(st.code)}" data-testid="repeat-open-${esc(st.subject)}-${esc(st.code)}">Semak soalan →</button>
           </span>
         </li>`;
       }).join('')}</ol>`
@@ -977,6 +987,12 @@ function renderParent(root, profile) {
       <h2 class="section-title" id="subjTitle">Ikut mata pelajaran</h2>
       <p class="note">Ketepatan = cubaan pertama dalam tugasan harian; ulangan tidak dikira dua kali. Dilihat = soalan yang sudah dicuba.</p>
       <div class="prog-subjects">${subjectBlocks}</div>
+    </section>
+
+    <section class="card parent-list" id="parentReview" data-testid="parent-review" aria-labelledby="reviewTitle">
+      <h2 class="section-title" id="reviewTitle">Semak kandungan</h2>
+      <p class="note">${state.items.length} soalan ditulis oleh mesin dan belum disemak guru. Baca setiap soalan, tanda &ldquo;${esc(FLAG_LABEL)}&rdquo; pada yang meragukan, dan hantar senarainya kepada guru — tiada apa-apa dihantar oleh aplikasi.</p>
+      <button class="btn btn-soft" id="reviewOpen" type="button" data-testid="review-open">Buka semakan soalan${flaggedN ? ` · ${flaggedN} ditanda` : ''}</button>
     </section>
 
     <section class="card parent-list">
@@ -1014,6 +1030,9 @@ function renderParent(root, profile) {
 
   byId('#backBtn', root)?.addEventListener('click', () => { state.view = 'home'; render(); });
 
+  byId('#reviewOpen', root)?.addEventListener('click', () => openReview());
+  byIdAll('[data-review-subject]', root).forEach((b) => b.addEventListener('click', () => openReview(b.dataset.reviewSubject, b.dataset.reviewCode)));
+
   byIdAll('[data-size]', root).forEach((b) => b.addEventListener('click', () => {
     profile.settings = { ...(profile.settings || {}), dailySize: Number(b.dataset.size) };
     persist();
@@ -1045,6 +1064,206 @@ function renderParent(root, profile) {
     state.view = 'home';
     render();
   });
+}
+
+// ---------------------------------------------------------------- content review (parent only)
+
+// Session state of the review view (which subject, which tab, the search text). The flags
+// themselves are persisted in state.db.review.flags (js/store.js).
+function reviewState() {
+  const rev = state.review || (state.review = { subject: 'bm', tab: 'browse', query: '' });
+  if (!SUBJECT_BY_ID[rev.subject]) rev.subject = SUBJECTS[0].id;
+  if (rev.tab !== 'flagged') rev.tab = 'browse';
+  if (typeof rev.query !== 'string') rev.query = '';
+  return rev;
+}
+
+function openReview(subject = null, code = '') {
+  const rev = reviewState();
+  rev.tab = 'browse';
+  if (subject && SUBJECT_BY_ID[subject]) rev.subject = subject;
+  rev.query = code || '';
+  state.view = 'review';
+  render();
+}
+
+function reviewCardHtml(it, flags, { showSubject = false } = {}) {
+  const flagged = isFlagged(flags, it.id);
+  const std = stdFor(state.standardText, it.subject, it.code);
+  const subjectLabel = showSubject ? (it.subjectName || SUBJECT_LABELS[it.subject] || it.subject) : '';
+  const choices = Array.isArray(it.choices) && it.choices.length
+    ? `<p class="rev-choices">Pilihan: ${it.choices.map((c) => esc(c)).join(' / ')}</p>`
+    : '';
+  return `<article class="rev-item${flagged ? ' is-flagged' : ''}" data-testid="rev-${esc(it.id)}" data-flagged="${flagged}">
+    <div class="rev-top">
+      ${subjectLabel ? `<span class="rev-subject">${esc(subjectLabel)}</span>` : ''}
+      <span class="rev-id">${esc(it.id)}</span>
+      ${it.code ? `<span class="std-code">${esc(it.code)}</span>` : ''}
+      <span class="pill">${esc(TYPE_LABELS[it.type] || it.type)}</span>
+    </div>
+    <p class="rev-prompt">${esc(it.prompt)}</p>
+    ${std ? `<p class="std-text">${esc(std)}</p>` : ''}
+    ${choices}
+    <dl class="rev-qa">
+      <div><dt>Jawapan</dt><dd>${esc(it.answer)}</dd></div>
+      <div><dt>Huraian</dt><dd>${it.explain ? esc(it.explain) : '—'}</dd></div>
+    </dl>
+    <button class="btn rev-flag${flagged ? ' is-on' : ''}" type="button" data-flag="${esc(it.id)}" aria-pressed="${flagged}" data-testid="flag-${esc(it.id)}">${flagged ? `✓ ${esc(FLAG_LABEL)}` : esc(FLAG_LABEL)}</button>
+  </article>`;
+}
+
+function reviewBrowseHtml(rev) {
+  const flags = store.reviewFlags(state.db);
+  const list = reviewItems({ items: state.items, subject: rev.subject, query: rev.query, standardText: state.standardText });
+  if (!list.length) {
+    return `<p class="note" data-testid="rev-no-match">Tiada soalan sepadan${rev.query ? ` dengan &ldquo;${esc(rev.query)}&rdquo;` : ''} dalam ${esc(SUBJECT_BY_ID[rev.subject].name)}.</p>`;
+  }
+  return list.map((it) => reviewCardHtml(it, flags)).join('');
+}
+
+function reviewFlaggedHtml() {
+  const flags = store.reviewFlags(state.db);
+  const entries = flaggedEntries({ items: state.items, flags, standardText: state.standardText });
+  if (!entries.length) {
+    return `<p class="note" data-testid="rev-empty">Belum ada soalan ditanda. Buka &ldquo;Semua soalan&rdquo;, baca soalan yang meragukan, dan tekan &ldquo;${esc(FLAG_LABEL)}&rdquo;.</p>`;
+  }
+  // The flagged list mixes subjects, so each card names its subject; the browse tab is already
+  // scoped by the subject chip and stays unlabelled.
+  return entries.map((e) => reviewCardHtml(e, flags, { showSubject: true })).join('');
+}
+
+function wireFlagButtons(root) {
+  byIdAll('[data-flag]', root).forEach((b) => b.addEventListener('click', () => flipFlag(b.dataset.flag)));
+}
+
+function flipFlag(id) {
+  const flags = store.reviewFlags(state.db);
+  const res = toggleFlag(flags, id, todayStr());
+  state.db.review.flags = res.flags;
+  persist();
+  toast(res.flagged ? 'Ditanda untuk disemak.' : 'Tanda dibuang.');
+  render();
+}
+
+// Client-side only: a Blob URL and a hidden anchor. Nothing leaves the page.
+function downloadFile(name, text, mime) {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function wireExport(root, entries, date) {
+  byId('#copyExport', root)?.addEventListener('click', async () => {
+    const body = exportText(entries, { today: date });
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(body);
+        copied = true;
+      }
+    } catch { copied = false; }
+    const fb = byId('#copyFallback', root);
+    const hint = byId('#copyHint', root);
+    if (copied) {
+      if (fb) fb.hidden = true;
+      if (hint) hint.hidden = true;
+      toast('Teks disalin.');
+      return;
+    }
+    // No clipboard (or denied): show the text selected so the parent can copy it by hand.
+    if (hint) hint.hidden = false;
+    if (fb) { fb.hidden = false; fb.value = body; fb.focus(); fb.select(); }
+    toast('Salin secara manual.');
+  });
+  byId('#dlTxt', root)?.addEventListener('click', () =>
+    downloadFile(`${EXPORT_FILE_PREFIX}-${date}.txt`, exportText(entries, { today: date }), 'text/plain;charset=utf-8'));
+  byId('#dlJson', root)?.addEventListener('click', () =>
+    downloadFile(`${EXPORT_FILE_PREFIX}-${date}.json`, exportJson(entries, { today: date }), 'application/json'));
+}
+
+// Parent-gated view: browse the item banks by subject, flag "Perlu disemak", list the
+// flagged items and export them for a teacher. Reached only from the parent view.
+function renderReview(root, profile) {
+  const rev = reviewState();
+  const flags = store.reviewFlags(state.db);
+  const entries = flaggedEntries({ items: state.items, flags, standardText: state.standardText });
+  const flaggedN = entries.length;
+  const browse = rev.tab === 'browse';
+  const date = todayStr();
+  const subjCount = (id) => state.items.filter((i) => i.subject === id).length;
+  const shown = browse
+    ? reviewItems({ items: state.items, subject: rev.subject, query: rev.query, standardText: state.standardText }).length
+    : 0;
+
+  root.innerHTML = `
+  <div class="screen review" data-testid="review-view">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Balik ke ibu bapa">←</button>
+      <div class="hello">
+        <h1>Semak kandungan</h1>
+        <p><span data-testid="rev-count">${flaggedN}</span> daripada ${state.items.length} soalan ditanda · ${esc(profile.name)}</p>
+      </div>
+    </header>
+
+    <div class="rev-tabs">
+      <button class="chip ${browse ? 'is-on' : ''}" id="tabBrowse" type="button" data-testid="rev-tab-browse" aria-pressed="${browse}">Semua soalan</button>
+      <button class="chip ${browse ? '' : 'is-on'}" id="tabFlagged" type="button" data-testid="rev-tab-flagged" aria-pressed="${!browse}">${esc(FLAG_LABEL)} (${flaggedN})</button>
+    </div>
+
+    ${browse ? `
+    <section class="card review-pane" id="reviewBrowse" data-testid="review-browse">
+      <p class="note">Setiap soalan di sini ditulis oleh mesin dan belum disemak guru. Baca soalan, jawapan dan huraiannya; tekan &ldquo;${esc(FLAG_LABEL)}&rdquo; pada yang meragukan.</p>
+      <div class="years rev-subjects">
+        ${SUBJECTS.map((s) => `<button class="chip ${rev.subject === s.id ? 'is-on' : ''}" type="button" data-rev-subject="${s.id}" data-testid="rev-subject-${s.id}" aria-pressed="${rev.subject === s.id}">${esc(s.name)} · ${subjCount(s.id)}</button>`).join('')}
+      </div>
+      <input class="input rev-query" id="revQuery" type="search" autocomplete="off" placeholder="Cari kod, soalan atau jawapan" aria-label="Cari soalan" value="${esc(rev.query)}">
+      <p class="tiny muted" id="revShown" data-testid="rev-shown">${shown} soalan ditunjukkan</p>
+      <div class="rev-list" id="revList" data-testid="rev-list">${reviewBrowseHtml(rev)}</div>
+    </section>` : `
+    <section class="card review-pane" id="reviewFlagged" data-testid="review-flagged-pane">
+      <h2 class="section-title">Senarai untuk guru</h2>
+      <p class="note">Semua ini kekal di peranti ini. Salin teks atau muat turun fail, kemudian hantar kepada guru — aplikasi tidak menghantar apa-apa.</p>
+      <div class="rev-export-actions">
+        <button class="btn btn-primary" id="copyExport" type="button" data-testid="copy-export" ${flaggedN ? '' : 'disabled'}>Salin teks</button>
+        <button class="btn" id="dlTxt" type="button" data-testid="dl-txt" ${flaggedN ? '' : 'disabled'}>Muat turun .txt</button>
+        <button class="btn" id="dlJson" type="button" data-testid="dl-json" ${flaggedN ? '' : 'disabled'}>Muat turun .json</button>
+      </div>
+      <p class="note" id="copyHint" data-testid="copy-hint" hidden>Salin secara manual: tekan dan tahan dalam kotak di bawah, kemudian pilih &ldquo;Salin&rdquo;.</p>
+      <textarea class="rev-fallback" id="copyFallback" data-testid="copy-fallback" readonly hidden aria-label="Teks untuk disalin"></textarea>
+      <div class="rev-list" id="revList" data-testid="rev-flagged-list">${reviewFlaggedHtml()}</div>
+    </section>`}
+  </div>`;
+
+  byId('#backBtn', root)?.addEventListener('click', () => { state.view = 'parent'; render(); });
+  byId('#tabBrowse', root)?.addEventListener('click', () => { rev.tab = 'browse'; render(); });
+  byId('#tabFlagged', root)?.addEventListener('click', () => { rev.tab = 'flagged'; render(); });
+
+  if (browse) {
+    byIdAll('[data-rev-subject]', root).forEach((b) => b.addEventListener('click', () => {
+      rev.subject = b.dataset.revSubject;
+      render();
+    }));
+    // Typing filters the list in place (the whole view is not re-rendered, so the input keeps focus).
+    byId('#revQuery', root)?.addEventListener('input', (e) => {
+      rev.query = e.target.value;
+      const list = byId('#revList', root);
+      // reviewBrowseHtml escapes every interpolated value with esc() (repo data or user text).
+      if (list) list.innerHTML = reviewBrowseHtml(rev);
+      const n = reviewItems({ items: state.items, subject: rev.subject, query: rev.query, standardText: state.standardText }).length;
+      const shownEl = byId('#revShown', root);
+      if (shownEl) shownEl.textContent = `${n} soalan ditunjukkan`;
+      wireFlagButtons(root);
+    });
+  } else {
+    wireExport(root, entries, date);
+  }
+  wireFlagButtons(root);
 }
 
 // ---------------------------------------------------------------- go

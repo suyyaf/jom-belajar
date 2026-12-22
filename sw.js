@@ -1,4 +1,4 @@
-const CACHE = 'jom-belajar-v0.3.0';
+const CACHE = 'jom-belajar-v0.4.0';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/speech.js',
   './js/reading.js',
   './js/progress.js',
+  './js/review.js',
   './data/curriculum/t1-bm.json',
   './data/curriculum/t1-math.json',
   './data/curriculum/t1-bi.json',

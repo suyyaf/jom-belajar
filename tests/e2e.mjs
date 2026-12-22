@@ -19,6 +19,14 @@ for (const s of ['bm', 'math', 'bi', 'adm']) {
 }
 const bmItems = [...itemsById.values()].filter((it) => it.subject === 'bm').length;
 const bankTotal = itemsById.size;
+// Printed standard wording, keyed 'subject:code' exactly as js/app.js builds it.
+const stdText = new Map();
+for (const s of ['bm', 'math', 'bi', 'adm']) {
+  const topics = JSON.parse(readFileSync(join(root, 'data', 'curriculum', `t1-${s}.json`), 'utf8'));
+  for (const th of topics.themes) for (const sub of th.subthemes) for (const std of sub.standards) {
+    if (std && std.code && std.text) stdText.set(`${topics.subject}:${std.code}`, std.text);
+  }
+}
 // Reading comprehension questions answer through the same machinery, so the
 // helpers can find them here too — but they are NOT part of the daily pool.
 for (const s of ['bm', 'bi']) {
@@ -178,7 +186,7 @@ async function noOverflow(page, label) {
 async function run() {
   await ensureServer();
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -582,6 +590,152 @@ async function run() {
   ok((await progTxt('[data-testid=acc-math]')).trim() === 'Tiada cubaan', 'a subject with no attempts says so instead of 0%');
   await shot(page, '31-parent-progress-history-mobile');
   await noOverflow(page, 'parent progress with history');
+
+  console.log('\n■ content review — flag, list, export (parent gate only)');
+  ok(await page.locator('[data-testid=review-open]').count() === 1, 'the parent view offers the content-review entry');
+  ok(await page.locator('[data-testid=review-view]').count() === 0, 'no content-review view is rendered inside the parent view');
+  // quick jump from a weak standard: Perlu ulang → review, pre-filtered to that code
+  const bm412 = [...itemsById.values()].filter((it) => it.subject === 'bm' && it.code === '4.1.2');
+  await page.click('[data-testid="repeat-open-bm-4.1.2"]');
+  await page.waitForSelector('[data-testid=review-view]');
+  ok((await page.evaluate(() => window.__jb.view)) === 'review', 'the review view opens from the Perlu ulang row');
+  ok((await page.inputValue('#revQuery')) === '4.1.2', 'the jump pre-fills the code filter');
+  ok(await page.locator('.rev-item').count() === bm412.length, `the code filter shows the ${bm412.length} BM 4.1.2 items (got ${await page.locator('.rev-item').count()})`);
+  ok((await page.locator('[data-testid=rev-shown]').innerText()).startsWith(`${bm412.length} soalan`), 'the match count is shown');
+
+  // clear the filter → the whole BM bank
+  await page.fill('#revQuery', '');
+  await page.waitForTimeout(80);
+  ok(await page.locator('.rev-item').count() === bmItems, `clearing the filter shows all ${bmItems} BM items (got ${await page.locator('.rev-item').count()})`);
+  ok((await page.locator('[data-testid=rev-shown]').innerText()).startsWith(`${bmItems} soalan`), 'the counter follows the filter');
+  const it1 = itemsById.get('t1-bm-0001');
+  const card1 = await page.locator('[data-testid="rev-t1-bm-0001"]').innerText();
+  ok(card1.includes(it1.prompt), 'a review card shows the prompt');
+  ok(card1.includes('1.1.1'), 'a review card shows the printed standard code');
+  ok(card1.includes(stdText.get('bm:1.1.1')), 'a review card shows the printed standard wording');
+  ok(/Dengar & pilih/.test(card1), 'a review card shows the item type in words');
+  ok(card1.includes(`Pilihan: ${it1.choices.join(' / ')}`), 'a listen item lists its choices');
+  ok(card1.includes(`Jawapan`) && card1.includes(it1.answer), 'a review card shows the answer');
+  ok(card1.includes(it1.explain), 'a review card shows the explanation');
+  await shot(page, '32-parent-review-browse-mobile');
+  await noOverflow(page, 'parent review browse');
+
+  // flag one BM and one Matematik item
+  const readFlags = () => page.evaluate(() => JSON.parse(localStorage.getItem('jom-belajar:v1')).review.flags);
+  ok(await page.getAttribute('[data-testid="flag-t1-bm-0001"]', 'aria-pressed') === 'false', 'an unflagged item says aria-pressed=false');
+  await page.click('[data-testid="flag-t1-bm-0001"]');
+  await page.waitForTimeout(120);
+  ok(await page.getAttribute('[data-testid="flag-t1-bm-0001"]', 'aria-pressed') === 'true', 'flagging sets aria-pressed=true');
+  ok((await page.locator('[data-testid="rev-t1-bm-0001"]').getAttribute('data-flagged')) === 'true', 'the card is marked as flagged');
+  let fl = await readFlags();
+  ok(fl['t1-bm-0001'] === seedDay.today, `the flag is stored with today's date (${JSON.stringify(fl)})`);
+  ok((await page.locator('[data-testid=rev-count]').innerText()).trim() === '1', 'the header counts the flagged item');
+  ok((await page.locator('[data-testid=rev-tab-flagged]').innerText()).includes('(1)'), 'the flagged tab shows the count');
+
+  const mathCount = [...itemsById.values()].filter((it) => it.subject === 'math').length;
+  await page.click('[data-testid=rev-subject-math]');
+  await page.waitForSelector('[data-testid="rev-t1-math-0001"]');
+  ok(await page.locator('.rev-item').count() === mathCount, `the Matematik tab shows ${mathCount} items (got ${await page.locator('.rev-item').count()})`);
+  const itM = itemsById.get('t1-math-0001');
+  const cardM = await page.locator('[data-testid="rev-t1-math-0001"]').innerText();
+  ok(cardM.includes(itM.prompt) && cardM.includes(itM.answer), 'a Matematik card shows its prompt and answer');
+  await page.click('[data-testid="flag-t1-math-0001"]');
+  await page.waitForTimeout(120);
+  fl = await readFlags();
+  ok(Object.keys(fl).length === 2 && fl['t1-math-0001'] === seedDay.today, `a second flag from another subject is stored (${JSON.stringify(fl)})`);
+
+  // the flagged list
+  await page.click('[data-testid=rev-tab-flagged]');
+  await page.waitForSelector('[data-testid=review-flagged-pane]');
+  ok((await page.locator('[data-testid=rev-count]').innerText()).trim() === '2', 'the flagged tab header counts 2');
+  ok(await page.locator('.rev-item').count() === 2, `the flagged list shows only the flagged items (got ${await page.locator('.rev-item').count()})`);
+  ok(await page.locator('[data-testid="rev-t1-bm-0001"]').count() === 1 && await page.locator('[data-testid="rev-t1-math-0001"]').count() === 1, 'both flagged items are listed (subject order)');
+  const flCard = await page.locator('[data-testid="rev-t1-bm-0001"]').innerText();
+  ok(flCard.includes(stdText.get('bm:1.1.1')) && flCard.includes(it1.prompt) && flCard.includes(it1.explain), 'a flagged card carries wording, prompt and explanation');
+  ok(flCard.includes('Bahasa Melayu'), `a flagged card names its subject (got "${flCard.replace(/\n+/g, ' · ')}")`);
+  const flCardM = await page.locator('[data-testid="rev-t1-math-0001"]').innerText();
+  ok(flCardM.includes('Matematik'), 'the Matematik flagged card names its subject too');
+  ok(!card1.includes('Bahasa Melayu'), 'the browse card stays unlabelled (the subject chip already scopes it)');
+  await shot(page, '33-parent-review-flagged-mobile');
+  await noOverflow(page, 'parent review flagged');
+
+  // export: .json download (client-side Blob, under the real CSP)
+  const [dlJson] = await Promise.all([page.waitForEvent('download'), page.click('[data-testid=dl-json]')]);
+  ok(dlJson.suggestedFilename() === `jom-belajar-semak-${seedDay.today}.json`, `the .json download is dated (${dlJson.suggestedFilename()})`);
+  const exJson = JSON.parse(readFileSync(await dlJson.path(), 'utf8'));
+  ok(exJson.app === 'jom-belajar' && exJson.kind === 'review-flags' && exJson.version === 1, 'export JSON header: app, kind, version');
+  ok(exJson.generated === seedDay.today && exJson.count === 2, `export JSON: generated date and count (${exJson.generated}, ${exJson.count})`);
+  ok(exJson.items.length === 2 && exJson.items[0].id === 't1-bm-0001' && exJson.items[1].id === 't1-math-0001', 'export JSON lists both items in bank order');
+  const ex1 = exJson.items[0];
+  ok(ex1.subject === 'bm' && ex1.subjectName === 'Bahasa Melayu' && ex1.code === '1.1.1' && ex1.type === 'listen', 'export JSON row: subject, code, type');
+  ok(ex1.prompt === it1.prompt && ex1.answer === it1.answer && ex1.explain === it1.explain, 'export JSON row: prompt, answer, explain');
+  ok(ex1.standard === stdText.get('bm:1.1.1'), 'export JSON row: the printed standard wording');
+  ok(ex1.flaggedOn === seedDay.today && Array.isArray(ex1.choices) && ex1.choices.length >= 2, 'export JSON row: flagged date and choices');
+  ok(exJson.items[1].id === 't1-math-0001' && exJson.items[1].answer === itM.answer && !('choices' in exJson.items[1]), 'export JSON row: the Matematik item, no empty choices');
+
+  // export: .txt download
+  const [dlTxt] = await Promise.all([page.waitForEvent('download'), page.click('[data-testid=dl-txt]')]);
+  ok(dlTxt.suggestedFilename() === `jom-belajar-semak-${seedDay.today}.txt`, `the .txt download is dated (${dlTxt.suggestedFilename()})`);
+  const exTxt = readFileSync(await dlTxt.path(), 'utf8');
+  ok(exTxt.includes('Jom Belajar — soalan perlu disemak') && exTxt.includes('2 soalan'), 'the .txt opens with its title and count');
+  ok(exTxt.includes('t1-bm-0001 · Bahasa Melayu · 1.1.1') && exTxt.includes(it1.prompt) && exTxt.includes(`Jawapan : ${it1.answer}`), 'the .txt carries id, subject, code, prompt and answer');
+  ok(exTxt.includes(`Standard: ${stdText.get('bm:1.1.1')}`) && exTxt.includes(`Huraian : ${it1.explain}`), 'the .txt carries the standard wording and explanation');
+  ok(exTxt.includes('t1-math-0001 · Matematik ·'), 'the .txt carries the second flagged item');
+
+  // export: copy to clipboard, then the visible fallback when the clipboard is refused
+  await page.click('[data-testid=copy-export]');
+  await page.waitForTimeout(150);
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  ok(clip.includes('t1-bm-0001') && clip.includes(it1.prompt) && clip.includes(`Jawapan : ${it1.answer}`), 'Salin teks puts the same text on the clipboard');
+  ok(await page.locator('[data-testid=copy-fallback]').isHidden(), 'the manual-copy box stays hidden when the clipboard worked');
+  await page.evaluate(() => { Object.defineProperty(navigator.clipboard, 'writeText', { value: () => Promise.reject(new Error('denied')), configurable: true }); });
+  await page.click('[data-testid=copy-export]');
+  await page.waitForFunction(() => { const t = document.querySelector('[data-testid=copy-fallback]'); return t && !t.hidden && t.value.length > 40; });
+  ok(await page.locator('[data-testid=copy-fallback]').isVisible(), 'when the clipboard is refused the text box appears');
+  const fbText = await page.inputValue('[data-testid=copy-fallback]');
+  ok(fbText.includes('t1-bm-0001') && fbText.includes(`Jawapan : ${it1.answer}`), 'the fallback box holds the export text');
+  ok(await page.locator('[data-testid=copy-hint]').isVisible(), 'the fallback explains how to copy by hand');
+  await shot(page, '34-parent-review-export-fallback-mobile');
+  await noOverflow(page, 'parent review export fallback');
+
+  // the gate again on a reloaded page: nothing of the review is reachable without it, flags persist
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('#bacaBtn');
+  ok(await page.locator('[data-testid=review-view]').count() === 0 && await page.locator('[data-testid=review-open]').count() === 0, 'after a reload the child screen has no review entry or view');
+  ok(await page.locator('[data-testid="flag-t1-bm-0001"]').count() === 0, 'no flag control on the child screen');
+  await page.click('#parentBtn');
+  await page.waitForSelector('.gate-q');
+  const qr = await page.locator('.gate-q').textContent();
+  const [ra, rb] = qr.match(/\d+/g).map(Number);
+  await page.fill('#gateInput', String(ra * rb + 1));
+  await page.click('#gateOk');
+  ok(await page.locator('[data-testid=review-open]').count() === 0 && (await page.evaluate(() => window.__jb.view)) === 'home', 'a wrong gate answer still shows no review entry');
+  await page.fill('#gateInput', String(ra * rb));
+  await page.click('#gateOk');
+  await page.waitForSelector('#parentProgress');
+  ok((await page.locator('#reviewOpen').innerText()).includes('2 ditanda'), `the parent entry counts the 2 stored flags (got "${(await page.locator('#reviewOpen').innerText()).trim()}")`);
+
+  // unflag both → the flagged list empties and export disables
+  await page.click('#reviewOpen');
+  await page.waitForSelector('[data-testid=review-view]');
+  ok((await page.locator('[data-testid=rev-count]').innerText()).trim() === '2', 'the 2 flags survived the reload');
+  await page.click('[data-testid=rev-tab-flagged]');
+  await page.waitForSelector('[data-testid="rev-t1-bm-0001"]');
+  await page.click('[data-testid="flag-t1-bm-0001"]');
+  await page.waitForTimeout(120);
+  fl = await readFlags();
+  ok(!('t1-bm-0001' in fl) && 't1-math-0001' in fl, `unflagging removes it from storage (${JSON.stringify(fl)})`);
+  ok(await page.locator('.rev-item').count() === 1 && (await page.locator('[data-testid=rev-count]').innerText()).trim() === '1', 'the flagged list and the header drop to 1');
+  await page.click('[data-testid="flag-t1-math-0001"]');
+  await page.waitForTimeout(120);
+  ok(await page.locator('[data-testid=rev-empty]').count() === 1, 'an empty flagged list says so in words');
+  ok(await page.locator('[data-testid=dl-json]').isDisabled() && await page.locator('[data-testid=dl-txt]').isDisabled() && await page.locator('[data-testid=copy-export]').isDisabled(), 'export buttons are disabled with nothing flagged');
+  await page.click('[data-testid=rev-tab-browse]');
+  await page.waitForSelector('#revQuery');
+  await page.click('#backBtn');
+  await page.waitForSelector('#parentProgress');
+  ok((await page.locator('#reviewOpen').innerText()).includes('ditanda') === false, 'the parent entry shows no flag count once empty');
+  ok((await page.evaluate(() => window.__jb.view)) === 'parent', 'back from the review view returns to the parent view, not home');
   await page.click('#backBtn');
   await page.waitForSelector('#bacaBtn');
 

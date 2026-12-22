@@ -172,7 +172,8 @@ async function run() {
   await page.waitForSelector('.gate-q');
   ok((await state(page)).view === 'home', 'gate: view stays home while the gate is open');
   const leaked = await page.evaluate(() =>
-    ['#speakToggle', '#deleteBtn', '[data-size]', '#extraBtn'].filter((s) => document.querySelector(s)).length);
+    ['#speakToggle', '#deleteBtn', '[data-size]', '#extraBtn', '[data-testid=review-open]', '[data-testid=review-view]']
+      .filter((s) => document.querySelector(s)).length);
   ok(leaked === 0, 'gate: no parent control is in the DOM behind the gate');
   await page.fill('#gateInput', '0');
   await page.click('#gateOk');
@@ -187,6 +188,16 @@ async function run() {
   ok((await state(page)).view === 'parent', 'gate: correct answer opens the parent view');
   ok(clean(await probe(page)), 'parent view: payloads inert');
   ok((await page.locator('.hello').textContent()).includes('<img src=x'), 'parent view: evil name shown as text');
+
+  // the content-review view (also behind the gate) renders the evil name as text only
+  await page.click('[data-testid=review-open]');
+  await page.waitForSelector('[data-testid=review-view]');
+  ok(clean(await probe(page)), 'content review: payloads inert');
+  ok((await page.locator('.hello').textContent()).includes('<img src=x'), 'content review: evil name shown as text');
+  ok((await state(page)).view === 'review', 'content review: reached only from the parent view');
+  await page.click('#backBtn');
+  await page.waitForSelector('#parentProgress');
+  ok((await state(page)).view === 'parent', 'content review: back goes to the parent view');
 
   // session + summary with the evil name
   await page.click('#backBtn');
@@ -235,6 +246,8 @@ async function run() {
     ['day ids unknown / non-string', wrap({ days: { [today]: { ids: ['nope', 42, null], answers: {}, done: false } } })],
     ['items is an array, stickers a string, streak a number', wrap({ items: [], stickers: 'x', streak: 5 })],
     ['item record is a string', wrap({ items: { 'bm-001': 'garbage' }, days: {}, stickers: [] })],
+    ['review flags tampered', wrap({ items: {}, days: {} }, { review: { flags: { 't1-bm-0001': 'nope', x: 5, y: null } } })],
+    ['review bucket is a string', wrap({ items: {}, days: {} }, { review: 'garbage' })],
   ];
   for (const [label, raw] of cases) {
     errors = [];

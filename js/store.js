@@ -5,8 +5,10 @@ export const KEY = 'jom-belajar:v1';
 export const SCHEMA = 1;
 
 export function emptyState() {
-  return { schema: SCHEMA, activeId: null, profiles: [], data: {} };
+  return { schema: SCHEMA, activeId: null, profiles: [], data: {}, review: { flags: {} } };
 }
+
+const FLAG_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isObj(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -31,6 +33,7 @@ export function load(storage) {
     if (!validShape(parsed)) return emptyState();
     // every profile must have a data bucket
     for (const p of parsed.profiles) if (!isObj(parsed.data[p.id])) parsed.data[p.id] = emptyProfileData();
+    reviewFlags(parsed);
     return parsed;
   } catch {
     return emptyState();
@@ -112,6 +115,19 @@ export function profileData(state, id) {
     for (const [q, ok] of Object.entries(v.answers)) if (typeof ok !== 'boolean') delete v.answers[q];
   }
   return d;
+}
+
+// Parent content-review flags: { itemId: 'YYYY-MM-DD' } on the state (not inside a profile's
+// bucket — a flag is about the content, not about a child). Additive after schema 1 shipped,
+// so no schema/key bump; an older record simply gains an empty bucket. Repaired on every
+// read like profileData: a value that is not a date is dropped, never thrown on.
+export function reviewFlags(state) {
+  if (!isObj(state.review)) state.review = { flags: {} };
+  if (!isObj(state.review.flags)) state.review.flags = {};
+  for (const [id, on] of Object.entries(state.review.flags)) {
+    if (!id || typeof on !== 'string' || !FLAG_DATE.test(on)) delete state.review.flags[id];
+  }
+  return state.review.flags;
 }
 
 export function setActive(state, id) {
