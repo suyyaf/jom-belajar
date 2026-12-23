@@ -1,4 +1,4 @@
-const CACHE = 'jom-belajar-v0.6.1';
+const CACHE = 'jom-belajar-v0.6.2';
 const ASSETS = [
   './',
   './index.html',

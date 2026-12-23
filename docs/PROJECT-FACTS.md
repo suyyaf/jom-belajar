@@ -10,7 +10,7 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
   (question banks). Schemas: `docs/CONTENT-SCHEMA.md`.
 - State: `localStorage` key `jom-belajar:v1`, schema 1 (`js/store.js`).
 - `sw.js` (service worker) — cache name holds the version; bump both it and `package.json`
-  together (`tests/unit.mjs` fails if they drift). Cache v0.6.1 precaches 29 assets (shell,
+  together (`tests/unit.mjs` fails if they drift). Cache v0.6.2 precaches 29 assets (shell,
   every module, every data file, manifest, 4 icon files). (PWA details below.)
 
 ## PWA (install + offline)
@@ -50,7 +50,7 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 ```bash
 npm run check       # validate-topics + validate-items + validate-reading + audit (must be 0 flags)
 npm run test:unit   # node --test tests/unit.mjs (46 tests)
-npm run test:e2e    # tests/e2e.mjs (307 checks)
+npm run test:e2e    # tests/e2e.mjs (316 checks)
 node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
@@ -223,6 +223,35 @@ implements it. Where the code now lives:
   `days[today]` in localStorage to force a listen item, a trace item (`t1-bm-0100`) and a math
   pictograph (`t1-math-0013`), so it does not depend on what the daily picker draws that day.
 
+## UI review follow-up (v0.6.2, second flash pass)
+
+`docs/UI-REVIEW.md` Part 4. All 19 views re-shot at 390×844 / 768×1024 / 1280×800 (57 shots) and
+compared against the Part 2 acceptance checks; five defects the checks had missed, fixed here:
+
+- `.avatar-chip { padding: 0; min-width: 0 }` — the UA button padding/min-width stopped the 5
+  `1fr` tracks shrinking below min-content, so at 390px the avatar grid was 336px inside a 313px
+  content box and the fifth column overhung the card (card `scrollWidth` 356 > `clientWidth` 352).
+  Now 54px chips and grid right edge = content edge.
+- `.avatar-grid { max-width: 460px }` — at 768/1280 the `aspect-ratio: 1` chips had ballooned to
+  126/148px tiles around a 36px emoji; 84px from 560px up.
+- `@media (max-width: 440px) { .type-row .input::placeholder { font-size: 17px; letter-spacing: 0 } }`
+  — at 26px + 1px tracking the placeholder measured ~180px in a 134px inner box and clipped to
+  "Taip jawap". The typed answer itself stays 26px.
+- `.album-grid` columns are divisors of 30: 3 (default) / 5 (≥560) / 6 (≥720) / 10 (≥1000).
+  `repeat(auto-fill, minmax(78px, 1fr))` produced 7 columns at 768 (last row 2 cells) and 9 at
+  1280 (last row 3).
+- `screenKey()` + `window.scrollTo(0, 0)` in `render()` when the *screen* changes (view, or
+  `session:read` / `session:summary` / `session:question`). `#app` is replaced in place, so a view
+  opened from deep in the parent page used to inherit the scroll offset and open mid-list; a
+  question turning into its feedback sheet is the same key and does not move.
+- `.daily .tiny { text-wrap: balance }` so the done-card parent note does not strand "⚙️." alone.
+
+Left on purpose: tablet/desktop session top-anchored (centring it would jump the card ~270px when
+the feedback sheet appears; re-growing the card undoes P2); listen prompt left-aligned with a
+centred `Dengar semula`; the 13px `.p-meta` line wrapping under the two long BM topic names; the
+desktop parent column being a stretched phone layout; trace badge spacing in `js/strokes.js`.
+v0.6.2 gate counts: check 0 flags, unit 46/46, e2e 316/316, security 45/45.
+
 ## Traps already hit
 
 - `renderSession` must check `phase === 'feedback'` before `queue.length`, or the last question
@@ -233,6 +262,9 @@ implements it. Where the code now lives:
 - Screenshots taken < 220 ms after a view change catch the `rise` animation mid-flight and look
   washed out. Wait 320 ms.
 - `node -e` / `python -c` are blocked in this unattended shell — write a script file and run it.
+- Replacing `root.innerHTML` keeps the document scroll offset, so a view opened from the bottom
+  of a long page lands mid-list. `render()` now scrolls to the top on a `screenKey()` change — if
+  you add a view, add its key there or it inherits the previous scroll position.
 - The feedback `.sheet` is `position: sticky; bottom` — any view whose content is taller than
   the phone viewport (the reading question with `passageRef` above it) makes the sheet ride up
   over the options. The passage ref is hidden on feedback for that reason; `tests/e2e.mjs`
@@ -312,9 +344,9 @@ implements it. Where the code now lives:
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.6.1'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.6.2'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (307 checks) and
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (316 checks) and
   `node tests/security.mjs https://jom-belajar.vercel.app` (45 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.

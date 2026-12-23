@@ -223,6 +223,24 @@ record, this is what landed):
   `.btn-danger` (armed state `.is-confirm`); `#revQuery` is sticky inside the review pane.
 - Docs screenshots in `docs/screenshots/` were refreshed from a real v0.6.1 run.
 
+### UI review follow-up (v0.6.2)
+
+A second pass over the same plan (57 fresh screenshots at 390×844, 768×1024 and 1280×800; see
+`docs/UI-REVIEW.md` Part 4) fixed five things the plan's acceptance checks had missed:
+
+- **Welcome**: the 5-column avatar grid was 4px wider than the card's content box at 390px and the
+  last column overhung the card (the chip kept the UA button padding/min-width, so the `1fr`
+  tracks could not shrink). Chips are 54px and fit; `.avatar-grid` is capped at 460px so tablet
+  and desktop chips no longer balloon to 126/148px tiles.
+- **Typed answers**: at 390px the 26px placeholder was clipped to "Taip jawap"; only the
+  placeholder shrinks below 440px, the typed answer stays 26px.
+- **Album**: grid columns now divide 30 (3 / 5 / 6 / 10) so no viewport ends on a ragged last row.
+- **Navigation**: a new screen starts at the top (`screenKey()` in `render()`), so opening *Semak
+  kandungan* from the bottom of the parent page no longer lands mid-list.
+- The done-card parent note wraps balanced instead of stranding "⚙️." on its own line.
+- Docs screenshots in `docs/screenshots/` were refreshed from a real v0.6.2 `--shots` run.
+
+
 ## Curriculum
 
 Topic maps are extracted from the official BPK/KPM documents, not from memory or from news
@@ -281,7 +299,7 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 ```bash
 npm run check       # topic maps, item banks, reading passages, content audit
 npm run test:unit   # node --test tests/unit.mjs   (46 tests: scheduler, store, reading, progress, review, trace, PWA files, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (307 checks in a real browser, incl. PWA install + offline)
+npm run test:e2e    # tests/e2e.mjs                (316 checks in a real browser, incl. PWA install + offline)
 node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
@@ -344,6 +362,10 @@ progress bar, 1..30 slot numbering, die-cut sticker filter, tap toast and pop cl
 accuracy pills and the armed `btn-danger` delete; and a tablet context (768×1024) that checks the
 360px trace canvas over its 320px buffer, the green pill hint, 64px question art and a question
 card that no longer stretches to the viewport height.
+It also covers the v0.6.2 follow-up: the avatar grid fits inside the card at 390px and the chips
+stay ≤ 100px at 1280, the typed-answer placeholder fits its box at 390px (typed text still 26px),
+the 30 album slots fill whole rows at phone / tablet / desktop, and a view opened from a 1400px
+scrolled parent page starts at the top.
 Add `--shots <dir>` to save screenshots.
 
 `tests/security.mjs` is the privacy and injection probe (45 checks): it drives `<img onerror>` and
@@ -401,7 +423,7 @@ Run it against the live site after a deploy: `node tests/security.mjs https://jo
 
 The site is a PWA: a web manifest, PNG icons, iOS home-screen metas and a service worker
 (`sw.js`) that precaches the shell, every module, every data file, the manifest and the icons
-under one versioned cache (`jom-belajar-v0.6.1`). After one online open it runs from the
+under one versioned cache (`jom-belajar-v0.6.2`). After one online open it runs from the
 device.
 
 **Android tablet (Chrome or Edge)**
@@ -477,11 +499,11 @@ scripts/                validators, content audit, static server, stroke-plan ch
 tests/                  unit + e2e + security probe + `fake-speech.mjs` (silences the OS voice)
 vercel.json             response security headers (CSP, nosniff, referrer, permissions)
 docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
-docs/UI-REVIEW.md       UI/UX review of v0.6.0 + the implementation plan that v0.6.1 followed
-docs/screenshots/       README screenshots, refreshed from a real v0.6.1 run
+docs/UI-REVIEW.md       UI/UX review of v0.6.0, the plan v0.6.1 followed, and the v0.6.2 follow-up
+docs/screenshots/       README screenshots, refreshed from a real v0.6.2 run
 ```
 
-## Known limits (v0.6.1)
+## Known limits (v0.6.2)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
 - **Install is verified in Chromium only.** The manifest, icons, metas and offline behaviour are

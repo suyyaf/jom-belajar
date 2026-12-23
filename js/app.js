@@ -33,6 +33,7 @@ const state = {
   reading: null,
   standardText: new Map(),   // 'subject:code' -> standard pembelajaran text (parent view)
   view: 'home',
+  screen: null,              // last rendered screen key — a change scrolls back to the top
   session: null,
   gate: null,
   review: { subject: 'bm', tab: 'browse', query: '' },   // parent content-review view (session state only)
@@ -174,6 +175,20 @@ async function boot() {
 
 // ---------------------------------------------------------------- render
 
+// Which *screen* is on display. Re-rendering the same screen (a question turning into its
+// feedback sheet, a toast, the gate opening over home) must not move the page; moving to a
+// different screen starts at the top. Without this a view opened from the far end of the
+// parent page (Semak kandungan) inherited the scroll offset and opened mid-list.
+function screenKey() {
+  if (state.view === 'session' && state.session) {
+    const ph = state.session.phase;
+    if (ph === 'read') return 'session:read';
+    if (ph === 'summary') return 'session:summary';
+    return 'session:question';
+  }
+  return state.view;
+}
+
 function render() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -184,6 +199,10 @@ function render() {
       <p class="note">${esc(state.bootError)}</p></div></div>`;
     return;
   }
+
+  const key = screenKey();
+  if (state.screen && state.screen !== key) window.scrollTo(0, 0);
+  state.screen = key;
 
   if (state.view === 'welcome' || !active()) {
     renderWelcome(root);

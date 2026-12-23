@@ -328,3 +328,62 @@ Execute these steps in order. Do not invent curriculum data, do not change scori
 2. **Real Finger/Stylus Ergonomics on the Trace Canvas:** We verified the 320px/360px canvas geometry, numbered badges, and `touch-action: none` in Playwright, but palm rejection and physical finger friction on an iPad/Android tablet screen require a human hand.
 3. **Pedagogical Quality of the 572 Machine-Authored Items:** Structural invariants are verified by `npm run check`, and the parent *Semak kandungan* UI was reviewed, but reviewing the 572 questions for Tahun 1 pedagogical nuance belongs to the parent/teacher workflow.
 4. **OS Launcher Icon Masking & Safari "Add to Home Screen" Sheet:** PNG dimensions and corner alpha were verified, but the live OS home-screen mask on iPadOS/Android must be checked on device after `git push`.
+
+---
+
+## Part 4: Follow-up pass on v0.6.1 (`v0.6.2`, deepseek-v4.1-flash)
+
+The plan above was implemented as v0.6.1. A second pass re-shot all 19 views at phone (390×844),
+tablet (768×1024) and desktop (1280×800) — 57 fresh screenshots — and checked every acceptance
+item in Part 2 against what the browser actually rendered. P1–P8 all hold. Five layout/behaviour
+defects the acceptance checks had missed (plus one cosmetic line-wrap), all fixed in v0.6.2:
+
+1. **Welcome: the avatar grid overhung the card at 390px.** The P6 fix changed the chip's border
+   and colours but left the UA button `padding` and `min-width`, so the 5 `1fr` tracks could not
+   shrink below their min-content: the grid measured 336px inside a 313px content box
+   (`card.scrollWidth` 356 > `clientWidth` 352) and the fifth column ran 23px past the card inset.
+   Fix: `padding: 0; min-width: 0` on `.avatar-chip` → 54px chips, grid right edge = content edge.
+   e2e asserts the overhang is ≤ 1px and the card has no inner overflow.
+2. **Welcome: chips ballooned to 126px (tablet) / 148px (desktop) around a 36px emoji.**
+   `aspect-ratio: 1` + `repeat(5, 1fr)` across an 822px card gave 148×120 tiles. Fix: `.avatar-grid
+   { max-width: 460px }` → 84px chips from 560px up; e2e asserts ≤ 100px at 1280.
+3. **Typed answer: the placeholder was clipped to "Taip jawap".** At 26px with 1px tracking the
+   placeholder measures ~180px in a 134px inner width at 390px. Fix: only the `::placeholder`
+   drops to 17px under 440px (`letter-spacing: 0`); the typed answer stays 26px. e2e measures the
+   text against the box at 390px (117px of 134px).
+4. **Album: the grid's last row was ragged on tablet and desktop.** `repeat(auto-fill,
+   minmax(78px, 1fr))` resolved to 7 columns at 768 (last row 2 cells) and 9 at 1280 (last row 3).
+   Fix: column counts that divide 30 — 3 (default) / 5 (≥560) / 6 (≥720) / 10 (≥1000). e2e asserts
+   all 30 slots fill whole rows at all three viewports.
+5. **A view opened from a scrolled page started mid-list.** `render()` replaces `#app` but the
+   document scroll offset survived, so opening *Semak kandungan* from the bottom of the parent
+   page landed half-way down the 107-item list. Fix: `screenKey()` (view, plus `read` / `summary`
+   / `question` inside a session) — `render()` scrolls to the top only when the key changes, so a
+   question turning into its feedback sheet does not move. e2e asserts `scrollY === 0` after the
+   *Perlu ulang* → review jump from a 1400px scrolled parent page.
+6. Small: `.daily .tiny { text-wrap: balance }` stops the done-card parent note stranding "⚙️."
+   on its own line.
+
+### Judged and deliberately left (v0.6.2)
+
+- **Tablet/desktop session sits at the top of the viewport** (≈540px of dotted background below a
+  360px card at 768×1024). This is the direct consequence of P2's `min-height: auto` decision, and
+  the alternatives all cost more than they give: re-growing the card brings back the internal
+  void P2 removed, and vertically centring it makes the card jump ~270px every time a feedback
+  sheet appears (the sheet is `margin-top: auto`). Left top-anchored; centring is a design call
+  for the owner.
+- **The listen prompt is left-aligned while `Dengar semula` is centred** (same axis break at all
+  three widths). P1 asked for a centred pill; centring every `.q-prompt` would be a global type
+  change. Left as specified.
+- **`Perkataan baharu` cards that wrap "3 soalan"** (light the 13px meta line under two long
+  *Kebudayaan, Kesenian dan Estetika* titles at 390 and 768) — cosmetic, driven by the topic
+  name in the data.
+- **Desktop parent view** stretches one short-label button per card to the full 780px column and
+  the review rail leaves ~230px gutters. A desktop-specific layout (two columns, compact
+  buttons) is a bigger change than this pass warrants.
+- **Trace badge crowding** for the 2-stroke glyph `d` (badges 1 and 2 sit a few px apart at the
+  bowl/stem junction) lives in `js/strokes.js` geometry and scoring — untouched by design.
+- **"Fake BM (ms-MY)"** in the parent *Suara & sumber* card is the `tests/fake-speech.mjs`
+  recorder standing in for the OS voice during the screenshot run, not shipped copy.
+- Still unverifiable here: Part 3 items 1–4 (real voice, real stylus, teacher review of the 572
+  items, OS home-screen mask).

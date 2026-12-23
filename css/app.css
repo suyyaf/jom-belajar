@@ -157,9 +157,12 @@ h1, h2, h3, p { margin: 0; }
 }
 .input:focus { border-color: var(--primary); outline: none; }
 
-.avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+/* Capped so the 5 columns do not balloon into 150px empty tiles on a tablet/desktop card. */
+.avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 460px; }
 .avatar-chip {
   aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
   border-radius: 18px;
   border: 2px solid transparent;
   background: #F6F2EA;
@@ -210,6 +213,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .daily-sticker-art { font-size: 46px; line-height: 1; }
 .daily-sticker .tiny { color: var(--warm-ink); font-weight: 700; }
+/* Keeps "boleh buka pusingan tambahan di ⚙️." from stranding "⚙️." on its own line. */
+.daily .tiny { text-wrap: balance; }
 
 .subjects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (min-width: 720px) { .subjects { grid-template-columns: repeat(4, 1fr); } }
@@ -301,6 +306,11 @@ h1, h2, h3, p { margin: 0; }
 .type-row { display: flex; gap: 10px; align-items: stretch; }
 .type-row .input { flex: 1; font-size: 26px; font-weight: 700; text-align: center; letter-spacing: 1px; }
 .type-row .btn { min-width: 120px; }
+/* On a 390px phone the 26px placeholder overflowed the input and read "Taip jawap".
+   Only the placeholder shrinks — the typed answer stays at 26px. */
+@media (max-width: 440px) {
+  .type-row .input::placeholder { font-size: 17px; font-weight: 700; letter-spacing: 0; }
+}
 
 .trace-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .trace-hint {
@@ -360,7 +370,12 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- album ---------- */
 
 .album-bar { margin-bottom: 14px; }
-.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; }
+/* Column counts are divisors of 30 (3, 5, 6, 10) so the last row is never a short
+   ragged remnant on a tablet (7 cols left 2 cells) or desktop (9 cols left 3). */
+.album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 560px) { .album-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 720px) { .album-grid { grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 1000px) { .album-grid { grid-template-columns: repeat(10, 1fr); } }
 .album-cell {
   aspect-ratio: 1;
   border-radius: 18px;

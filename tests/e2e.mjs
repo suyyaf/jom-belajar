@@ -189,6 +189,23 @@ async function noOverflow(page, label) {
   ok(m.sw <= m.iw + 1, `${label}: no horizontal overflow (${m.sw} <= ${m.iw})`);
 }
 
+// 30 stickers must fill whole rows: the grid's column count has to divide 30, or the
+// last row is a short ragged remnant (7 columns on a tablet left 2 cells).
+async function albumGridIsEven(page, label) {
+  const g = await page.evaluate(() => {
+    const cells = [...document.querySelectorAll('.album-grid .album-cell')];
+    const rows = new Map();
+    for (const c of cells) {
+      const top = Math.round(c.getBoundingClientRect().top);
+      rows.set(top, (rows.get(top) || 0) + 1);
+    }
+    return { n: cells.length, counts: [...rows.values()] };
+  });
+  const cols = g.counts[0] || 0;
+  ok(g.n === 30 && cols > 0 && 30 % cols === 0 && g.counts.every((c) => c === cols),
+    `${label}: the 30 sticker slots fill whole rows (${g.counts.length} rows of ${cols}: ${g.counts.join(',')})`);
+}
+
 async function run() {
   await ensureServer();
   const browser = await chromium.launch();
@@ -205,6 +222,20 @@ async function run() {
   ok((await page.locator('form legend').first().textContent()).trim() === 'Pilih kawan', 'the avatar picker is labelled "Pilih kawan", not "Pilih wakil"');
   await shot(page, '01-welcome-mobile');
   await noOverflow(page, 'welcome');
+  const avFit = await page.evaluate(() => {
+    const card = document.querySelector('.card');
+    const grid = document.querySelector('.avatar-grid');
+    const cs = getComputedStyle(card);
+    const cr = card.getBoundingClientRect();
+    const gr = grid.getBoundingClientRect();
+    return {
+      over: Math.round(gr.right - (cr.right - parseFloat(cs.paddingRight))),
+      cardOverflow: card.scrollWidth - card.clientWidth,
+      chip: Math.round(document.querySelector('.avatar-chip').getBoundingClientRect().width),
+    };
+  });
+  ok(avFit.over <= 1 && avFit.cardOverflow <= 1,
+    `the 5-column avatar grid fits inside the card at 390px (${avFit.chip}px chips, right overhang ${avFit.over}px, card overflow ${avFit.cardOverflow}px)`);
   await page.fill('#nameInput', 'Adam');
   await page.locator('.avatar-chip').nth(3).click();          // 🦁
   await page.click('#profileForm button[type=submit]');
@@ -257,6 +288,7 @@ async function run() {
   console.log('\n■ album');
   await page.click('#albumBtn');
   await page.waitForSelector('.album-grid');
+  await albumGridIsEven(page, 'phone');
   ok(await page.locator('.album-cell.owned').count() === 1, 'album shows 1 owned sticker');
   const albumBar = page.locator('.album-bar[role=progressbar]');
   ok(await albumBar.count() === 1 && await albumBar.getAttribute('aria-valuenow') === '3',
@@ -687,8 +719,11 @@ async function run() {
   ok(await page.locator('[data-testid=review-view]').count() === 0, 'no content-review view is rendered inside the parent view');
   // quick jump from a weak standard: Perlu ulang → review, pre-filtered to that code
   const bm412 = [...itemsById.values()].filter((it) => it.subject === 'bm' && it.code === '4.1.2');
+  await page.evaluate(() => window.scrollTo(0, 1400));   // deep into the parent page first
   await page.click('[data-testid="repeat-open-bm-4.1.2"]');
   await page.waitForSelector('[data-testid=review-view]');
+  ok((await page.evaluate(() => window.scrollY)) === 0,
+    'a view opened from the far end of the parent page starts at the top, not mid-list');
   ok((await page.evaluate(() => window.__jb.view)) === 'review', 'the review view opens from the Perlu ulang row');
   ok((await page.inputValue('#revQuery')) === '4.1.2', 'the jump pre-fills the code filter');
   ok(await page.locator('.rev-item').count() === bm412.length, `the code filter shows the ${bm412.length} BM 4.1.2 items (got ${await page.locator('.rev-item').count()})`);
@@ -1300,6 +1335,9 @@ async function run() {
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await silenceSpeech(ctx2);
   const p2 = await ctx2.newPage();
+  await p2.goto(base + '/', { waitUntil: 'networkidle' });
+  const deskChip = await p2.evaluate(() => Math.round(document.querySelector('.avatar-chip').getBoundingClientRect().width));
+  ok(deskChip <= 100, `the avatar chips stay a sensible size on desktop instead of ballooning (${deskChip}px)`);
   await newProfile(p2, 'Aina');
   await shot(p2, '10-home-desktop');
   await p2.click('#dailyBtn');
@@ -1323,6 +1361,14 @@ async function run() {
   ok(await p2.locator('#passageText mark.word-hl').count() >= 2, 'English new words are highlighted on desktop too');
   await shot(p2, '13-passage-desktop');
   await noOverflow(p2, 'desktop passage');
+  await p2.click('#quitBtn');
+  await p2.waitForSelector('.baca .passage-card');
+  await p2.click('#backBtn');
+  await p2.waitForSelector('#albumBtn');
+  await p2.click('#albumBtn');
+  await p2.waitForSelector('.album-grid');
+  await albumGridIsEven(p2, 'desktop');
+  await noOverflow(p2, 'desktop album');
   await ctx2.close();
 
   console.log('\n■ tablet (768×1024): listen replay, trace canvas, question art');
@@ -1401,6 +1447,31 @@ async function run() {
   ok(artGeom.qH < artGeom.vh - 150, `the question card no longer stretches to fill the tablet screen (${Math.round(artGeom.qH)}px of ${artGeom.vh}px)`);
   await shot(t1, '42-tablet-question');
   await noOverflow(t1, 'tablet question');
+
+  // typed answer at phone width: the placeholder text has to fit inside the box
+  // (at 26px it was clipped to "Taip jawap" at 390px), then the tablet album grid.
+  await seedOneItemDay(t1, 't1-math-0070');
+  await t1.setViewportSize({ width: 390, height: 844 });
+  await t1.waitForTimeout(80);
+  const phFit = await t1.evaluate(() => {
+    const el = document.querySelector('#typeInput');
+    const cs = getComputedStyle(el);
+    const ps = getComputedStyle(el, '::placeholder');
+    const cv = document.createElement('canvas').getContext('2d');
+    cv.font = `${ps.fontWeight} ${ps.fontSize} ${ps.fontFamily}`;
+    const ph = el.getAttribute('placeholder');
+    const w = cv.measureText(ph).width + ph.length * (parseFloat(ps.letterSpacing) || 0);
+    return { ph, w: Math.round(w), avail: Math.round(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), fs: ps.fontSize, inputFs: cs.fontSize };
+  });
+  ok(phFit.w <= phFit.avail && phFit.inputFs === '26px',
+    `the typed-answer placeholder fits the box at 390px (${phFit.w}px of ${phFit.avail}px at ${phFit.fs}, typed text still ${phFit.inputFs})`);
+  await t1.setViewportSize({ width: 768, height: 1024 });
+  await t1.click('#quitBtn');
+  await t1.waitForSelector('#albumBtn');
+  await t1.click('#albumBtn');
+  await t1.waitForSelector('.album-grid');
+  await albumGridIsEven(t1, 'tablet');
+  await noOverflow(t1, 'tablet album');
   ok(t1Errs.length === 0, `tablet screens ran with no page errors${t1Errs.length ? ' — ' + t1Errs.slice(0, 2).join(' | ') : ''}`);
   await ctx3.close();
 
