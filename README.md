@@ -62,10 +62,15 @@ tied to a **reading** standard (`3.x`) of its subject. Each passage carries 2–
 entries (the word printed verbatim in the text plus a child-sized meaning) and **3 comprehension
 questions** (`mcq` or `type`, with `explain`).
 
-- The passage screen shows the text at 22px (24px on a desktop), a `🔊 Baca` button that reads the
-  whole passage with the same speech-synthesis voice handling as the questions (English passages
-  get an English voice), the new-word list (each word row also reads itself aloud) and
-  `Jawab soalan →`.
+- The passage screen shows the text at 22px (24px on a desktop) with every curated *Perkataan
+  baharu* highlighted inline (`<mark class="word-hl">` — the text still reads identically to the
+  source), a `🔊 Baca` button that reads the whole passage with the same speech-synthesis voice
+  handling as the questions (English passages get an English voice), the new-word list (each word
+  row also reads itself aloud) and `Jawab soalan →`.
+- On the list, unread passages carry a `›` chevron in place of a status pill; from 680px wide the
+  list lays out in two columns so the English passages sit above the fold, and from 640px the
+  `Baca` button is an audio-sized control (`align-self: flex-start`) instead of a full-width
+  banner.
 - While a question is open, the story stays above it so the child can look back; on the feedback
   sheet the story steps aside so the sticky sheet cannot cover the options.
 - A miss says "Belum tepat" and the question comes back at the end of the sitting — no timers, no
@@ -118,7 +123,9 @@ then "Seterusnya: nombor 2." after each swipe, and "Bagus! Tekan Siap!" once eve
 been traced; `Padam` puts the guide back on stroke 1. Guidance only — the child may swipe
 anywhere, in any number of strokes, and `Siap!` scores the whole glyph against the unchanged
 coverage/spill thresholds. `prefers-reduced-motion` drops the comet and the animation and keeps
-the static numbered routes.
+the static numbered routes. The hint itself is a green pill framing the copy, and from 720px
+wide the canvas displays at 360px while `mountTrace` keeps its 320px internal coordinate buffer
+and scoring unchanged.
 
 The plans are checked twice. `tests/unit.mjs` asserts the table covers exactly the glyphs the
 trace items use (a new trace item without a plan fails the gate) and pins the resolver on
@@ -189,6 +196,33 @@ screens) lets a parent or teacher go through them:
   `jom-belajar:v1`, schema 1 (additive field, repaired on read in `store.reviewFlags` like
   `profileData`; an older record gains an empty bucket).
 
+### UI polish (v0.6.1)
+
+Implemented from the UI/UX review at `docs/UI-REVIEW.md` (reviewed `v0.6.0`; the plan is the
+record, this is what landed):
+
+- **Listen questions** (`item.type === 'listen'`) show a centred `🔊 Dengar semula` button
+  (`#listenAgain`) inside the question card; the top-bar `#sayBtn` stays for habitual use. Both
+  call `sayItem`.
+- **Question card**: `.q-art` is a centred warm stage at 54px (64px from 720px); from 720px wide
+  `.session` stops stretching to the viewport and `.q` keeps `min-height: 360px`; typed answers
+  show `placeholder="Taip jawapan…"`.
+- **Trace**: `.trace-hint` is a green pill; from 720px the canvas displays at 360px with the
+  internal 320px buffer and scoring untouched.
+- **Baca**: new words are marked inline (`<mark class="word-hl">` via `highlightPassageText`);
+  unread passage cards show a `›` chevron; 2-column list from 680px; `#readAloud` is not
+  full-width from 640px.
+- **Album**: `.album-bar` progress bar (`role="progressbar"`), die-cut `.sticker-art` shadow on
+  owned stickers, numbered empty slots 1..30, and owned cells are `<button>`s that bounce
+  (`.is-pop`) and toast `✨ Pelekat #n: …` on tap. The home done-state card is `.daily-sticker`
+  (no inline style).
+- **Welcome**: avatar legend reads `Pilih kawan`; the selected chip gets an orange border, raised
+  lip and shadow.
+- **Parent**: daily-size chips in a one-row `.size-chips` grid; accuracy pill is green
+  (`.is-done`) at ≥ 80 %, amber (`.is-try`) below, neutral when `Tiada cubaan`; delete-profile is
+  `.btn-danger` (armed state `.is-confirm`); `#revQuery` is sticky inside the review pane.
+- Docs screenshots in `docs/screenshots/` were refreshed from a real v0.6.1 run.
+
 ## Curriculum
 
 Topic maps are extracted from the official BPK/KPM documents, not from memory or from news
@@ -247,7 +281,7 @@ When BPK publishes Tahun 2: drop its extracted text into `sources/kp2027/tahun-2
 ```bash
 npm run check       # topic maps, item banks, reading passages, content audit
 npm run test:unit   # node --test tests/unit.mjs   (46 tests: scheduler, store, reading, progress, review, trace, PWA files, data integrity)
-npm run test:e2e    # tests/e2e.mjs                (268 checks in a real browser, incl. PWA install + offline)
+npm run test:e2e    # tests/e2e.mjs                (307 checks in a real browser, incl. PWA install + offline)
 node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 ```
@@ -301,6 +335,15 @@ cache, plays a whole daily set to the summary, serves the banks offline, refuses
 files as network errors, falls back to the shell for an unknown path, keeps a fresh no-cache
 fetch ahead of a poisoned cache entry, and replaces the old and a stale cache when a bumped
 `CACHE` worker activates.
+It also covers the v0.6.1 UI pass: the `Dengar semula` button on a seeded listen item speaks it
+again through the recorded fake and the item still scores through the real options; new words are
+marked inline on a BM passage and a desktop English passage while the passage text still matches
+the source; unread passage cards show the chevron and the desktop list is 2 columns; the album
+progress bar, 1..30 slot numbering, die-cut sticker filter, tap toast and pop class; the
+`daily-sticker` home card with no inline style; the one-row size chips, neutral / amber / green
+accuracy pills and the armed `btn-danger` delete; and a tablet context (768×1024) that checks the
+360px trace canvas over its 320px buffer, the green pill hint, 64px question art and a question
+card that no longer stretches to the viewport height.
 Add `--shots <dir>` to save screenshots.
 
 `tests/security.mjs` is the privacy and injection probe (45 checks): it drives `<img onerror>` and
@@ -358,7 +401,7 @@ Run it against the live site after a deploy: `node tests/security.mjs https://jo
 
 The site is a PWA: a web manifest, PNG icons, iOS home-screen metas and a service worker
 (`sw.js`) that precaches the shell, every module, every data file, the manifest and the icons
-under one versioned cache (`jom-belajar-v0.6.0`). After one online open it runs from the
+under one versioned cache (`jom-belajar-v0.6.1`). After one online open it runs from the
 device.
 
 **Android tablet (Chrome or Edge)**
@@ -434,9 +477,11 @@ scripts/                validators, content audit, static server, stroke-plan ch
 tests/                  unit + e2e + security probe + `fake-speech.mjs` (silences the OS voice)
 vercel.json             response security headers (CSP, nosniff, referrer, permissions)
 docs/CONTENT-SCHEMA.md  the JSON schemas (topic map, question bank, reading passages)
+docs/UI-REVIEW.md       UI/UX review of v0.6.0 + the implementation plan that v0.6.1 followed
+docs/screenshots/       README screenshots, refreshed from a real v0.6.1 run
 ```
 
-## Known limits (v0.6)
+## Known limits (v0.6.1)
 
 - Tahun 1 only — Tahun 2/3 wait on KPM.
 - **Install is verified in Chromium only.** The manifest, icons, metas and offline behaviour are

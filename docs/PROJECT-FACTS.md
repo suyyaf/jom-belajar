@@ -10,7 +10,7 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
   (question banks). Schemas: `docs/CONTENT-SCHEMA.md`.
 - State: `localStorage` key `jom-belajar:v1`, schema 1 (`js/store.js`).
 - `sw.js` (service worker) — cache name holds the version; bump both it and `package.json`
-  together (`tests/unit.mjs` fails if they drift). Cache v0.6.0 precaches 29 assets (shell,
+  together (`tests/unit.mjs` fails if they drift). Cache v0.6.1 precaches 29 assets (shell,
   every module, every data file, manifest, 4 icon files). (PWA details below.)
 
 ## PWA (install + offline)
@@ -50,7 +50,7 @@ Static site, no build step, no runtime dependencies. Bahasa Melayu primary.
 ```bash
 npm run check       # validate-topics + validate-items + validate-reading + audit (must be 0 flags)
 npm run test:unit   # node --test tests/unit.mjs (46 tests)
-npm run test:e2e    # tests/e2e.mjs (268 checks)
+npm run test:e2e    # tests/e2e.mjs (307 checks)
 node tests/security.mjs [url]   # 45 checks: escaping, malformed storage, egress, headers
 npm test            # check + unit + e2e
 npm start           # http://localhost:4173
@@ -190,6 +190,39 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
   per profile — a flag is about the content; additive, still `jom-belajar:v1` schema 1, repaired
   on read by `store.reviewFlags`).
 
+## UI polish (v0.6.1, from docs/UI-REVIEW.md)
+
+The UI/UX review of v0.6.0 lives in `docs/UI-REVIEW.md` (P1–P8 + a step-by-step plan); v0.6.1
+implements it. Where the code now lives:
+
+- `highlightPassageText(text, words)` in `js/app.js` (next to `esc`): escapes the text and each
+  word first, then wraps whole-word matches in `<mark class="word-hl">`. Only `renderPassage` uses
+  it (the `passageRef` reminder above a question stays plain). `innerText` of `#passageText` is
+  unchanged — e2e asserts it equals the source passage text.
+- `#listenAgain` (`data-testid="listen-again"`) renders inside `.q-head` only when
+  `item.type === 'listen'`; it and the top-bar `#sayBtn` both call `sayItem(item, #clip)`.
+- `.q-art` is a centred soft stage (54px, 64px at ≥720px). Long emoji strings (some math
+  pictographs are 10 emoji) still wrap via `overflow-wrap: anywhere`.
+- `@media (min-width: 720px)`: `.session { min-height: auto }`, `.q { flex: 0 1 auto; min-height:
+  360px; padding: 30px }`, `.trace-canvas { width: 360px }`, `.trace-actions { max-width: 360px }`.
+  The canvas buffer stays 320 (`mountTrace(..., { size: 320 })`) — don't change it with the CSS.
+- Album: `.album-bar` is a second `[role=progressbar]` on the page (the session bar is the first);
+  read the session bar only while in a session. Owned cells are `<button class="album-cell owned">`
+  with `.sticker-art` inside; empty cells are `<div class="album-cell empty">` holding 1..30.
+  Tap → `.is-pop` + `toast(...)`.
+- Home done card: `.daily-sticker` / `.daily-sticker-art` (the inline `style` attribute is gone;
+  e2e asserts no `style` attribute).
+- Parent: `.years.size-chips` (3-col grid, labels no-wrap — e2e asserts one row and no clip at
+  390px), accuracy pill `is-done` ≥ 0.8, `is-try` otherwise, neutral when null; `#deleteBtn` is
+  `.btn-danger` + `.is-confirm` when armed; `.rev-query` is `position: sticky; top: 10px`.
+- Version moved 0.6.0 → 0.6.1 (`package.json`, `package-lock.json`, `sw.js` CACHE) so workers
+  installed at v0.6.0 replace their cached `js/app.js` / `css/app.css`.
+- `docs/screenshots/*.png` are copied from `02-home-mobile`, `03-question-mobile`,
+  `04-summary-mobile`, `10-home-desktop` of a real `--shots` run — refresh them the same way.
+- e2e grew a tablet context (768×1024, own `await silenceSpeech`): it seeds one-item days via
+  `days[today]` in localStorage to force a listen item, a trace item (`t1-bm-0100`) and a math
+  pictograph (`t1-math-0013`), so it does not depend on what the daily picker draws that day.
+
 ## Traps already hit
 
 - `renderSession` must check `phase === 'feedback'` before `queue.length`, or the last question
@@ -279,9 +312,9 @@ Playwright is pinned at **1.64.0** — the `devDependencies` entry is exact (`"1
 - **GitHub:** <https://github.com/suyyaf/jom-belajar> (public, `main`).
 - Git-connected: push to `main` is the production deploy. First deploy was
   `npx vercel deploy --prod --yes` on 2026-12-22, which also created the project + GitHub link.
-- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.6.0'`);
+- Version is readable on the live site from `/sw.js` (`const CACHE = 'jom-belajar-v0.6.1'`);
   Vercel 404s `/package.json`.
-- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (268 checks) and
+- Verify a deploy: `node tests/e2e.mjs https://jom-belajar.vercel.app` (307 checks) and
   `node tests/security.mjs https://jom-belajar.vercel.app` (45 checks incl. the response headers).
 - **Headers** come from `vercel.json`; `scripts/serve.mjs` reads the same file so the local
   server and the e2e suite run under the identical CSP. HSTS is added by Vercel, not by us.

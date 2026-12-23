@@ -43,6 +43,21 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const byId = (sel, el = document) => el.querySelector(sel);
 const byIdAll = (sel, el = document) => [...el.querySelectorAll(sel)];
 
+// Marks the curated "Perkataan baharu" inside an already-escaped passage. Text and each
+// word are escaped BEFORE the regex runs and the replacement only wraps the matched
+// span in our own <mark>, so innerHTML stays safe and innerText is unchanged.
+function highlightPassageText(text, words) {
+  const safe = esc(text);
+  const list = (Array.isArray(words) ? words : [])
+    .map((w) => esc(String(w?.word || '').trim()))
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (!list.length) return safe;
+  const pat = list.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const re = new RegExp(`\\b(${pat})\\b`, 'gi');
+  return safe.replace(re, '<mark class="word-hl">$1</mark>');
+}
+
 // Trace guidance copy. `cur` is the stroke the guide is on (1-based) and `total` how
 // many the glyph has; cur === total + 1 means the child has traced them all.
 function traceHint(cur, total) {
@@ -205,7 +220,7 @@ function renderWelcome(root) {
         <input class="input" id="nameInput" name="name" maxlength="20" placeholder="Taip nama" autocomplete="off">
       </label>
       <fieldset class="field">
-        <legend>Pilih wakil</legend>
+        <legend>Pilih kawan</legend>
         <div class="avatar-grid" id="avatarGrid">
           ${AVATARS.map((a, i) => `<button type="button" class="avatar-chip" data-avatar="${a}" aria-pressed="${i === 0}" aria-label="Wakil ${a}">${a}</button>`).join('')}
         </div>
@@ -271,9 +286,9 @@ function renderHome(root, profile) {
             <p>Awak jawab ${answered} soalan. Jumpa lagi esok!</p>
           </div>
         </div>
-        <div class="sticker-card" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px;border-radius:22px;background:#FFF6DF;border:2px solid #FFE1A3">
-          <span style="font-size:44px;line-height:1">${esc(day.sticker || '🌟')}</span>
-          <span class="tiny" style="color:#8A5A00;font-weight:700">Pelekat hari ini</span>
+        <div class="sticker-card daily-sticker">
+          <span class="daily-sticker-art" aria-hidden="true">${esc(day.sticker || '🌟')}</span>
+          <span class="tiny">Pelekat hari ini</span>
         </div>
         ${extra > 0 ? `<button class="btn btn-soft" id="extraBtn">Main satu pusingan lagi (${extra})</button>` : '<p class="tiny muted">Ibu bapa boleh buka pusingan tambahan di ⚙️.</p>'}
       </section>`;
@@ -455,7 +470,7 @@ function passageCard(passage, record) {
   const st = passageState(passage, record);
   const pill = st.done
     ? '<span class="pill is-done">✓ Siap</span>'
-    : (st.answered > 0 ? `<span class="pill">${st.answered}/${st.total}</span>` : '');
+    : (st.answered > 0 ? `<span class="pill">${st.answered}/${st.total}</span>` : '<span class="p-go" aria-hidden="true">›</span>');
   return `<button class="passage-card${st.done ? ' is-done' : ''}" data-passage="${esc(passage.id)}" data-testid="passage-${esc(passage.id)}">
     <span class="p-emoji" aria-hidden="true">${esc(passage.emoji || '📖')}</span>
     <span class="p-body">
@@ -518,7 +533,7 @@ function renderPassage(root, s) {
         <span class="p-emoji big" aria-hidden="true">${esc(p.emoji || '📖')}</span>
         <h1 class="passage-title" id="passageTitle">${esc(p.title)}</h1>
       </div>
-      <p class="passage-text" id="passageText">${esc(p.text)}</p>
+      <p class="passage-text" id="passageText">${highlightPassageText(p.text, words)}</p>
       <button class="btn btn-soft btn-lg" id="readAloud" type="button">🔊 Baca</button>
 
       <section class="words" aria-labelledby="wordsTitle">
@@ -701,7 +716,7 @@ function renderSession(root) {
     </div>`;
   } else if (item.type === 'type') {
     body = `<form class="type-row" id="typeForm">
-      <input class="input" id="typeInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawapan" ${fb ? 'disabled' : ''}>
+      <input class="input" id="typeInput" placeholder="Taip jawapan…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawapan" ${fb ? 'disabled' : ''}>
       <button class="btn btn-primary" type="submit" ${fb ? 'disabled' : ''}>Semak</button>
     </form>`;
   } else {
@@ -738,6 +753,7 @@ function renderSession(root) {
       <div class="q-head">
         <p class="q-prompt" id="prompt">${esc(item.prompt)}</p>
         ${item.emoji ? `<div class="q-art" aria-hidden="true">${esc(item.emoji)}</div>` : ''}
+        ${item.type === 'listen' ? '<button class="btn btn-soft listen-btn" id="listenAgain" type="button" data-testid="listen-again"><span aria-hidden="true">🔊</span> Dengar semula</button>' : ''}
       </div>
       ${body}
     </main>
@@ -755,6 +771,7 @@ function renderSession(root) {
     state.session = null; state.view = back; render();
   });
   byId('#sayBtn', root)?.addEventListener('click', () => sayItem(item, document.getElementById('clip')));
+  byId('#listenAgain', root)?.addEventListener('click', () => sayItem(item, document.getElementById('clip')));
   byId('#refAloud', root)?.addEventListener('click', () => {
     if (!speak(passage.text, { lang: passage.lang })) toast('Pelayar ini tiada suara.');
   });
@@ -895,6 +912,7 @@ function renderSummary(root) {
 function renderAlbum(root, profile) {
   const data = store.profileData(state.db, profile.id);
   const owned = data.stickers || [];
+  const pct = Math.round((owned.length / STICKERS.length) * 100);
   root.innerHTML = `
   <div class="screen">
     <header class="topbar">
@@ -902,14 +920,21 @@ function renderAlbum(root, profile) {
       <div class="hello"><h1>Album Pelekat</h1><p>${owned.length} daripada ${STICKERS.length} dikumpul</p></div>
     </header>
     <div class="card">
+      <div class="bar album-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Kemajuan pelekat"><i style="width:${pct}%"></i></div>
       <div class="album-grid">
-        ${STICKERS.map((st) => owned.includes(st)
-          ? `<div class="album-cell owned" title="${esc(st)}">${esc(st)}</div>`
-          : `<div class="album-cell empty" aria-label="belum ada">?</div>`).join('')}
+        ${STICKERS.map((st, i) => owned.includes(st)
+          ? `<button type="button" class="album-cell owned" data-sticker="${esc(st)}" data-slot="${i + 1}" title="Pelekat #${i + 1}: ${esc(st)}" aria-label="Pelekat #${i + 1}: ${esc(st)}"><span class="sticker-art" aria-hidden="true">${esc(st)}</span></button>`
+          : `<div class="album-cell empty" aria-label="belum ada">${i + 1}</div>`).join('')}
       </div>
     </div>
   </div>`;
   byId('#backBtn', root)?.addEventListener('click', () => { state.view = 'home'; render(); });
+  byIdAll('.album-cell.owned', root).forEach((b) => b.addEventListener('click', () => {
+    b.classList.remove('is-pop');
+    void b.offsetWidth;   // restart the pop animation on a repeated tap
+    b.classList.add('is-pop');
+    toast(`✨ Pelekat #${b.dataset.slot}: ${b.dataset.sticker}`);
+  }));
 }
 
 // ---------------------------------------------------------------- parent
@@ -932,11 +957,12 @@ function renderParent(root, profile) {
     const seenPct = s.pool ? Math.round((s.seen / s.pool) * 100) : 0;
     const stds = prog.standards.filter((st) => st.subject === s.id);
     const acc = s.accuracy === null ? 'Tiada cubaan' : `Ketepatan ${Math.round(s.accuracy * 100)}%`;
+    const pillCls = s.accuracy === null ? '' : (s.accuracy >= 0.8 ? ' is-done' : ' is-try');
     return `
       <div class="prog-subject" data-testid="prog-${s.id}">
         <div class="prog-head">
           <span class="prog-name">${meta.emoji} ${esc(meta.name)}</span>
-          <span class="pill${s.accuracy !== null && s.accuracy >= 0.8 ? ' is-done' : ''}" data-testid="acc-${s.id}">${acc}</span>
+          <span class="pill${pillCls}" data-testid="acc-${s.id}">${acc}</span>
         </div>
         <div class="stat-row">
           <span>Dilihat</span>
@@ -1014,7 +1040,7 @@ function renderParent(root, profile) {
       <h2 class="section-title">Tetapan</h2>
       <div class="field">
         <span>Bilangan soalan sehari</span>
-        <div class="years">
+        <div class="years size-chips">
           ${[6, 10, 14].map((n) => `<button class="chip ${size === n ? 'is-on' : ''}" data-size="${n}">${n} soalan</button>`).join('')}
         </div>
       </div>
@@ -1039,7 +1065,7 @@ function renderParent(root, profile) {
 
     <section class="card parent-list">
       <h2 class="section-title">Profil</h2>
-      <button class="btn ${state.confirmDelete === profile.id ? 'btn-soft' : ''}" id="deleteBtn">${state.confirmDelete === profile.id ? 'Tekan sekali lagi untuk padam' : `Padam profil ${esc(profile.name)}`}</button>
+      <button class="btn btn-danger${state.confirmDelete === profile.id ? ' is-confirm' : ''}" id="deleteBtn">${state.confirmDelete === profile.id ? 'Tekan sekali lagi untuk padam' : `Padam profil ${esc(profile.name)}`}</button>
     </section>
   </div>`;
 

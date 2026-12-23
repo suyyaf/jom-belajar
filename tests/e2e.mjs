@@ -14,6 +14,8 @@ const shotsDir = shotsIdx > -1 ? process.argv[shotsIdx + 1] : null;
 if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 
 const itemsById = new Map();
+// Reading passages by id — the source text the Baca screen must render unchanged.
+const passagesById = new Map();
 for (const s of ['bm', 'math', 'bi', 'adm']) {
   const bank = JSON.parse(readFileSync(join(root, 'data', 'items', `t1-${s}.json`), 'utf8'));
   for (const it of bank.items) itemsById.set(it.id, { ...it, subject: s });
@@ -32,7 +34,10 @@ for (const s of ['bm', 'math', 'bi', 'adm']) {
 // helpers can find them here too — but they are NOT part of the daily pool.
 for (const s of ['bm', 'bi']) {
   const reading = JSON.parse(readFileSync(join(root, 'data', 'reading', `t1-${s}.json`), 'utf8'));
-  for (const p of reading.passages) for (const q of p.questions) itemsById.set(q.id, { ...q, subject: s, reading: true });
+  for (const p of reading.passages) {
+    passagesById.set(p.id, p);
+    for (const q of p.questions) itemsById.set(q.id, { ...q, subject: s, reading: true });
+  }
 }
 
 // If the dev server is not already up, start one for this run.
@@ -197,6 +202,7 @@ async function run() {
   console.log('\n■ onboarding');
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   ok((await page.locator('h1').first().textContent()).includes('Jom Belajar'), 'welcome heading');
+  ok((await page.locator('form legend').first().textContent()).trim() === 'Pilih kawan', 'the avatar picker is labelled "Pilih kawan", not "Pilih wakil"');
   await shot(page, '01-welcome-mobile');
   await noOverflow(page, 'welcome');
   await page.fill('#nameInput', 'Adam');
@@ -245,11 +251,30 @@ async function run() {
   await page.reload({ waitUntil: 'networkidle' });
   ok((await page.locator('.daily h2').textContent()).includes('Siap'), 'home still done after reload');
   ok(await page.locator('#dailyBtn').count() === 0, 'daily button gone once done');
+  ok(await page.locator('.daily .daily-sticker').count() === 1, 'the earned sticker sits in a centered .daily-sticker card (no inline style)');
+  ok((await page.locator('.daily-sticker').getAttribute('style')) === null, 'the done-state sticker card carries no inline style attribute');
 
   console.log('\n■ album');
   await page.click('#albumBtn');
   await page.waitForSelector('.album-grid');
   ok(await page.locator('.album-cell.owned').count() === 1, 'album shows 1 owned sticker');
+  const albumBar = page.locator('.album-bar[role=progressbar]');
+  ok(await albumBar.count() === 1 && await albumBar.getAttribute('aria-valuenow') === '3',
+    `album progress bar reads 1/30 = 3% (got ${await albumBar.count() ? await albumBar.getAttribute('aria-valuenow') : 'no bar'})`);
+  const ownedSlot = await page.locator('.album-cell.owned').getAttribute('data-slot');
+  const ownedSticker = await page.locator('.album-cell.owned').getAttribute('data-sticker');
+  const emptyNums = await page.$$eval('.album-cell.empty', (els) => els.map((e) => e.textContent.trim()));
+  const wantNums = Array.from({ length: 30 }, (_, i) => String(i + 1)).filter((n) => n !== ownedSlot);
+  ok(emptyNums.length === 29 && emptyNums.every((n, i) => n === wantNums[i]),
+    `29 empty slots are numbered 1..30 around #${ownedSlot} (got start ${emptyNums.slice(0, 4).join(',')}…)`);
+  ok(await page.locator('.album-cell.owned .sticker-art').count() === 1, 'the earned sticker is rendered as die-cut art');
+  const artFilter = await page.locator('.album-cell.owned .sticker-art').evaluate((el) => getComputedStyle(el).filter);
+  ok(/drop-shadow/.test(artFilter), `the sticker art carries the white die-cut drop-shadow filter (${artFilter.slice(0, 48)}…)`);
+  await page.click('.album-cell.owned');
+  await page.waitForSelector('#toast.show');
+  const albumToast = (await page.locator('#toast').innerText()).trim();
+  ok(albumToast.includes(`Pelekat #${ownedSlot}: ${ownedSticker}`), `tapping an earned sticker names it in a toast (got "${albumToast}")`);
+  ok((await page.locator('.album-cell.owned').getAttribute('class')).includes('is-pop'), 'tapping an earned sticker plays the pop bounce');
   await shot(page, '05-album-mobile');
   await noOverflow(page, 'album');
   await page.click('#backBtn');
@@ -261,6 +286,7 @@ async function run() {
   ok((await page.locator('.baca h1').first().textContent()).trim() === 'Baca', 'Baca view opens from home');
   ok(await page.locator('.passage-card').count() === 18, `Baca lists all 18 passages (got ${await page.locator('.passage-card').count()})`);
   ok(await page.locator('[data-testid=passage-baca-bm-01]').count() === 1 && await page.locator('[data-testid=passage-baca-bi-08]').count() === 1, 'both BM and English passages are listed');
+  ok(await page.locator('.passage-card .p-go').count() === 18, `every unread passage card shows the chevron (got ${await page.locator('.passage-card .p-go').count()})`);
   await shot(page, '20-baca-list-mobile');
   await noOverflow(page, 'baca list');
 
@@ -269,6 +295,13 @@ async function run() {
   await page.waitForSelector('#passageText');
   const pText = (await page.locator('#passageText').innerText()).trim();
   ok(pText.split(/\s+/).length >= 25, `passage text is rendered (${pText.split(/\s+/).length} words)`);
+  const srcBm1 = passagesById.get('baca-bm-01');
+  const squash = (s) => String(s).replace(/\s+/g, ' ').trim();
+  ok(squash(pText) === squash(srcBm1.text), 'highlighting the new words leaves the passage text itself unchanged');
+  const hlWords = (await page.locator('#passageText mark.word-hl').allInnerTexts()).map((w) => w.trim().toLowerCase());
+  const curated = srcBm1.words.map((w) => w.word.toLowerCase());
+  ok(hlWords.length >= 2, `Perkataan baharu are highlighted inside the passage text (${hlWords.length} marks)`);
+  ok(hlWords.every((w) => curated.includes(w)), `every highlight is one of the passage's Perkataan baharu (${[...new Set(hlWords)].join(', ')} vs ${curated.join(', ')})`);
   const pFont = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#passageText')).fontSize));
   ok(pFont >= 22, `passage text is big on a phone (${pFont}px)`);
   ok(await page.locator('#readAloud').isVisible(), 'the Baca (read aloud) button is there');
@@ -423,6 +456,23 @@ async function run() {
     'a standard row shows the standard wording from the curriculum map');
   ok(/dilihat \d+ soalan · terakhir /.test(firstStd), 'a standard row shows seen count and last-seen date');
   ok((await progTxt('[data-testid=acc-bm]')).trim() === 'Ketepatan 100%', `BM accuracy is labelled and 100% on an all-correct day (got ${(await progTxt('[data-testid=acc-bm]')).trim()})`);
+  ok((await page.locator('[data-testid=acc-bm]').getAttribute('class')) === 'pill is-done', 'a 100% accuracy pill is green (is-done)');
+  const accPills = await page.$$eval('[data-testid^=acc-]', (els) => els.map((e) => ({ txt: e.textContent.trim(), cls: e.className })));
+  ok(accPills.filter((p) => p.txt === 'Tiada cubaan').every((p) => p.cls === 'pill')
+    && accPills.filter((p) => p.txt !== 'Tiada cubaan').every((p) => p.cls !== 'pill'),
+    `no-attempt subjects stay neutral while attempted ones are coloured (${accPills.map((p) => `${p.txt}=${p.cls}`).join('; ')})`);
+  const chipGeom = await page.$$eval('.size-chips .chip', (els) => els.map((e) => ({
+    top: Math.round(e.getBoundingClientRect().top),
+    fits: e.scrollWidth <= e.clientWidth + 1,
+  })));
+  ok(chipGeom.length === 3 && new Set(chipGeom.map((g) => g.top)).size === 1,
+    `the 3 daily-size chips sit on one row at 390px (tops ${chipGeom.map((g) => g.top).join(', ')})`);
+  ok(chipGeom.every((g) => g.fits), 'each daily-size chip label fits inside its pill');
+  ok((await page.locator('#deleteBtn').getAttribute('class')).includes('btn-danger'),
+    'the delete-profile button uses the destructive .btn-danger style');
+  await page.click('#deleteBtn');
+  ok((await page.locator('#deleteBtn').getAttribute('class')).includes('btn-danger is-confirm'),
+    'a first tap arms the delete with is-confirm without firing it');
   ok(await page.locator('[data-testid=parent-repeat] .repeat-row').count() === 0, 'Perlu ulang is empty after a clean day');
   ok(/Belum ada standard yang perlu diulang/.test(await progTxt('[data-testid=parent-repeat]')), 'Perlu ulang says so in words when empty');
   ok(/sekurang-kurangnya 3 cubaan pertama/.test(await progTxt('[data-testid=parent-repeat]')), 'Perlu ulang states its minimum-attempts rule');
@@ -617,6 +667,8 @@ async function run() {
   ok((await progTxt('[data-testid=val-questions]')).trim() === '3', `7 days: 3 questions answered (got ${(await progTxt('[data-testid=val-questions]')).trim()})`);
   ok((await progTxt('[data-testid=val-stickers]')).trim() === '3', `7 days: 3 stickers (got ${(await progTxt('[data-testid=val-stickers]')).trim()})`);
   ok((await progTxt('[data-testid=acc-bm]')).trim() === 'Ketepatan 50%', `BM first-attempt accuracy is 2/4 = 50% (got ${(await progTxt('[data-testid=acc-bm]')).trim()})`);
+  ok((await page.locator('[data-testid=acc-bm]').getAttribute('class')) === 'pill is-try', 'a below-80% accuracy pill is amber (is-try), not the neutral lavender');
+  ok((await page.locator('[data-testid=acc-math]').getAttribute('class')) === 'pill', 'no-attempt subjects stay neutral while an attempted subject is amber');
   const std412 = await page.locator('[data-testid="std-bm-4.1.2"]').innerText();
   ok(/1\/3 · 33%/.test(std412), `the weak standard shows 1/3 first attempts and 33% (got "${std412.replace(/\n+/g, ' · ')}")`);
   ok(/Membentuk dan menekap abjad/.test(std412), 'the standard row carries the printed standard wording');
@@ -1260,13 +1312,97 @@ async function run() {
   await p2.waitForSelector('.baca .passage-card');
   await shot(p2, '12-baca-desktop');
   await noOverflow(p2, 'desktop baca list');
+  const deskCols = await p2.evaluate(() => getComputedStyle(document.querySelector('.passage-list')).gridTemplateColumns.split(' ').filter(Boolean).length);
+  ok(deskCols === 2, `the Baca list lays out in 2 columns on desktop (got ${deskCols})`);
   await p2.click('[data-testid=passage-baca-bi-04]');
   await p2.waitForSelector('#passageText');
   const deskFont = await p2.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#passageText')).fontSize));
   ok(deskFont >= 22, `passage text is big on a desktop too (${deskFont}px)`);
+  const raW = (await p2.locator('#readAloud').boundingBox()).width;
+  ok(raW >= 200 && raW < 420, `the Baca button reads as an audio control on desktop, not a full-width banner (${Math.round(raW)}px)`);
+  ok(await p2.locator('#passageText mark.word-hl').count() >= 2, 'English new words are highlighted on desktop too');
   await shot(p2, '13-passage-desktop');
   await noOverflow(p2, 'desktop passage');
   await ctx2.close();
+
+  console.log('\n■ tablet (768×1024): listen replay, trace canvas, question art');
+  const ctx3 = await browser.newContext({ viewport: { width: 768, height: 1024 }, hasTouch: true });
+  await silenceSpeech(ctx3);
+  const t1 = await ctx3.newPage();
+  const t1Errs = [];
+  t1.on('pageerror', (e) => t1Errs.push(e.message));
+  const seedOneItemDay = async (pg, itemId) => {
+    await pg.evaluate(async (id) => {
+      const sched = await import('/js/scheduler.js');
+      const db = JSON.parse(localStorage.getItem('jom-belajar:v1'));
+      db.data[db.profiles[0].id].days[sched.todayStr()] = { ids: [id], answers: {}, done: false, sticker: null };
+      localStorage.setItem('jom-belajar:v1', JSON.stringify(db));
+    }, itemId);
+    await pg.reload({ waitUntil: 'networkidle' });
+    await pg.waitForSelector('.daily');
+    await pg.click('#dailyBtn');
+    await pg.waitForSelector('#prompt');
+  };
+
+  // a listen question: the replay button lives inside the card and speaks the item again
+  await newProfile(t1, 'Zara');
+  await seedOneItemDay(t1, 't1-bm-0001');
+  const listenItem = itemsById.get('t1-bm-0001');
+  ok(await t1.locator('[data-testid=listen-again]').isVisible(), 'a listen question shows the replay button inside the question card');
+  ok((await t1.locator('#listenAgain').innerText()).includes('Dengar semula'), 'the replay button is labelled "Dengar semula"');
+  ok(await t1.locator('.session-top #sayBtn').count() === 1, 'the top-bar speaker button stays as well');
+  const speakBefore = await t1.evaluate(() => window.__spoken.count);
+  await t1.click('#listenAgain');
+  await t1.waitForTimeout(80);
+  const speakAfter = await t1.evaluate(() => ({ n: window.__spoken.count, last: window.__spoken.last() }));
+  ok(speakAfter.n === speakBefore + 1 && speakAfter.last && speakAfter.last.text === (listenItem.speak || listenItem.prompt),
+    `tapping Dengar semula speaks the item again (${speakBefore} → ${speakAfter.n}, "${speakAfter.last && speakAfter.last.text}")`);
+  await shot(t1, '40-tablet-listen');
+  await noOverflow(t1, 'tablet listen');
+  await answerCurrent(t1);
+  ok(/Betul!/.test(await t1.locator('.sheet').innerText()), 'answering the listen item right shows the ok sheet');
+  await t1.click('#nextBtn');
+  await t1.waitForSelector('.summary');
+  ok(/1 daripada 1 betul/.test(await t1.locator('.summary').innerText()), 'the seeded listen day is scored through the real options');
+
+  // a trace question: canvas display widens to 360px on tablet, internal buffer stays 320
+  await t1.evaluate(() => localStorage.removeItem('jom-belajar:v1'));
+  await t1.reload({ waitUntil: 'networkidle' });
+  await t1.fill('#nameInput', 'Tari');
+  await t1.click('#profileForm button[type=submit]');
+  await t1.waitForSelector('.daily');
+  await seedOneItemDay(t1, 't1-bm-0100');
+  const tabletTrace = await t1.evaluate(() => {
+    const c = document.querySelector('#traceCanvas');
+    const hint = getComputedStyle(document.querySelector('#traceHint'));
+    return { cssW: c.getBoundingClientRect().width, bufW: c.width, hintRadius: hint.borderRadius, hintBg: hint.backgroundColor };
+  });
+  ok(Math.round(tabletTrace.cssW) === 360 && tabletTrace.bufW === 320,
+    `tablet trace canvas draws at 360px while scoring stays on the 320 buffer (got ${Math.round(tabletTrace.cssW)}px / ${tabletTrace.bufW})`);
+  ok(tabletTrace.hintRadius === '999px' && tabletTrace.hintBg !== 'rgba(0, 0, 0, 0)',
+    `the trace hint is framed as a green pill (radius ${tabletTrace.hintRadius}, bg ${tabletTrace.hintBg})`);
+  await shot(t1, '41-tablet-trace');
+  await noOverflow(t1, 'tablet trace');
+
+  // a visual question: the art is scaled up and the card no longer stretches the full tablet height
+  await t1.evaluate(() => localStorage.removeItem('jom-belajar:v1'));
+  await t1.reload({ waitUntil: 'networkidle' });
+  await t1.fill('#nameInput', 'Mira');
+  await t1.click('#profileForm button[type=submit]');
+  await t1.waitForSelector('.daily');
+  await seedOneItemDay(t1, 't1-math-0013');
+  const artGeom = await t1.evaluate(() => {
+    const art = document.querySelector('.q-art');
+    const q = document.querySelector('.card.q').getBoundingClientRect();
+    return { font: parseFloat(getComputedStyle(art).fontSize), artW: art.getBoundingClientRect().width, qH: q.height, vh: innerHeight };
+  });
+  ok(artGeom.font === 64, `question art scales up to 64px on tablet (got ${artGeom.font}px)`);
+  ok(artGeom.artW < 652, `the art stage fits inside the tablet card (${Math.round(artGeom.artW)}px)`);
+  ok(artGeom.qH < artGeom.vh - 150, `the question card no longer stretches to fill the tablet screen (${Math.round(artGeom.qH)}px of ${artGeom.vh}px)`);
+  await shot(t1, '42-tablet-question');
+  await noOverflow(t1, 'tablet question');
+  ok(t1Errs.length === 0, `tablet screens ran with no page errors${t1Errs.length ? ' — ' + t1Errs.slice(0, 2).join(' | ') : ''}`);
+  await ctx3.close();
 
   await browser.close();
   if (serverProc) serverProc.kill();
